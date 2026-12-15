@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="es">
+<html lang="es" data-default-paper="lino">
   <head>
     <script>if(window.parent===window)location.replace((location.port==='8793'?'prototipo/':'taller/')+'?view=editor');else{const p=new URLSearchParams(location.search);document.documentElement.classList.add('in-workshop');if(p.has('demo')){document.documentElement.classList.add('in-demo');if(p.get('demo')==='silabas')document.documentElement.classList.add('in-demo-compact');}}</script>
     <script src="theme-init.js"></script>
@@ -136,6 +136,8 @@
     <meta name="twitter:image" content="https://poesia.mimesa.dev/assets/social-preview.png" />
       <link rel="stylesheet" href="identity.css" />
     <link rel="stylesheet" href="workshop-editor.css">
+    <link rel="stylesheet" href="writing-desk.css">
+    <link rel="stylesheet" href="workbench.css">
     <script src="theme.js" defer></script>
   </head>
   <body class="editor-page">
@@ -501,6 +503,10 @@
                         <option value="josefin">Josefin Sans · geométrica</option>
                         <option value="cinzel">Cinzel · épica</option>
                         <option value="bebas-neue">Bebas Neue · cartel</option>
+                        <option value="bodoni">Bodoni Moda · revista</option>
+                        <option value="anton">Anton · afiche</option>
+                        <option value="courier">Courier · máquina de escribir</option>
+                        <option value="georgia">Georgia · libro</option>
                         <option value="caveat">Caveat · manuscrita</option>
                         <option value="pacifico">Pacifico · alegre</option>
                         <option value="permanent-marker">Permanent Marker · rotulador</option>
@@ -527,6 +533,10 @@
                         <option value="josefin">Josefin Sans · geométrica</option>
                         <option value="cinzel">Cinzel · épica</option>
                         <option value="bebas-neue">Bebas Neue · cartel</option>
+                        <option value="bodoni">Bodoni Moda · revista</option>
+                        <option value="anton">Anton · afiche</option>
+                        <option value="courier">Courier · máquina de escribir</option>
+                        <option value="georgia">Georgia · libro</option>
                         <option value="caveat">Caveat · manuscrita</option>
                         <option value="pacifico">Pacifico · alegre</option>
                         <option value="permanent-marker">Permanent Marker · rotulador</option>
@@ -721,6 +731,219 @@
 
       <section class="workspace">
         <article class="panel input-panel">
+          <div class="writing-tools">
+            <div class="desk-tools">
+              <select id="deskFont" class="poem-font-selector" aria-label="Fuente del poema"></select>
+              <button type="button" id="deskSmaller" aria-label="Reducir el tamaño de la letra">A−</button>
+              <button type="button" id="deskLarger" aria-label="Aumentar el tamaño de la letra">A+</button>
+            </div>
+            <button type="button" id="focusWriting" class="secondary" aria-pressed="false" hidden>Modo enfoque</button>
+            <button
+              id="newPoemTop"
+              type="button"
+              class="secondary new-draft"
+              aria-label="Nuevo poema"
+              title="Nuevo poema"
+            >
+              <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" > <path d="M5 12h14" /> <path d="M12 5v14" /> </svg> Nuevo
+            </button>
+            <details class="poem-actions">
+              <summary>Archivo y formato</summary>
+              <span class="panel-header-meta">
+                <span
+                  class="top-action-group"
+                  role="group"
+                  aria-label="Acciones de poema"
+                >
+                  <select
+                    id="poemFontTop"
+                    class="poem-font-selector top-font-selector"
+                    title="Fuente del poema"
+                    aria-label="Fuente del poema"
+                  >
+                    <option value="open-dyslexic">OpenDyslexic</option>
+                    <option value="atkinson" selected>Atkinson Hyperlegible</option>
+                    <option value="alegreya">Alegreya · literaria</option>
+                    <option value="lora">Lora · formal</option>
+                    <option value="cormorant">Cormorant Garamond · elegante</option>
+                    <option value="eb-garamond">EB Garamond · clásica</option>
+                    <option value="playfair">Playfair Display · editorial</option>
+                    <option value="libre-baskerville">Libre Baskerville · tradicional</option>
+                    <option value="merriweather">Merriweather · lectura</option>
+                    <option value="montserrat">Montserrat · moderna</option>
+                    <option value="nunito">Nunito · informal</option>
+                    <option value="source-sans">Source Sans 3 · limpia</option>
+                    <option value="lexend">Lexend · accesible</option>
+                    <option value="josefin">Josefin Sans · geométrica</option>
+                    <option value="cinzel">Cinzel · épica</option>
+                    <option value="bebas-neue">Bebas Neue · cartel</option>
+                    <option value="bodoni">Bodoni Moda · revista</option>
+                    <option value="anton">Anton · afiche</option>
+                    <option value="courier">Courier · máquina de escribir</option>
+                    <option value="georgia">Georgia · libro</option>
+                    <option value="caveat">Caveat · manuscrita</option>
+                    <option value="pacifico">Pacifico · alegre</option>
+                    <option value="permanent-marker">Permanent Marker · rotulador</option>
+                    <option value="bungee">Bungee · urbana</option>
+                    <option value="unifraktur">UnifrakturCook · gótica</option>
+                  </select>
+                  <button
+                    id="savePoem"
+                    type="button"
+                    class="secondary icon-action"
+                    aria-label="Guardar poema (Ctrl+S)"
+                    title="Guardar poema (Ctrl+S)"
+                  >
+                    <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" > <path d="M15.2 3a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z" /> <path d="M17 21v-7a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v7" /> <path d="M7 3v4a1 1 0 0 0 1 1h7" /> </svg>
+                  </button>
+                  <button
+                    id="currentPoemColorBtn"
+                    type="button"
+                    class="secondary poem-color-btn"
+                    title="Color del poema actual"
+                    aria-label="Color del poema actual"
+                  ></button>
+                  <button
+                    id="importPoemsMd"
+                    type="button"
+                    class="secondary icon-action"
+                    title="Importar poemas desde archivo Markdown"
+                    aria-label="Importar poemas desde archivo Markdown"
+                  >
+                    <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" > <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /> <polyline points="17 8 12 3 7 8" /> <line x1="12" x2="12" y1="3" y2="15" /> </svg>
+                  </button>
+                  <button
+                    id="exportPoemsMd"
+                    type="button"
+                    class="secondary format-action logo-action"
+                    title="Descargar poema abierto como Markdown"
+                    aria-label="Descargar poema abierto como Markdown"
+                  >
+                    <svg
+                      width="14"
+                      height="14"
+                      fill="currentColor"
+                      viewBox="0 0 16 16"
+                      aria-hidden="true"
+                      style="
+                        display: inline-block;
+                        vertical-align: middle;
+                        margin-right: 4px;
+                      "
+                    >
+                      <path
+                        d="M14 4.5V14a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V2a2 2 0 0 1 2-2h5.5L14 4.5zm-3 0A1.5 1.5 0 0 1 9.5 3V1H4a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1V4.5h-2z"
+                      />
+                    </svg>
+                    <span>MD</span>
+                  </button>
+                  <button id="exportPoemVideo" type="button" class="secondary format-action" title="Exportar la evolución del poema como video">Video</button>
+                  <button
+                    id="downloadPoemPdf"
+                    type="button"
+                    class="secondary format-action logo-action"
+                    title="Descargar poema abierto como PDF"
+                    aria-label="Descargar poema abierto como PDF"
+                  >
+                    <svg
+                      width="14"
+                      height="14"
+                      fill="currentColor"
+                      viewBox="0 0 16 16"
+                      aria-hidden="true"
+                      style="
+                        display: inline-block;
+                        vertical-align: middle;
+                        margin-right: 4px;
+                      "
+                    >
+                      <path
+                        d="M14 4.5V14a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V2a2 2 0 0 1 2-2h5.5L14 4.5zm-3 0A1.5 1.5 0 0 1 9.5 3V1H4a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1V4.5h-2zM4.5 11a.5.5 0 0 0 0 1h7a.5.5 0 0 0 0-1h-7z"
+                      />
+                    </svg>
+                    <span>PDF</span>
+                  </button>
+                </span>
+              </span>
+            </details>
+            <details class="poem-history">
+              <summary>Versiones</summary>
+            <div class="input-memory-bar">
+              <div class="input-memory-group">
+                <label for="savedPoemName">Título</label>
+                <select
+                  id="savedPoemName"
+                  title="Selecciona un poema guardado en memoria local."
+                ></select>
+                <input
+                  id="editPoemNameInput"
+                  class="hidden"
+                  type="text"
+                  maxlength="80"
+                  title="Editar nombre del poema"
+                />
+                <button
+                  id="editSelectors"
+                  type="button"
+                  class="secondary icon-action"
+                  aria-label="Editar poema y versión"
+                  title="Editar poema y versión"
+                >
+                  <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" > <path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z" /> <path d="m15 5 4 4" /> </svg>
+                </button>
+                <button
+                  id="saveSelectorEdits"
+                  type="button"
+                  class="secondary icon-action hidden"
+                  title="Guardar cambios de poema y versión"
+                >
+                  ✓
+                </button>
+                <button
+                  id="cancelSelectorEdits"
+                  type="button"
+                  class="secondary icon-action hidden"
+                  title="Cancelar edición"
+                >
+                  ✕
+                </button>
+                <button
+                  id="deletePoemEntry"
+                  type="button"
+                  class="secondary icon-action"
+                  aria-label="Eliminar todas las versiones del poema seleccionado"
+                  title="Eliminar todas las versiones del poema seleccionado"
+                >
+                  <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" > <path d="M3 6h18" /> <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" /> <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" /> <line x1="10" x2="10" y1="11" y2="17" /> <line x1="14" x2="14" y1="11" y2="17" /> </svg>
+                </button>
+              </div>
+              <div class="input-memory-group">
+                <label for="savedPoemVersion">Versión</label>
+                <select
+                  id="savedPoemVersion"
+                  title="Selecciona una versión anterior del poema guardado."
+                ></select>
+                <input
+                  id="editPoemVersionInput"
+                  class="hidden"
+                  type="text"
+                  maxlength="48"
+                  placeholder="Nombre de versión"
+                  title="Editar nombre de la versión"
+                />
+                <button
+                  id="deletePoemVersion"
+                  type="button"
+                  class="secondary icon-action"
+                  aria-label="Eliminar la versión seleccionada del historial"
+                  title="Eliminar la versión seleccionada del historial"
+                >
+                  <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" > <path d="M3 6h18" /> <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" /> <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" /> <line x1="10" x2="10" y1="11" y2="17" /> <line x1="14" x2="14" y1="11" y2="17" /> </svg>
+                </button>
+              </div>
+            </div>
+            </details>
+          </div>
           <div class="panel-header">
             <input
               id="poemTitle"
@@ -732,198 +955,22 @@
               title="Título del poema"
               aria-label="Título del poema"
             />
-            <span class="panel-header-meta">
-              <span
-                class="top-action-group"
-                role="group"
-                aria-label="Acciones de poema"
-              >
-                <select
-                  id="poemFontTop"
-                  class="poem-font-selector top-font-selector"
-                  title="Fuente del poema"
-                  aria-label="Fuente del poema"
-                >
-                  <option value="open-dyslexic">OpenDyslexic</option>
-                  <option value="atkinson" selected>Atkinson Hyperlegible</option>
-                  <option value="alegreya">Alegreya · literaria</option>
-                  <option value="lora">Lora · formal</option>
-                  <option value="cormorant">Cormorant Garamond · elegante</option>
-                  <option value="eb-garamond">EB Garamond · clásica</option>
-                  <option value="playfair">Playfair Display · editorial</option>
-                  <option value="libre-baskerville">Libre Baskerville · tradicional</option>
-                  <option value="merriweather">Merriweather · lectura</option>
-                  <option value="montserrat">Montserrat · moderna</option>
-                  <option value="nunito">Nunito · informal</option>
-                  <option value="source-sans">Source Sans 3 · limpia</option>
-                  <option value="lexend">Lexend · accesible</option>
-                  <option value="josefin">Josefin Sans · geométrica</option>
-                  <option value="cinzel">Cinzel · épica</option>
-                  <option value="bebas-neue">Bebas Neue · cartel</option>
-                  <option value="caveat">Caveat · manuscrita</option>
-                  <option value="pacifico">Pacifico · alegre</option>
-                  <option value="permanent-marker">Permanent Marker · rotulador</option>
-                  <option value="bungee">Bungee · urbana</option>
-                  <option value="unifraktur">UnifrakturCook · gótica</option>
-                </select>
-                <button
-                  id="newPoemTop"
-                  type="button"
-                  class="secondary icon-action"
-                  title="Nuevo poema"
-                >
-                  ➕
-                </button>
-                <button
-                  id="savePoem"
-                  type="button"
-                  class="secondary icon-action"
-                  title="Guardar poema (Ctrl+S)"
-                >
-                  💾
-                </button>
-                <button
-                  id="currentPoemColorBtn"
-                  type="button"
-                  class="secondary poem-color-btn"
-                  title="Color del poema actual"
-                  aria-label="Color del poema actual"
-                ></button>
-                <button
-                  id="importPoemsMd"
-                  type="button"
-                  class="secondary icon-action"
-                  title="Importar poemas desde archivo Markdown"
-                  aria-label="Importar poemas desde archivo Markdown"
-                >
-                  <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
-                    <path d="M12 3v12m0-12 4 4m-4-4L8 7M5 15v4a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4" />
-                  </svg>
-                </button>
-                <button
-                  id="exportPoemsMd"
-                  type="button"
-                  class="secondary format-action logo-action"
-                  title="Descargar poema abierto como Markdown"
-                  aria-label="Descargar poema abierto como Markdown"
-                >
-                  <svg
-                    width="14"
-                    height="14"
-                    fill="currentColor"
-                    viewBox="0 0 16 16"
-                    aria-hidden="true"
-                    style="
-                      display: inline-block;
-                      vertical-align: middle;
-                      margin-right: 4px;
-                    "
-                  >
-                    <path
-                      d="M14 4.5V14a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V2a2 2 0 0 1 2-2h5.5L14 4.5zm-3 0A1.5 1.5 0 0 1 9.5 3V1H4a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1V4.5h-2z"
-                    />
-                  </svg>
-                  <span>MD</span>
-                </button>
-                <button id="exportPoemVideo" type="button" class="secondary format-action" title="Exportar la evolución del poema como video">Video</button>
-                <button
-                  id="downloadPoemPdf"
-                  type="button"
-                  class="secondary format-action logo-action"
-                  title="Descargar poema abierto como PDF"
-                  aria-label="Descargar poema abierto como PDF"
-                >
-                  <svg
-                    width="14"
-                    height="14"
-                    fill="currentColor"
-                    viewBox="0 0 16 16"
-                    aria-hidden="true"
-                    style="
-                      display: inline-block;
-                      vertical-align: middle;
-                      margin-right: 4px;
-                    "
-                  >
-                    <path
-                      d="M14 4.5V14a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V2a2 2 0 0 1 2-2h5.5L14 4.5zm-3 0A1.5 1.5 0 0 1 9.5 3V1H4a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1V4.5h-2zM4.5 11a.5.5 0 0 0 0 1h7a.5.5 0 0 0 0-1h-7z"
-                    />
-                  </svg>
-                  <span>PDF</span>
-                </button>
-              </span>
-            </span>
           </div>
-          <div class="input-memory-bar">
-            <div class="input-memory-group">
-              <label for="savedPoemName">Título</label>
-              <select
-                id="savedPoemName"
-                title="Selecciona un poema guardado en memoria local."
-              ></select>
-              <input
-                id="editPoemNameInput"
-                class="hidden"
-                type="text"
-                maxlength="80"
-                title="Editar nombre del poema"
-              />
-              <button
-                id="editSelectors"
-                type="button"
-                class="secondary icon-action"
-                title="Editar poema y versión"
-              >
-                ✏
-              </button>
-              <button
-                id="saveSelectorEdits"
-                type="button"
-                class="secondary icon-action hidden"
-                title="Guardar cambios de poema y versión"
-              >
-                ✓
-              </button>
-              <button
-                id="cancelSelectorEdits"
-                type="button"
-                class="secondary icon-action hidden"
-                title="Cancelar edición"
-              >
-                ✕
-              </button>
-              <button
-                id="deletePoemEntry"
-                type="button"
-                class="secondary icon-action"
-                title="Eliminar todas las versiones del poema seleccionado"
-              >
-                🗑
-              </button>
-            </div>
-            <div class="input-memory-group">
-              <label for="savedPoemVersion">Versión</label>
-              <select
-                id="savedPoemVersion"
-                title="Selecciona una versión anterior del poema guardado."
-              ></select>
-              <input
-                id="editPoemVersionInput"
-                class="hidden"
-                type="text"
-                maxlength="48"
-                placeholder="Nombre de versión"
-                title="Editar nombre de la versión"
-              />
-              <button
-                id="deletePoemVersion"
-                type="button"
-                class="secondary icon-action"
-                title="Eliminar la versión seleccionada del historial"
-              >
-                🗑
-              </button>
-            </div>
+          <label class="sr-only" for="poemInput">Poema</label>
+          <div class="writing-page">
+            <textarea
+              id="poemInput"
+              placeholder="Escribí o pegá tu poema acá…"
+              lang="es"
+              spellcheck="true"
+              aria-label="Poema"
+              title="Escribe o pega aquí tu poema. Usa líneas en blanco para separar estrofas."
+            ></textarea>
+            <div id="marginCounts" aria-hidden="true"></div>
+          </div>
+          <div class="desk-reading">
+            <div id="deskMeasure"></div>
+            <div id="deskUnits"></div>
           </div>
           <div class="poem-capture-bar" aria-label="Introducir poema por voz o imagen">
             <button
@@ -933,10 +980,7 @@
               title="Iniciar dictado en español"
               aria-pressed="false"
             >
-              <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z" />
-                <path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v3M8 22h8" />
-              </svg>
+              <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" > <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z" /> <path d="M19 10v2a7 7 0 0 1-14 0v-2" /> <line x1="12" x2="12" y1="19" y2="22" /> </svg>
               <span>Dictar</span>
             </button>
             <button
@@ -945,22 +989,11 @@
               class="secondary capture-action"
               title="Sacar una foto o elegir una imagen para extraer el texto"
             >
-              <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M14.5 4 16 6h3a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h3l1.5-2h5Z" />
-                <circle cx="12" cy="12.5" r="3.5" />
-              </svg>
+              <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" > <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z" /> <circle cx="12" cy="13" r="3" /> </svg>
               <span>Foto a texto</span>
             </button>
             <span id="captureStatus" class="capture-status" role="status" aria-live="polite"></span>
           </div>
-          <label class="sr-only" for="poemInput">Poema</label>
-          <textarea
-            id="poemInput"
-            lang="es"
-            spellcheck="true"
-            aria-label="Poema"
-            title="Escribe o pega aquí tu poema. Usa líneas en blanco para separar estrofas."
-          ></textarea>
           <input
             id="importPoemsFile"
             class="hidden"

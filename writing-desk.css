@@ -1,0 +1,118 @@
+@font-face{font-family:"Bodoni Moda";src:url(assets/bodonimoda.woff2);font-display:swap}
+@font-face{font-family:Anton;src:url(assets/anton.woff2);font-display:swap}
+@font-face{font-family:Caveat;src:url(assets/caveat.woff2);font-display:swap}
+.desk-tools,.desk-reading{display:none}
+:root.in-workshop.focus-writing body .input-panel{
+  --paper:#fffdf6;
+  --ink:#25392f;
+  --quiet:#606b5f;
+  --leaf:#326348;
+  --wash:#e4eddc;
+  --edge:#ddded1;
+  display:block!important;
+  width:min(100%,850px);
+  margin:0 auto;
+  padding:0;
+  overflow:hidden;
+  background:var(--paper);
+  color:var(--ink);
+  border:1px solid var(--edge);
+  border-radius:14px;
+  box-shadow:0 8px 36px #1728100a;
+  container-type:inline-size;
+}
+:root[data-theme=dark].in-workshop.focus-writing body .input-panel{
+  --paper:#202a26;--ink:#f4efdd;--quiet:#bdc9bb;--leaf:#b1d5af;--wash:#33493e;--edge:#405248;
+}
+:root.in-workshop.focus-writing body .input-panel{
+  & .writing-tools,& .desk-tools{display:flex!important;align-items:center;gap:6px;flex-wrap:nowrap}
+  & .writing-tools{padding:12px 5%;min-height:58px;border-bottom:1px solid var(--edge);background:transparent}
+  & .desk-tools{flex:1;min-width:0}
+  & .desk-tools button,& #focusWriting,& #deskFont{
+    min-height:32px;min-width:0;padding:5px 8px;border-radius:6px;
+    font:500 14px/1.4 Arial,sans-serif;color:var(--leaf);background:transparent;
+    border:0;box-shadow:none;cursor:pointer;white-space:nowrap;
+  }
+  & #deskSmaller,& #deskLarger{color:var(--leaf)}
+  & .desk-tools button{flex-shrink:0;font-family:Georgia,serif;font-size:17px}
+  & .desk-tools button:hover,& #focusWriting:hover,& #deskFont:hover{background:var(--wash)}
+  & #focusWriting{margin-left:auto;flex-shrink:0}
+  & #deskFont{width:min(44cqw,215px);padding-left:0;color:var(--ink);text-overflow:ellipsis;appearance:auto}
+  & #deskFont option{background:var(--paper);color:var(--ink)}
+  & .panel-header,& .writing-page,& .desk-reading{width:87%;padding:0;margin:0 auto;border:0;background:transparent}
+  & .panel-header{display:flex;flex-wrap:nowrap;min-height:0;align-items:baseline;padding:6cqw 0 3.6cqw;gap:8px}
+  & .panel-header:after{content:"Sílabas";font:12px Arial,sans-serif;color:var(--quiet)}
+  & #poemTitle{background:transparent;color:var(--ink);font:normal clamp(23px,5.9cqw,41px)/1.22 Georgia,serif;letter-spacing:-.047em;padding:0;min-width:0;width:100%;flex:1;border:0}
+  & .writing-page{display:grid;grid-template-columns:minmax(0,1fr)}
+  & .writing-page:focus-within{outline:1px solid var(--edge);outline-offset:5px}
+  & #poemInput,& #marginCounts{
+    display:block;grid-area:1/1;margin:0;box-sizing:border-box;width:100%;min-height:clamp(225px,42cqw,450px);border:none;
+    font:400 calc(clamp(17px,4cqw,23px) * var(--user-font-scale,1))/1.8 var(--poem-font-family);
+    letter-spacing:normal;tab-size:4;white-space:pre-wrap;overflow-wrap:anywhere;
+    padding:0 32px 0 0;background:transparent!important;
+  }
+  & #poemInput{border-radius:0;resize:none;overflow:hidden;color:var(--ink);caret-color:var(--leaf);outline:0;box-shadow:none}
+  & #marginCounts{pointer-events:none;color:transparent;user-select:none}
+  & #marginCounts div{position:relative}
+  & #marginCounts div::after{content:attr(data-count);font:500 14px/1.2 Arial;color:var(--leaf);position:absolute;right:-32px;top:calc(clamp(17px,4cqw,23px) * var(--user-font-scale,1) * .9);transform:translateY(-50%)}
+  & .desk-reading{display:block;border-top:1px solid var(--edge);padding:18px 0 23px}
+  & #deskMeasure{font:600 11px/1.5 Arial;text-transform:uppercase;letter-spacing:.11em;color:var(--quiet)}
+  & #deskUnits{display:flex;flex-wrap:wrap;gap:4px;margin-top:10px;font:16px/1.35 Georgia;color:var(--quiet);overflow-wrap:anywhere}
+  & #deskUnits span{font:clamp(15px,3.2cqw,20px)/1.5 Georgia;padding:2px .34em;color:var(--ink)}
+  & #deskUnits .joined{background:var(--wash);border-radius:5px;color:var(--leaf)}
+  & #deskUnits .stressed{font-weight:bold;text-decoration:underline;text-underline-offset:4px;text-decoration-color:var(--leaf)}
+  @container(max-width:470px){
+    & .writing-tools{padding:8px 3%;gap:2px}
+    & .desk-tools{gap:1px}
+    & #deskFont,& #focusWriting{font-size:12px;padding-inline:3px}
+    & .desk-tools button{padding-inline:4px}
+    & .panel-header,& .writing-page,& .desk-reading{width:91%}
+    & #poemInput,& #marginCounts{padding-right:24px}
+    & #marginCounts div::after{right:-23px;font-size:12px}
+    & #deskUnits{gap:2px}
+    & #deskUnits span{padding-inline:.22em}
+  }
+}
+:root.desk-demo{background:transparent!important;overflow:hidden}
+:root.desk-demo body{margin:0;background:transparent!important;padding:0!important}
+:root.desk-demo .workspace{display:block!important;margin:0;padding:0}
+:root.desk-demo .output-panel{display:none!important}
+:root.in-workshop.focus-writing.desk-demo body .input-panel{
+  & .writing-tools:after{content:"Modo enfoque";color:var(--quiet);font:12px Arial;white-space:nowrap}
+  & #poemInput,& #marginCounts{min-height:8.15em;font-size:clamp(15px,4.25cqw,24px)}
+  & #marginCounts div::after{top:calc(clamp(15px,4.25cqw,24px) * .9)}
+  & #marginCounts div:last-child i{content:"";width:2px;background:var(--leaf);display:inline-block;vertical-align:-.14em;height:1.08em;margin-right:-2px;animation:ink 1.1s steps(2) infinite}
+}
+@keyframes ink{50%{opacity:.2}}
+@media(prefers-reduced-motion:reduce){:root.desk-demo #marginCounts div i{animation:none!important}}
+@font-face{font-family:"EB Garamond";src:url(assets/garamond-normal.woff2);font-weight:400 600;font-display:swap}
+:root.in-workshop.desk-demo.focus-writing body .input-panel{
+  & #poemTitle{font-family:"EB Garamond",Georgia,serif;letter-spacing:-.035em}
+  & #deskUnits .meet{background:var(--split-bg);color:var(--split-fg);border-bottom:2px dashed var(--split-edge);border-radius:5px;animation:touch-ink .35s ease-out}
+  & #deskUnits .meet.joined{background:#cae6c6;color:#1c462c;border-bottom:2px solid #459765}
+  & #deskUnits [data-beat]{position:relative;padding-bottom:19px}
+  & #deskUnits [data-beat]::after{content:attr(data-beat);font:12px Arial;position:absolute;bottom:0;left:50%;transform:translateX(-50%)}
+  & #deskUnits .stressed[data-beat]{background:var(--leaf);color:var(--paper);border-radius:5px;text-decoration:none}
+  & [data-group]{--pair:#d7ead1;--pair-ink:#23502f}
+  & [data-group="B"]{--pair:#f5dcca;--pair-ink:#803b1e}
+  & #marginCounts div[data-group]::after{content:attr(data-group);background:var(--pair);color:var(--pair-ink);width:1.6em;line-height:1.6;text-align:center;border-radius:50%;font-weight:bold}
+  & #marginCounts strong,& #deskUnits [data-group]{background:var(--pair);color:var(--pair-ink);border-radius:.2em;font-weight:inherit}
+  & #deskUnits [data-group]{padding:.15em .6em;margin-right:.3em;font-size:clamp(16px,3.7cqw,22px)}
+}
+:root.in-workshop.focus-writing.desk-demo[data-lesson=rhyme] body .input-panel{
+  & #poemInput{color:transparent;-webkit-text-fill-color:transparent}
+  & #marginCounts{color:var(--ink)}
+  & .panel-header:after{content:"Rima"}
+  & .writing-tools:after{content:"Rimas"}
+}
+:root.desk-demo:not([data-lesson=write]) #marginCounts i{visibility:hidden}
+@keyframes touch-ink{from{transform:translateY(-4px)}to{transform:none}}
+
+:root.desk-demo[data-pulse="1"] #deskUnits [data-beat="1"],
+:root.desk-demo[data-pulse="2"] #deskUnits [data-beat="2"],
+:root.desk-demo[data-pulse="3"] #deskUnits [data-beat="3"],
+:root.desk-demo[data-pulse="4"] #deskUnits [data-beat="4"],
+:root.desk-demo[data-pulse="5"] #deskUnits [data-beat="5"],
+:root.desk-demo[data-pulse="6"] #deskUnits [data-beat="6"],
+:root.desk-demo[data-pulse="7"] #deskUnits [data-beat="7"],
+:root.desk-demo[data-pulse="8"] #deskUnits [data-beat="8"]{box-shadow:0 0 0 2px var(--leaf);transform:translateY(-4px)}

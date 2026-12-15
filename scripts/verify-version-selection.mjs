@@ -49,13 +49,14 @@ try {
     {id:'auto-new',kind:'autosave',versionNumber:4,savedAt:'2026-10-04T12:00:00Z',poemText:'El último borrador automático.',poemTitle:'Versiones de prueba'}
   ];
   for(const version of history){version.settings={poemFont:'atkinson',poeticForm:'custom',rioplatenseY:true,stressPatterns:{},hemistichPatterns:{}};version.sinalefaOverrides={};version.lineOverrides={};}
+  await send('Storage.clearDataForOrigin',{origin:'http://localhost:8794',storageTypes:'local_storage,indexeddb'});
   await send('Page.navigate',{url:'http://localhost:8794/'});
   await until('!!document.querySelector("h1")');
   await evaluate(`localStorage.clear();localStorage.setItem('escandador.poemMemory.v1',${JSON.stringify(JSON.stringify({schemaVersion:2,poems:{'local:versions-qa':history},trash:{}}))})`);
   await send('Page.navigate',{url:'http://localhost:8794/escandidor'});
   await until(`!!document.querySelector('#workshop-editor')?.contentDocument?.querySelector('#savedPoemName')`);
-  await evaluate(`(async()=>{window.qaState=(await import('/application-state.js')).applicationState.workshop;window.d=document.querySelector('#workshop-editor').contentDocument;})()`);
-  await until('qaState.editorReady');
+  await evaluate(`(async()=>{window.qaApp=(await import('/application-state.js')).applicationState;window.d=document.querySelector('#workshop-editor').contentDocument;})()`);
+  await until('qaApp.workshop?.editorReady && qaApp.workshop.startupComplete');
   await until(`Array.from(d.querySelector('#savedPoemName').options).some(o=>o.value==='local:versions-qa')`);
   await evaluate(`const name=d.querySelector('#savedPoemName');name.value='local:versions-qa';name.dispatchEvent(new Event('change',{bubbles:true}));`);
   const readSelect = expression => evaluate(`(()=>{const s=${expression};return {value:s.value,groups:Array.from(s.querySelectorAll('optgroup'),g=>({label:g.label,ids:Array.from(g.querySelectorAll('option'),o=>o.value)}))};})()`);
@@ -68,7 +69,7 @@ try {
   await evaluate(`document.querySelector('[data-view=library]').click()`);
   await until(`!!document.querySelector('#library-version')`);
   assert.deepEqual((await readSelect(`document.querySelector('#library-version')`)).groups,expected);
-  const latest=await evaluate(`(async()=>{const model=await import('/taller/model.js');return model.latestVersion(model.readEditorLibrary(localStorage)[0]).id;})()`);
+  const latest=await evaluate(`(async()=>{const model=await import('/taller/model.js');return model.latestVersion(model.readEditorLibrary((await import('/poem-storage.js')).poemStorage)[0]).id;})()`);
   assert.equal(latest,'auto-new');
   await writeFile(`${out}/verificacion.json`,JSON.stringify({checkedAt:new Date().toISOString(),editorManualsFirst:true,libraryManualsFirst:true,loadsOlderManual:true,selectionPreserved:true,latestStillAutosave:true},null,2));
   console.log('Verified mixed history groups in editor and library, loading older manual saves, preserving selection and chronological latest.');

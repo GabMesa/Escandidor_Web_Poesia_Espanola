@@ -19,11 +19,14 @@ try{
  const dimensions=async(width)=>{await send('Emulation.setDeviceMetricsOverride',{width,height:width<761?844:950,deviceScaleFactor:1,mobile:width<761});await sleep(80);const value=await evaluate(`({width:innerWidth,height:document.querySelector('.topbar').getBoundingClientRect().height,overflow:document.documentElement.scrollWidth>innerWidth})`);assert.equal(value.overflow,false,JSON.stringify(value));assert.ok(value.height<=(width>980?56:108),JSON.stringify(value));checks.push(value);};
  const ready=async()=>{await until('document.readyState==="complete" && !!document.querySelector("#workshop-save-status")');await evaluate(`(async()=>{window.app=(await import('/application-state.js')).applicationState;})()`);await until('app.workshop?.startupComplete');};
  const reload=async()=>{const previous=await evaluate('performance.timeOrigin');await send('Page.reload');await until(`performance.timeOrigin!==${previous} && document.readyState==='complete'`);await ready();};
- await send('Page.enable');await send('Runtime.enable');await send('Network.enable');await send('Network.setCacheDisabled',{cacheDisabled:true});await send('Network.clearBrowserCookies');await send('Storage.clearDataForOrigin',{origin:base,storageTypes:'local_storage'});
+ await send('Page.enable');await send('Runtime.enable');await send('Network.enable');await send('Network.setCacheDisabled',{cacheDisabled:true});await send('Network.clearBrowserCookies');await send('Storage.clearDataForOrigin',{origin:base,storageTypes:'local_storage,indexeddb'});
  await send('Emulation.setDeviceMetricsOverride',{width:1440,height:950,deviceScaleFactor:1,mobile:false});
  await send('Page.navigate',{url:base+'/taller/?view=editor'});await ready();
  await evaluate(`localStorage.setItem('mesa.colorTheme','light')`);await reload();
  await dimensions(1440);assert.equal(await evaluate('document.querySelectorAll(".topbar .workshop-public-links").length'),0);assert.equal(await evaluate('document.querySelectorAll(".sidebar-resources a").length'),5);assert.equal(await evaluate('document.querySelector(".sidebar-resources").open'),true);await shot('01-escritorio-sin-cuenta');await dimensions(390);assert.equal(await evaluate('document.querySelector(".sidebar-resources").open'),false);await shot('02-movil-sin-cuenta');
+ await click('.header-more summary');
+ assert.ok(await evaluate("document.querySelector('.header-more [data-account=backup]').getClientRects().length && document.querySelector('.header-more select').getClientRects().length"));
+ await click('.header-more summary');
  await click('[data-account=login]');assert.equal(await evaluate('document.querySelector("#modal").open'),true);await click('#modal [data-action=close]');
  const name='Taller'+String(Date.now()).slice(-7);
  const status=await evaluate(`fetch('/api/auth/register',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:${JSON.stringify(name)},email:${JSON.stringify(name+'@example.test')},password:'HeaderQA123!'})}).then(r=>r.status)`);assert.equal(status,200);created=true;
@@ -42,7 +45,7 @@ try{
  assert.equal(await evaluate('location.pathname'),'/');
  await send('Page.navigate',{url:base+'/taller/?view=editor'});await ready();
  await dimensions(390);await shot('05-movil-con-cuenta');
- await click('.workshop-user-menu>summary');await shot('06-menu-cuenta-movil');await click('.sidebar-resources>summary');await shot('09-recursos-movil');await click('.sidebar-resources a[href="/agradecimientos.html"]');
+ await click('.workshop-user-menu>summary');await shot('06-menu-cuenta-movil');await click('.sidebar-resources>summary');await shot('09-recursos-movil');await click('.sidebar-resources a[href="/agradecimientos"]');
  await until('document.readyState==="complete" && location.pathname.includes("agradecimientos")');
  await send('Page.navigate',{url:base+'/taller/?view=editor'});await ready();
  await dimensions(320);await dimensions(900);await dimensions(1024);await click('#sidebar-toggle');assert.equal(await evaluate('getComputedStyle(document.querySelector(".sidebar-resources")).display'),'none');await click('#sidebar-toggle');

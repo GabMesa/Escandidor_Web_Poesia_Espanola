@@ -27,7 +27,9 @@ export function createVersionDownload({api,storage,onProgress=()=>{}}) {
     else poems.set(poem.id,poem);
    }
    cursor=page.nextCursor;
-   onProgress({detail:`${poems.size} poemas · ${received} versiones recibidas${cursor?' · descargando el siguiente bloque…':'.'}`,poems:poems.size,versions:received});
+   const count = poems.size === 1 ? '1 poema' : `${poems.size} poemas`;
+   const versions = received === 1 ? '1 versión recibida' : `${received} versiones recibidas`;
+   onProgress({detail:`${count} · ${versions}${cursor?' · descargando el siguiente bloque…':'.'}`,poems:poems.size,versions:received});
   } while(cursor);
   return [...poems.values()];
  }

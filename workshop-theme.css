@@ -1,22 +1,30 @@
 /* The open poem tints the paper in either appearance mode. */
 :root {
-  --workshop-page: #f3f0e7;
-  --workshop-paper: #faf8f2;
-  --workshop-base-line: #dcded2;
+  --workshop-page: #eceff4;
+  --workshop-paper: #fff;
+  --workshop-base-line: #c5cddd;
+  --desk-text: #2e3440;
+  --desk-muted: #4c566a;
+  --desk-accent: #39577d;
+  --desk-raised: #e5e9f0;
+  --desk-success: #355c42;
+  --desk-success-bg: #e3eddf;
+  --desk-warning: #794813;
+  --desk-warning-bg: #faecd2;
 }
 :root[data-theme='dark'] {
   color-scheme: dark;
-  --workshop-page: #100F0F;
-  --workshop-paper: #1C1B1A;
-  --workshop-base-line: #575653;
-  --bg: var(--workshop-page);
-  --surface: var(--workshop-paper);
-  --surface-2: #282726;
-  --text: #CECDC3;
-  --muted: #B7B5AC;
-  --line: var(--workshop-base-line);
-  --action: #536907;
-  --accent: #A0AF54;
+  --workshop-page: var(--night);
+  --workshop-paper: var(--night-paper);
+  --workshop-base-line: var(--night-line);
+  --desk-text: var(--night-text);
+  --desk-muted: var(--night-muted);
+  --desk-accent: var(--night-accent);
+  --desk-raised: var(--night-raised);
+  --desk-success: #a3be8c;
+  --desk-success-bg: #2e3940;
+  --desk-warning: #ebcb8b;
+  --desk-warning-bg: #443f3d;
 }
 :root.working-poem {
   --action: var(--working-poem-color);

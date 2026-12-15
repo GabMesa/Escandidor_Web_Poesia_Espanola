@@ -180,7 +180,7 @@ function renderPoemPage(poem, rows, exactSinalefaOverrides, allPoems) {
     .meta-badge.is-ok{border-color:var(--accent);color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,transparent);font-weight:600}
     .legend-bar{display:flex;flex-wrap:wrap;align-items:center;gap:14px;padding:8px 14px;margin:12px 0 10px;border:1px solid var(--line);border-radius:8px;font-size:12px;color:var(--muted);background:color-mix(in srgb,var(--line) 14%,transparent)}
     .legend-pill{display:inline-block;padding:0 7px;border-radius:999px;border:1px solid #5f8c3a;color:#7fb354;font-weight:600;font-size:11px;line-height:1.5}
-    .legend-pill.is-off{border-color:#a0262d;color:#d65b63}
+
     .embed-stage{margin:8px 0 28px}
     .embed-frame{width:100%;height:${initialHeight}px;border:0;display:block;background:transparent}
     .handoff-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px;margin-top:14px;padding:16px 18px;border:1px solid var(--line);border-radius:10px;background:color-mix(in srgb,var(--line) 12%,transparent)}

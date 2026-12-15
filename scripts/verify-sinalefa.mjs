@@ -42,15 +42,15 @@ try {
   };
   await send('Page.enable');
   await send('Emulation.setDeviceMetricsOverride', { width: 1440, height: 1050, deviceScaleFactor: 1, mobile: false });
-  await send('Page.navigate', { url: 'http://127.0.0.1:8793/prototipo/' });
+  await send('Page.navigate', { url: new URL('/taller/index.html?view=editor', process.env.TEST_BASE_URL || 'http://127.0.0.1:8793').href });
   await until('!!document.querySelector("[data-view=editor]")');
   await evaluate('document.querySelector("[data-view=editor]").click()');
   await until('!!document.querySelector("#workshop-editor")?.contentDocument?.querySelector("#poemInput")');
-  await evaluate(`(async()=>{window.qaState=(await import('../application-state.js')).applicationState.prototype;})()`);
-  await until('qaState.editorReady');
+  await evaluate(`(async()=>{window.qaApp=(await import('../application-state.js')).applicationState;})()`);
+  await until('qaApp.workshop?.editorReady && qaApp.workshop.startupComplete');
   await evaluate('document.querySelector("[data-view=editor]").click()');
   await evaluate('window.d = document.querySelector("#workshop-editor").contentDocument');
-  const poem = 'butiá y es\náspera. y\náspera, y\nmi a y\nahora y ola\nmí a y\nni eufórico\npuente aerodinámico\nmi ala y';
+  const poem = 'butiá y es\náspera. y\náspera, y\nmi a y\nahora y ola\nmí a y\nni eufórico\npuente aerodinámico\nmi ala y\nni eufórico amor';
   await evaluate(`(()=>{d.querySelector('#poemTitle').value='Triptongos y puntuación';const e=d.querySelector('#poemInput');e.value=${JSON.stringify(poem)};e.dispatchEvent(new Event('input',{bubbles:true}));d.querySelector('#sinalefaEnabled').click();})()`);
   await until('d.querySelector("#analysisOutput").textContent.includes("tiá")');
   const shot = async name => {
@@ -60,7 +60,7 @@ try {
     const result = await send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: false });
     await writeFile(`${out}/${name}.png`, Buffer.from(result.data, 'base64'));
   };
-  const buttons = () => evaluate('Array.from(d.querySelectorAll(".sinalefa-toggle"),e=>({line:e.dataset.line,boundary:e.dataset.boundary,text:e.textContent,title:e.title,active:e.classList.contains("is-active")}))');
+  const buttons = () => evaluate('Array.from(d.querySelectorAll(".sinalefa-toggle"),e=>({line:e.dataset.line,boundary:e.dataset.boundary,text:e.textContent.replace(/triptongo$/, ""),triphthong:!!e.querySelector(".triphthong-mark"),title:e.title,active:e.classList.contains("is-active")}))');
   let marks = await buttons();
   assert.ok(marks.some(m => m.line === '6' && m.title.startsWith('Triptongo:')));
   assert.ok(marks.some(m => m.line === '1' && m.text === 'ra. y'));
@@ -71,15 +71,21 @@ try {
     await evaluate(`(()=>{const b=Array.from(d.querySelectorAll('.sinalefa-toggle')).find(e=>e.dataset.line==='0' && e.dataset.boundary==='${boundary}');if(b&&!b.classList.contains('is-active'))b.click();})()`);
   }
   marks = await buttons();
-  assert.ok(marks.some(m => m.line === '0' && m.text === 'tiáyes' && m.title.startsWith('Triptongo:')));
+  assert.ok(marks.some(m => m.line === '0' && m.text === 'tiáyes' && m.triphthong && m.title.startsWith('Triptongo:')));
   await shot('02-butiayes-unido');
   await evaluate(`d.querySelector('.sinalefa-toggle[data-line="0"]').click()`);
   marks = await buttons();
   assert.ok(marks.some(m => m.line === '0' && !m.active));
+  assert.equal(marks.filter(m => m.line === '0').map(m => m.text).join('').replaceAll(' ', ''), 'tiáyes');
+  assert.ok(marks.some(m => m.line === '0' && m.text === 'tiáy' && m.triphthong));
   await shot('03-separacion-manual');
+  await evaluate(`d.querySelector('.sinalefa-toggle[data-line="0"].is-inactive').click()`);
+  marks = await buttons();
+  assert.ok(marks.some(m => m.line === '0' && m.text === 'tiáyes' && m.triphthong));
+  assert.deepEqual(marks.filter(m => m.line === '9').map(m => m.text), ['nieu', 'coa']);
   await evaluate(`d.querySelector('.sinalefa-toggle[data-line="1"]').click()`);
   marks = await buttons();
-  assert.ok(marks.some(m => m.line === '1' && m.text === 'ra. y'));
+  assert.ok(marks.some(m => m.line === '1' && m.active && m.text === 'ra.y'));
   await shot('04-puntuacion-al-alternar');
   const stressPoem = 'El sol y el mar\nTú y tu voz\nÉl ve el sol\nSí, si tú quieres\nSé que se fue\nDé la luz de tu voz\nMi voz es para mí\nMas quiero más\nNi al mar ni del sol\nTan cerca de ti\nAun sin luz\nYo vi un pez';
   await evaluate(`(()=>{d.querySelector('#poemTitle').value='Monosílabos tónicos y átonos';const e=d.querySelector('#poemInput');e.value=${JSON.stringify(stressPoem)};e.dispatchEvent(new Event('input',{bubbles:true}));d.querySelector('#sinalefaEnabled').click();})()`);

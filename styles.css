@@ -2785,8 +2785,9 @@ body.has-poem-theme .workspace {
 }
 
 .sinalefa-toggle.is-inactive {
-  border-color: rgba(160, 38, 45, 0.45);
-  background: rgba(214, 59, 72, 0.08);
+  border-color:var(--split-edge,#497db8);
+  background:var(--split-bg,#dcecff);
+  color:var(--split-fg,#184d85);
 }
 
 .sinalefa-toggle:hover {

@@ -1,3 +1,4 @@
+import { createWritingBar, mountWorkbench } from './workbench.js';
 import { poemStorage } from './poem-storage.js';
 import {showPoemColorPicker,COLOR_INTENSITIES} from './poem-color-picker.js';
 import { applyTrashPolicy, TRASH_MAX_BYTES } from './trash-policy.js';
@@ -233,6 +234,8 @@ const fontScaleValue = document.getElementById('fontScaleValue');
 const fontSizeDown = document.getElementById('fontSizeDown');
 const fontSizeUp = document.getElementById('fontSizeUp');
 const defaultPoemFont = document.getElementById('defaultPoemFont');
+const deskFont = document.getElementById('deskFont');
+deskFont.replaceChildren(...Array.from(defaultPoemFont.options, option => option.cloneNode(true)));
 const poemFontSelectors = [...document.querySelectorAll('.poem-font-selector:not(#defaultPoemFont)')];
 const panelViewMode = document.getElementById('panelViewMode');
 const wordLookupBar = document.getElementById('wordLookupBar');
@@ -551,6 +554,7 @@ function applyPoemScreenTheme(poemTitle) {
   const createdAt=versions.length?versions.reduce((earliest,v)=>Date.parse(v.savedAt)<Date.parse(earliest)?v.savedAt:earliest,versions[0].savedAt):new Date().toISOString();
   const colorHex = visualColor(applicationState.runtime.visualPreferences,{surface:'editor',savedColor:originalColor,createdAt});
   applicationState.runtime.themeVisualOverride = colorHex !== originalColor;
+  document.body.classList.toggle('custom-paper', Boolean(colorHex && (isHexColor(stored) || applicationState.runtime.themeVisualOverride)));
 
   if (colorHex) {
     document.documentElement.style.setProperty('--poem-color', colorHex);
@@ -906,9 +910,21 @@ function extractLookupWord(rawText) {
   return match[0].toLowerCase();
 }
 
+function referenceMode() {
+  return normalizeRhymeMode(document.getElementById('referenceRhyme')?.value || rhymeMode?.value);
+}
+
+function lookupChoice(text, synonym = false) {
+  const chip = synonym ? 'lookup-synonym-chip' : '';
+  if (!document.documentElement.classList.contains('workbench')) {
+    return `<span class="${chip}">${text}</span>`;
+  }
+  return `<button type="button" class="secondary word-choice ${chip}">${text}</button>`;
+}
+
 function refreshLookupBar() {
   const hasWord = Boolean(state.selectedLookupWord);
-  const configuredRhymeMode = normalizeRhymeMode(rhymeMode?.value);
+  const configuredRhymeMode = referenceMode();
 
   if (wordLookupBar) {
     wordLookupBar.classList.toggle('is-active', hasWord);
@@ -1696,7 +1712,7 @@ function recomputeLookupRhymes() {
     return;
   }
 
-  const mode = normalizeRhymeMode(rhymeMode?.value);
+  const mode = referenceMode();
 
   state.lookupMode = mode;
   const excludedComparables = new Set(
@@ -1889,7 +1905,7 @@ async function startLookupWordTypeScan() {
 }
 
 function isAsonanteRhymeMode() {
-  return normalizeRhymeMode(rhymeMode?.value) === 'asonante';
+  return referenceMode() === 'asonante';
 }
 
 function renderLookupExcludedBar() {
@@ -2074,7 +2090,7 @@ function renderLookupResults() {
   }
 
   const definitionText = state.lookupDefinition
-    ? state.lookupDefinition.trim()
+    ? state.lookupDefinition.split(/={2,}\s*[^=]+={2,}/u, 1)[0].trim() || state.lookupDefinition.trim()
     : 'No se encontró definición en Wikcionario para esta palabra.';
   const frequencyText = state.lookupFrequency
     ? state.lookupFrequency.trim()
@@ -2092,7 +2108,7 @@ function renderLookupResults() {
           <div class="lookup-synonym-group-card">
             <div class="lookup-synonym-group-title">Grupo ${index + 1}</div>
             <div class="lookup-synonym-chips">
-              ${words.map((word) => `<span class="lookup-synonym-chip">${word}</span>`).join('')}
+              ${words.map((word) => lookupChoice(word, true)).join('')}
             </div>
           </div>
         `;
@@ -2110,7 +2126,7 @@ function renderLookupResults() {
       </p>`
     : '';
 
-  const mode = normalizeRhymeMode(rhymeMode?.value);
+  const mode = referenceMode();
   const filteredRhymes = filterRhymesByWordType(state.lookupRhymes, state.lookupWordTypeFilter);
   const syllableFilterOptions = buildLookupSyllableFilterOptions(state.lookupSyllableFilter);
   const wordTypeFilterOptions = buildLookupWordTypeOptions(state.lookupWordTypeFilter);
@@ -2123,7 +2139,7 @@ function renderLookupResults() {
     : filteredRhymes.length > 0 ? filteredRhymes
     .map((item) => `
       <li>
-        <span>${escapeHtml(item)}</span>
+        ${lookupChoice(escapeHtml(item))}
         ${isAsonanteRhymeMode() ? `<button type="button" class="lookup-rhyme-use-btn" data-action="add-lookup-excluded-word" data-word="${escapeHtml(item)}" title="Marcar '${escapeHtml(item)}' como ya usada para que no se repita" aria-label="Marcar '${escapeHtml(item)}' como ya usada">x</button>` : ''}
       </li>
     `)
@@ -2275,7 +2291,7 @@ async function openOpenDataRhymesFromConfig() {
     return;
   }
 
-  const configuredRhymeMode = normalizeRhymeMode(rhymeMode?.value);
+  const configuredRhymeMode = referenceMode();
   const requestId = state.lookupRhymeRequestId + 1;
   state.lookupRhymeRequestId = requestId;
   state.lookupError = '';
@@ -2297,9 +2313,9 @@ async function openOpenDataRhymesFromConfig() {
     state.lookupRhymeCandidates = candidates;
     recomputeLookupRhymes();
 
-    if (!state.lookupRhymes.length) {
+    if (!state.lookupRhymes.length && !lookupShell?.dataset.tab) {
       state.lookupError = `No se encontraron rimas ${configuredRhymeMode} con el corpus abierto cargado.`;
-    } else if (state.lookupWordTypeFilter !== 'all') {
+    } else if (state.lookupRhymes.length && state.lookupWordTypeFilter !== 'all') {
       startLookupWordTypeScan();
     }
   } catch (error) {
@@ -2434,6 +2450,10 @@ const POEM_FONTS = {
   josefin: '"Josefin Sans", system-ui, sans-serif',
   cinzel: '"Cinzel", Georgia, serif',
   'bebas-neue': '"Bebas Neue", Impact, sans-serif',
+  bodoni: '"Bodoni Moda", Georgia, serif',
+  anton: '"Anton", Impact, sans-serif',
+  courier: '"Courier New", monospace',
+  georgia: 'Georgia, serif',
   caveat: '"Caveat", cursive',
   pacifico: '"Pacifico", cursive',
   'permanent-marker': '"Permanent Marker", cursive',
@@ -2472,6 +2492,7 @@ function applyPoemFont(value = state.poemFont) {
   state.poemFont = normalizePoemFont(value);
   document.documentElement.style.setProperty('--poem-font-family', POEM_FONTS[state.poemFont]);
   window.dispatchEvent(new CustomEvent('escandidor:poem-font', { detail: state.poemFont }));
+  document.documentElement.dataset.poemFont = state.poemFont;
   for (const selector of poemFontSelectors) {
     selector.value = state.poemFont;
   }
@@ -2501,6 +2522,7 @@ function applyPanelViewMode() {
 
   if (panelViewMode) {
     panelViewMode.value = state.panelViewMode;
+    panelViewMode.dataset.current = state.panelViewMode;
   }
 }
 
@@ -5854,15 +5876,6 @@ function resolveVersalStatus(entries, targetPosition, conflictPositions = new Se
   return 'yellow';
 }
 
-function canMergeBoundariesAsTriphthong(lineAnalysis, leftBoundaryIndex) {
-  const boundaries = lineAnalysis.boundaries.map((boundary, index) => ({
-    ...boundary,
-    active: index === leftBoundaryIndex || index === leftBoundaryIndex + 1
-  }));
-  return findSinalefaTriphthongs(lineAnalysis, boundaries, { rioplatenseY: state.rioplatenseY })
-    .some((item) => item.start === leftBoundaryIndex);
-}
-
 function applySinalefaChains(lineAnalysis, activeBoundaries) {
   const sinalefaChains = [];
   let chainStart = null;
@@ -5872,7 +5885,7 @@ function applySinalefaChains(lineAnalysis, activeBoundaries) {
     if (boundary.candidate && boundary.active) {
       if (chainStart === null) {
         chainStart = index;
-      } else if (!canMergeBoundariesAsTriphthong(lineAnalysis, index - 1)) {
+      } else if (lineAnalysis.analyses[index].syllableCount !== 1) {
         sinalefaChains.push({ start: chainStart, end: index - 1 });
         chainStart = index;
       }
@@ -6172,7 +6185,7 @@ function renderSinalefaChainLabel(runtime, startIndex, endIndex) {
     }
   }
 
-  const joined = chainParts.map((item) => escapeHtml(item)).join('');
+  const joined = chainParts.map((item, index) => escapeHtml(item) + (index % 2 ? '<span class="join-arc" aria-hidden="true"></span>' : '')).join('');
   return hasStress ? `<strong>${joined}</strong>` : joined;
 }
 
@@ -6311,39 +6324,49 @@ function renderSinalefaMarker(boundary, lineIndex) {
   const hasInvalidTriphthong = boundary.active && getInvalidSinalefaTriphthongs(runtime)
     .some((triphthong) => triphthong.start >= boundary.chainStart && triphthong.end <= boundary.chainEnd);
   const separator = runtime.lineAnalysis.separators[boundary.index] ?? ' ';
-  const joinedSeparator = escapeHtml(separator.replace(/\s+/g, ''));
-  const inactiveLabel = `${(leftStress ? `<strong>${escapeHtml(leftSyllable)}</strong>` : escapeHtml(leftSyllable))}${escapeHtml(separator)}${(rightStress ? `<strong>${escapeHtml(rightSyllable)}</strong>` : escapeHtml(rightSyllable))}`;
+  const joinedSeparator = escapeHtml(separator.replace(/\s+/g, '')) + '<span class="join-arc" aria-hidden="true"></span>';
+  // A shared monosyllable (e.g. "y") belongs to its joined group, or to
+  // the first marker if both sides are separate. Never print it twice.
+  const sharedLeft = leftWord?.syllableCount === 1 && previousBoundary?.candidate && !previousBoundary.blockedByHemistich;
+  const sharedRight = rightWord?.syllableCount === 1 && nextBoundary?.active;
+  const part = (text, stressed) => stressed ? '<strong>' + escapeHtml(text) + '</strong>' : escapeHtml(text);
+  const inactiveLabel = (sharedLeft ? '' : part(leftSyllable, leftStress))
+    + '<span class="split-gap">' + escapeHtml(separator) + '</span>'
+    + (sharedRight ? '' : part(rightSyllable, rightStress));
   const label = boundary.active && boundary.chainLength > 1
     ? renderSinalefaChainLabel(runtime, boundary.chainStart, boundary.chainEnd)
     : boundary.active
       ? `${(mergedTonic || leftStress) ? `<strong>${escapeHtml(leftSyllable)}</strong>` : escapeHtml(leftSyllable)}${joinedSeparator}${(mergedTonic || rightStress) ? `<strong>${escapeHtml(rightSyllable)}</strong>` : escapeHtml(rightSyllable)}`
       : inactiveLabel;
 
+  const stressConflict = boundary.active && [...runtime.versalConflictBoundaryIndices].some(
+    index => index >= boundary.chainStart && index <= boundary.chainEnd
+  );
+  const warning = hasInvalidTriphthong || stressConflict;
   const classes = [
     'sinalefa-toggle',
     isTriphthong ? 'is-triphthong' : '',
     boundary.active ? 'is-active' : 'is-inactive',
-    boundary.active && (hasInvalidTriphthong || runtime?.versalConflictBoundaryIndices?.has(boundary.index)) ? 'is-warning' : '',
+    warning ? 'is-warning' : '',
     boundary.blockedByHemistich ? 'is-locked' : ''
   ]
     .filter(Boolean)
     .join(' ');
 
-  const title = boundary.blockedByHemistich
-    ? 'Bloqueada por hemistiquio'
-    : isTriphthong
-      ? `Triptongo: tres vocales o semivocales unidas${boundary.chainLength > 1 ? ` por ${boundary.chainLength} sinalefas enlazadas` : ' por sinalefa'}. Clic para separar.`
-      : boundary.active && runtime?.versalConflictBoundaryIndices?.has(boundary.index)
-        ? (boundary.forcedOn
-          ? 'Sinalefa forzada sobre acento versal: se marca en amarillo.'
-          : 'Sinalefa con vocal tónica sobre acento versal: se conserva para mantener la métrica.')
-      : boundary.blockedByStress
-        ? 'El acento versal rompe la sinalefa automática en este punto.'
-        : `Sinalefa ${boundary.uiIndex}: clic para alternar`;
-
+  const status = boundary.active ? 'Sinalefa unida' : 'Sinalefa separada';
+  const action = boundary.active ? 'Separar' : 'Unir';
+  const reason = hasInvalidTriphthong ? 'Revisá la secuencia de vocales. No forma un triptongo.'
+    : stressConflict ? 'Revisá la unión. Coincide con un acento versal.'
+    : boundary.blockedByStress ? 'El acento versal rompe la unión automática.' : '';
+  const title = boundary.blockedByHemistich ? 'Separada por la cesura del hemistiquio.'
+    : isTriphthong ? ['Triptongo: tres vocales o semivocales unidas.', warning ? reason : '', 'Separar.'].filter(Boolean).join(' ')
+    : [status + '.', reason, action + '.'].filter(Boolean).join(' ');
+  const spokenParts = chainWords.length
+    ? [leftSyllable, ...chainWords.slice(1).map(word => word.syllables[0])]
+    : [leftSyllable, rightSyllable];
   const disabled = boundary.blockedByHemistich ? 'disabled' : '';
   const clickBoundary = boundary.active && boundary.chainLength > 1 ? boundary.chainEnd : boundary.index;
-  return `<button type="button" class="${classes}" data-line="${lineIndex}" data-boundary="${clickBoundary}" title="${escapeHtml(title)}" ${disabled}>${label}${isTriphthong ? '<span class="triphthong-mark">triptongo</span>' : ''}</button>`;
+  return `<button type="button" class="${classes}" aria-pressed="${boundary.active}" aria-label="${escapeHtml(spokenParts.join(', ') + '. ' + title)}" data-line="${lineIndex}" data-boundary="${clickBoundary}" title="${escapeHtml(title)}" ${disabled}>${label}${isTriphthong ? '<span class="triphthong-mark">triptongo</span>' : ''}</button>`;
 }
 
 function renderAnnotatedLine(runtime) {
@@ -6485,9 +6508,129 @@ function renderLineAdvanced(runtime) {
   `;
 }
 
+// The landing reads the same analysis as the workshop. Only the sample is annotated.
+function renderDeskLesson(lesson) {
+  const label = document.getElementById('deskMeasure');
+  const units = document.getElementById('deskUnits');
+  const rows = [...document.querySelectorAll('#marginCounts div')];
+  const last = lastRuntime.at(-1);
+  document.documentElement.dataset.lesson = lesson;
+  const bar = document.getElementById('writing-bar');
+  const consulting = lesson === 'dictionary' || lesson === 'rhymes';
+  for (const button of bar.querySelectorAll('button')) {
+    button.setAttribute('aria-pressed', String(consulting ? button.dataset.tool === lesson : button.dataset.mode === 'both'));
+  }
+  if (!last) return;
+  if (consulting) {
+    const dictionary = lesson === 'dictionary';
+    const word = dictionary ? 'ciervo' : 'herido';
+    const row = rows[2];
+    const [start,end] = row.textContent.split(word);
+    const mark = document.createElement('strong');
+    mark.textContent = word;
+    row.replaceChildren(start,mark,end);
+    label.textContent = dictionary ? 'Diccionario · ciervo' : 'Rimas consonantes · herido';
+    units.replaceChildren();
+    // Fixed examples keep the scroll demo offline and independent of lookup latency.
+    if (dictionary) units.textContent = 'Mamífero rumiante de la familia de los cérvidos. El macho suele tener astas ramificadas.';
+    else for (const rhyme of ['sentido','encendido','perdido','querido','olvido']) {
+      const chip = document.createElement('span');
+      chip.textContent = rhyme;
+      chip.className = 'joined';
+      units.append(chip);
+    }
+  }
+  if (lesson === 'join') {
+    const merged = last.activeBoundaries[4]?.active;
+    label.textContent = 'Verso 3 · ' + last.metricVerseCount + ' sílabas · ' + (merged ? 'Sinalefa' : 'Vocales separadas');
+    units.innerHTML = renderAnnotatedLine(last);
+  }
+  if (lesson === 'stress') {
+    const beats = [];
+    [...units.children].forEach((unit, index) => {
+      unit.dataset.beat = index + 1;
+      if (unit.classList.contains('stressed')) beats.push(index + 1);
+    });
+    label.textContent = 'Verso ' + last.verseNumber + ' · Acentos en ' + beats.join(', ');
+  }
+  if (lesson === 'rhyme') {
+    const scheme = lastRuntime.map(line => line.rhyme.label).join('');
+    const consonant = last.rhyme.mode === 'consonante';
+    label.textContent = 'Rima ' + (consonant ? 'consonante' : 'asonante') + ' · ' + scheme;
+    units.replaceChildren();
+    const groups = new Map();
+    for (const line of lastRuntime) {
+      const row = rows[line.lineIndex];
+      const text = line.lineAnalysis.text;
+      const word = text.match(/\p{L}+(?=[^\p{L}]*$)/u);
+      if (!row || !word) continue;
+      const key = line.rhyme.label;
+      const tail = document.createElement('strong');
+      tail.textContent = word[0];
+      row.dataset.group = key;
+      row.replaceChildren(text.slice(0,word.index),tail,text.slice(word.index+word[0].length));
+      groups.set(key,line.rhyme.activeKey);
+    }
+    for (const [key,sound] of groups) {
+      const item = document.createElement('span');
+      item.dataset.group = key;
+      item.textContent = key + ' · ' + (consonant ? '−' + sound : sound.split('.').join(' · '));
+      units.append(item);
+    }
+  }
+}
+
+function renderDeskReading() {
+  if (!document.documentElement.classList.contains('focus-writing')) return;
+  const index = poemInput.value.slice(0, poemInput.selectionStart).split('\n').length - 1;
+  const line = lastRuntime.find(row => row.lineIndex === index && row.verseNumber);
+  const units = document.getElementById('deskUnits');
+  const label = document.getElementById('deskMeasure');
+  units.replaceChildren();
+  if (!line) {
+    label.textContent = 'Modo enfoque';
+    units.textContent = 'Escribí un verso para ver su medida.';
+    return;
+  }
+  label.textContent = 'Verso ' + line.verseNumber + ' · ' + line.metricVerseCount +
+    (line.metricVerseCount === 1 ? ' sílaba métrica' : ' sílabas métricas');
+  let position;
+  for (const entry of line.entries) {
+    const syllable = line.lineAnalysis.analyses[entry.wordIndex].syllables[entry.syllableIndex];
+    if (position === entry.effectivePosition) {
+      units.lastChild.textContent += '‿' + syllable;
+      units.lastChild.classList.add('joined');
+    } else {
+      const unit = document.createElement('span');
+      unit.textContent = syllable;
+      units.append(unit);
+    }
+    if (entry.isStress) units.lastChild.classList.add('stressed');
+    position = entry.effectivePosition;
+  }
+}
+
+// Match the textarea wrapping so each count stays beside its source line.
+function renderMarginCounts() {
+  if (!document.documentElement.classList.contains('focus-writing')) return;
+  const counts = new Map(lastRuntime.filter(line => line.verseNumber)
+    .map(line => [line.lineIndex, line.metricVerseCount]));
+  const fragment = document.createDocumentFragment();
+  for (const [index, line] of poemInput.value.split('\n').entries()) {
+    const row = document.createElement('div');
+    row.textContent = line || '\u200b';
+    if (DEMO_EMBED_MODE === 'poeta' && line) row.append(document.createElement('i'));
+    if (counts.has(index)) row.dataset.count = counts.get(index);
+    fragment.append(row);
+  }
+  document.getElementById('marginCounts').replaceChildren(fragment);
+  renderDeskReading();
+}
+
 function renderAnalysis(result) {
   if (!result.lines.some(line=>line.text.trim())) {
     lastRuntime=[];
+    renderMarginCounts();
     const emptyMessage=poemInput.value.split('\n').some(isPoemQuoteLine)?'Las citas y aclaraciones que empiezan con > se conservan en el poema y no se escanden.':'Escribe un poema para ver la escansión.';
     analysisOutput.innerHTML = `
       <div class="empty-state">
@@ -6550,6 +6693,7 @@ function renderAnalysis(result) {
       : '';
   }
   lastRuntime = runtimes;
+  renderMarginCounts();
   const rhymeSchemeValidation = validateRhymeScheme(runtimes, state.rhymeScheme, state.rhymeMode);
 
   if (rhymeSchemeBadge) {
@@ -6707,6 +6851,12 @@ function buildStanzaSummary(text) {
 }
 
 function updateAnalysis() {
+  if (!DEMO_EMBED_MODE && document.documentElement.classList.contains('focus-writing')) {
+    // Preserve per-line edits for the next input and keep autosave independent.
+    previousPoemText = poemInput.value;
+    schedulePoemInputSize();
+    return;
+  }
   schedulePoemInputSize();
   const focusSnapshot = captureInlineInputFocus();
   setPoemTitleDisplay(poemTitle?.value ?? '');
@@ -7876,8 +8026,14 @@ analysisOutput.addEventListener('click', (event) => {
   }
 
   const key = `${line}:${boundary}`;
+  const restoreFocus = target === document.activeElement;
   state.sinalefaOverrides[key] = !boundaryData.active;
   updateAnalysis();
+  if (restoreFocus) {
+    const updated = lastRuntime.find(entry => entry.lineIndex === line)?.activeBoundaries[boundary];
+    const index = updated?.active && updated.chainLength > 1 ? updated.chainEnd : boundary;
+    analysisOutput.querySelector(`.sinalefa-toggle[data-line="${line}"][data-boundary="${index}"]`)?.focus({ preventScroll: true });
+  }
 });
 
 analysisOutput.addEventListener('keydown', (event) => {
@@ -8050,6 +8206,13 @@ if (DEMO_EMBED_MODE) {
       rhymeMode: 'asonante',
       syllablePattern: ''
     });
+  } else if (DEMO_EMBED_MODE === 'poeta') {
+    document.documentElement.classList.add('focus-writing', 'desk-demo');
+    poemTitle.readOnly = poemInput.readOnly = true;
+    const bar = createWritingBar(document);
+    document.querySelector('.input-panel').prepend(bar);
+    applyPoemFont('georgia');
+    parent.postMessage({ type: 'demo:ready' }, location.origin);
   } else if (DEMO_EMBED_MODE === 'poema') {
     // Wait for the host page to send the verified poem payload via demo:load.
     if (poemTitle) poemTitle.value = '';
@@ -8079,7 +8242,14 @@ if (DEMO_EMBED_MODE) {
   window.addEventListener('message', (event) => {
     if (event.origin !== location.origin || event.source !== parent) return;
     if (event.data?.type === 'demo:load') {
+      if (DEMO_EMBED_MODE === 'poeta' && event.data.font) applyPoemFont(event.data.font);
       applyDemoPayload(event.data);
+      if (DEMO_EMBED_MODE === 'poeta') {
+        const at = event.data.cursor ?? poemInput.value.length;
+        poemInput.setSelectionRange(at, at);
+        renderDeskReading();
+        renderDeskLesson(event.data.lesson);
+      }
     }
   });
 }
@@ -8087,3 +8257,44 @@ if (DEMO_EMBED_MODE) {
 // Keep an open tab's local trash fresh; remote cleanup runs on authenticated trash operations.
 setInterval(() => renderPoemTrash(), 60 * 60 * 1000);
 window.addEventListener('visibilitychange', () => { if (!document.hidden) renderPoemTrash(); });
+
+
+document.getElementById('deskSmaller').onclick = () => adjustFontScale(-5);
+document.getElementById('deskLarger').onclick = () => adjustFontScale(5);
+
+// Focus is temporary. It leaves the saved panel layout and the open poem untouched.
+if (!DEMO_EMBED_MODE && window.parent !== window && new URLSearchParams(location.search).get('taller') === '1') {
+  const toggle = document.getElementById('focusWriting');
+  const root = document.documentElement;
+  const outer = parent.document.documentElement;
+  const setFocusWriting = enabled => {
+    root.classList.toggle('focus-writing', enabled);
+    outer.classList.toggle('focus-writing', enabled);
+    toggle.textContent = enabled ? 'Volver al taller' : 'Modo enfoque';
+    toggle.setAttribute('aria-pressed', String(enabled));
+    if (enabled) {
+      lookupShell.open = false;
+      document.querySelector('.controls > .config-shell').open = false;
+    } else {
+      applyPanelViewMode();
+      updateAnalysis();
+    }
+
+  };
+  toggle.hidden = false;
+  toggle.addEventListener('click', () => {
+    const enabled = !root.classList.contains('focus-writing');
+    setFocusWriting(enabled);
+    if (enabled) poemInput.focus({preventScroll:true});
+  });
+  mountWorkbench({
+    poem: poemInput, lookup: lookupShell, search: selectedLookupWord,
+    mode: panelViewMode, focus: toggle, selectWord: setSelectedLookupWord, setFocus: setFocusWriting
+  });
+  document.getElementById('referenceRhyme')?.addEventListener('change', () => {
+    state.lookupError = '';
+    recomputeLookupRhymes();
+    refreshLookupBar();
+  });
+  if (new URLSearchParams(parent.location.search).get('focus') === '1') setFocusWriting(true);
+}

@@ -13,7 +13,7 @@ const FONT_FAMILIES = new Set([
   'eb-garamond', 'playfair', 'libre-baskerville', 'merriweather',
   'montserrat', 'nunito', 'source-sans', 'lexend', 'josefin',
   'cinzel', 'bebas-neue', 'caveat', 'pacifico', 'permanent-marker',
-  'bungee', 'unifraktur',
+  'bungee', 'unifraktur', 'bodoni', 'anton', 'georgia', 'courier',
 ]);
 
 export function normalizeFontFamily(value) {

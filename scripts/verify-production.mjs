@@ -17,8 +17,8 @@ try {
   const landing = await fetch(base + '/?release=workshop');
   assert.equal(landing.status, 200);
   const html = await landing.text();
-  assert.match(html, /Tu poema,/); assert.match(html, /Canción del pirata/);
-  assert.match(html, /Dejá los pendientes/); checks.landing = true;
+  assert.match(html, /ciervo herido/); assert.match(html, /demo=poeta/);
+  assert.match(html, /Empezar a escribir/); checks.landing = true;
   const workshop = await fetch(base + '/taller/');
   assert.equal(workshop.status, 200); assert.match(await workshop.text(), /workshop-theme.css/);
   for (const path of ['/api/workshop', '/api/plicas']) assert.equal((await api(path)).response.status, 401);

@@ -66,17 +66,24 @@ const headerIcon=path=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${p
 const accountName=workshopStore.user?.username||'';
 document.querySelector('#workshop-account').innerHTML=`
   <span id="workshop-save-status" role="status" aria-live="polite"></span>
-  <button data-account="retry" class="header-save" title="Guardar los cambios">${headerIcon('M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h12l4 4v12a2 2 0 0 1-2 2Z M7 3v6h9V3 M7 21v-8h10v8')}<span>Guardar</span></button>
+  <button data-account="retry" class="header-save" aria-label="Guardar" title="Guardar los cambios">${headerIcon('M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h12l4 4v12a2 2 0 0 1-2 2Z M7 3v6h9V3 M7 21v-8h10v8')}<span>Guardar</span></button>
+  <details class="header-more">
+    <summary aria-label="Más opciones del taller" title="Más opciones del taller">•••</summary>
+    <div class="header-account-panel">
+      <p class="eyebrow">Mi taller</p>
   ${workshopStore.user?`<button data-account="refresh" class="header-refresh" title="Actualizar poemas desde el servidor" aria-label="Actualizar poemas desde el servidor">${headerIcon('M20 7v5h-5 M4 17v-5h5 M6 7a7 7 0 0 1 12-2l2 3 M4 16l2 3a7 7 0 0 0 12-2')}<span>Actualizar</span></button>`:''}
-  <button data-action="appearance-preferences" class="header-appearance" title="Preferencias de apariencia" aria-label="Preferencias de apariencia">${headerIcon('M12 3a9 9 0 1 0 9 9c0-2-2-2-3-2h-2a2 2 0 0 1-2-2c0-1 1-2 0-3Z M7 8h.01 M7 14h.01 M11 6h.01')}</button><button data-account="backup" class="header-backup" title="Descargar copia local" aria-label="Descargar copia local">${headerIcon('M12 3v12m-4-4 4 4 4-4 M4 16v4h16v-4')}</button>
+  <button data-action="appearance-preferences" class="header-appearance" title="Preferencias de apariencia" aria-label="Preferencias de apariencia">${headerIcon('M12 3a9 9 0 1 0 9 9c0-2-2-2-3-2h-2a2 2 0 0 1-2-2c0-1 1-2 0-3Z M7 8h.01 M7 14h.01 M11 6h.01')}Apariencia</button><button data-account="backup" class="header-backup" title="Descargar copia local" aria-label="Descargar copia local">${headerIcon('M12 3v12m-4-4 4 4 4-4 M4 16v4h16v-4')}Descargar copia local</button>
+    </div>
+  </details>
   ${workshopStore.user?`<details class="workshop-user-menu"><summary aria-label="Cuenta de ${h(accountName)}" title="Cuenta de ${h(accountName)}"><span class="header-avatar" aria-hidden="true">${h(Array.from(accountName)[0]?.toLocaleUpperCase('es')||'M')}</span><span class="header-username">${h(accountName)}</span>${headerIcon('m8 10 4 4 4-4')}</summary><div class="header-account-panel"><p class="eyebrow">TU CUENTA</p><strong>${h(accountName)}</strong>${isLocalWorkshop?'<button data-account="migrate">Traer del prototipo</button>':''}<button data-account="logout">${headerIcon('M9 4H4v16h5 M13 8l4 4-4 4 M8 12h13')}Cerrar sesión</button></div></details>`:'<button data-account="login" class="header-login">Ingresar</button>'}`;
 document.addEventListener('click',event=>{
-  const menu=document.querySelector('.workshop-user-menu[open]');
-  if(menu&&(!menu.contains(event.target)||event.target.closest('[data-account]')))menu.open=false;
+  for (const menu of document.querySelectorAll('#workshop-account details[open]')) {
+    if (!menu.contains(event.target) || event.target.closest('button')) menu.open=false;
+  }
 });
 document.addEventListener('keydown',event=>{
   const card=event.target.closest('[data-contest-poem]');if(card&&event.target===card&&['Enter',' '].includes(event.key)){event.preventDefault();card.click();return;}
-  const menu=document.querySelector('.workshop-user-menu[open]');
+  const menu=document.querySelector('#workshop-account details[open]');
   if(event.key==='Escape'&&menu){menu.open=false;menu.querySelector('summary').focus();}
 });
 workshopStore.status();
@@ -100,7 +107,7 @@ function render(){
   document.querySelector('#reminder-count').textContent=upcomingNotices(state.data.contests).length;
   const host=document.querySelector('#editor-host');host.hidden=state.view!=='editor';
   if(!host.hidden&&(!state.editorReady||!state.startupComplete)){host.hidden=true;main.innerHTML=editorLoading.html();return;}
-  if(!host.hidden){const backToExport=state.returnToExport&&state.data.contests.some(c=>c.id===state.returnToExport.contestId)?`<button class="primary" data-action="return-to-export">← Volver a preparar entrega</button>`:'';main.innerHTML=`<div class="editor-workspace-heading"><h1>Escandidor</h1><div class="actions">${backToExport}<button data-view="library">Abrir Biblioteca</button></div></div>`;document.querySelector('#workshop-editor').contentWindow.postMessage({type:'workshop:view',view:'editor'},location.origin);return;}
+  if(!host.hidden){const backToExport=state.returnToExport&&state.data.contests.some(c=>c.id===state.returnToExport.contestId)?`<button class="primary" data-action="return-to-export">← Volver a preparar entrega</button>`:'';main.innerHTML=`<div class="editor-workspace-heading"><h1 class="sr-only">Escandidor</h1><div class="actions">${backToExport}</div></div>`;document.querySelector('#workshop-editor').contentWindow.postMessage({type:'workshop:view',view:'editor'},location.origin);return;}
   if(state.view==='library')renderLibrary();else if(state.view==='contests')renderContests();else if(state.view==='reminders')renderReminders();else if(state.view==='export')renderExport();else renderDetail();
 }
 function renderLibrary(){main.innerHTML=library.renderHtml(heading);}

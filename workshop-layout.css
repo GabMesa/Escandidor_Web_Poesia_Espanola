@@ -135,3 +135,56 @@ body > .workspace,:root[data-theme] body > .workspace { max-width: none; grid-te
   .sidebar-resource-links,.sidebar-project-links { padding-left:10px; padding-right:10px; }
   .sidebar-resources a { padding:10px 0; font-size:12px; }
 }
+
+
+/* Writing desk */
+.topbar { padding-block: 12px; border-color: var(--line); }
+.topbar .brand { font: 400 26px/1.2 var(--display-font); letter-spacing: -.045em; }
+.editor-workspace-heading h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.editor-workspace-heading:has(.actions:empty) { margin: 0; }
+.sidebar nav button.active { box-shadow: inset 3px 0 var(--accent); }
+@media(min-width: 1200px) {
+  :root[data-theme]:not(.sidebar-collapsed) body > .workspace { grid-template-columns: 185px minmax(0,1fr); gap: 28px; padding: 20px 24px; }
+  .topbar { margin-inline: 24px; }
+  .sidebar nav button { padding: 13px 10px; font-size: 14px; }
+  .sidebar-resources a { font-size: 12px; }
+}
+@media(max-width: 760px) {
+  .sidebar nav button.active { box-shadow: inset 0 -2px var(--accent); }
+  .topbar .brand { font-size: 22px; }
+}
+:root[data-theme]:not(.visual-color-override) {
+  --bg: var(--workshop-page);
+  --surface: var(--workshop-paper);
+  --surface-2: var(--desk-raised);
+  --text: var(--desk-text);
+  --muted: var(--desk-muted);
+  --line: var(--workshop-base-line);
+  --accent: var(--desk-accent);
+  --success: var(--desk-success);
+  --success-bg: var(--desk-success-bg);
+  --warning: var(--desk-warning);
+  --warning-bg: var(--desk-warning-bg);
+}
+:root[data-theme]:not(.visual-color-override) .sidebar nav button.active {
+  color: var(--accent);
+  background: var(--surface-2);
+}
+:root[data-theme]:not(.visual-color-override) :is(#workshop-account .header-save,.primary,.chip.active:not([data-tag])) {
+  background: var(--desk-accent);
+  border-color: transparent;
+  color: var(--workshop-page);
+}
+:root[data-theme]:not(.visual-color-override) #workshop-account .header-save:hover {
+  background: color-mix(in srgb,var(--desk-accent) 82%,var(--text));
+}
+
+.topbar .brand { font: 600 19px Arial,sans-serif; letter-spacing: -.045em; color: var(--text); }
+.topbar .brand span { display: none; }
+.topbar .brand::before { content: ''; display: inline-block; width: .68em; height: .68em; border-radius: 50%; background: var(--accent); margin-right: .55em; }
+:root.focus-writing[data-theme=light]:not(.visual-color-override) { --bg: #fdfdfd; --desk-accent: #2458d6; }
+:root.focus-writing[data-theme] body:has(#editor-host:not([hidden])) {
+  & > .workspace { display: block; max-width: 1160px; margin: auto; }
+  & .sidebar, & .workshop-footer { display: none; }
+  & .topbar { max-width: 1160px; margin-inline: auto; padding-inline: 14px; border: 0; }
+}

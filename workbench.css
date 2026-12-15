@@ -1,0 +1,472 @@
+/* Shared paper, ink and furniture for the shell and its embedded editor. */
+@font-face{font-family:"Mesa Serif";src:url(assets/garamond-normal.woff2);font-weight:400 600;font-display:swap}
+:root:is(.workbench-shell,.workbench){
+  --copper:#904525;--rail:#1c323a;--bench-page:#f2eee6;--bench-sheet:#fffdf8;--bench-ink:#242e37;--bench-dim:#646561;
+  --bench-rule:#dcd6ca;--bench-accent:#235965;--bench-wash:#dcebea;
+  --workshop-page:var(--bench-page);--workshop-paper:var(--bench-sheet);--workshop-base-line:var(--bench-rule);
+  --desk-text:var(--bench-ink);--desk-muted:var(--bench-dim);--desk-accent:var(--bench-accent);--desk-raised:var(--bench-wash)
+}
+:root:is(.workbench-shell,.workbench)[data-theme=dark]{
+  --copper:#e8b193;--rail:#242423;--bench-page:#191918;--bench-sheet:#272725;--bench-ink:#efece4;--bench-dim:#bcb9b1;
+  --bench-rule:#41413e;--bench-accent:#e2c39a;--bench-wash:#403930
+}
+:root.workbench-shell[data-theme] body,:root.workbench[data-theme] body{
+  --bg:var(--bench-page);--surface:var(--bench-sheet);--surface-2:var(--bench-wash);--accent:var(--bench-accent);
+  --text:var(--bench-ink);--muted:var(--bench-dim);--line:var(--bench-rule);--action:var(--bench-accent);
+  --on-action:var(--bench-sheet);color:var(--text);background:var(--bg)!important
+}
+.workbench-shell #editor-host{min-width:0}
+.workbench-shell #writing-bar{
+  position:sticky;top:0;z-index:12;display:flex;align-items:center;gap:5px;
+  padding:7px 0 13px;background:var(--bg);color:var(--text)
+}
+#writing-bar button,.workbench-shell button.phone-config{
+  display:inline-flex;align-items:center;justify-content:center;min-width:0;min-height:36px;
+  padding:8px 12px;border:1px solid transparent;border-radius:7px;
+  font:500 14px/1.25 Arial,sans-serif;white-space:nowrap;cursor:pointer;
+  background:none;color:var(--text);box-shadow:none
+}
+#writing-bar button:hover,#writing-bar button[aria-expanded=true],#writing-bar .word-tools button[aria-pressed=true]{color:var(--accent);background:var(--surface-2)}
+#writing-bar .view-options,#writing-bar .word-tools{display:flex;align-items:center;gap:3px}
+#writing-bar .view-options{border-radius:10px;background:color-mix(in srgb,var(--line) 58%,var(--bg));padding:3px;margin-right:auto}
+#writing-bar .view-options button{color:var(--muted);min-height:32px}
+#writing-bar .view-options [aria-pressed=true]{background:var(--surface);color:var(--accent);box-shadow:0 1px 3px #14251b12}
+#writing-bar .word-tools{border-right:1px solid var(--line);padding-right:8px}
+#writing-bar [data-tool=settings]{font-size:13px;color:var(--muted)}
+#writing-bar [data-tool=focus],#writing-bar [data-tool=exit]{color:var(--accent);border-color:var(--line);background:var(--surface)}
+#writing-bar .phone-only,.workbench-shell button.phone-config,#writing-bar [data-tool=exit]{display:none}
+.workbench-shell .sidebar nav button.active{border-radius:8px;box-shadow:none}
+.workbench-shell .sidebar-resources{margin-top:24px}
+.workbench-shell #editor-host:not([hidden]) ~ .workshop-footer{margin-top:30px}
+@media(min-width:761px) and (max-width:1050px){
+  #writing-bar button,#writing-bar [data-tool=settings]{font-size:12px;padding-inline:6px}
+  .workbench-shell #writing-bar,#writing-bar .view-options,#writing-bar .word-tools{gap:1px}
+  #writing-bar .word-tools{padding-right:3px}
+}
+@media(max-width:760px){
+  .workbench-shell body:has(#editor-host:not([hidden])){padding-bottom:calc(74px + env(safe-area-inset-bottom))}
+  .workbench-shell #writing-bar{
+    position:fixed;inset:auto 0 var(--keyboard,0) 0;background:var(--surface);
+    border-top:1px solid var(--line);box-shadow:0 -4px 22px #1622190a;
+    padding:7px 6px calc(7px + env(safe-area-inset-bottom));justify-content:space-evenly;gap:2px;z-index:65
+  }
+  #writing-bar button{padding-inline:5px;min-height:42px;font-size:clamp(11px,3.15vw,14px);flex:1}
+  #writing-bar .phone-only{display:inline-flex}
+  #writing-bar .word-tools{display:contents}
+  #writing-bar .word-tools [data-tool=dictionary]{flex:1.55}
+  #writing-bar [data-tool=settings],#writing-bar .view-options{display:none}
+  #writing-bar [data-tool=focus]{border-color:transparent}
+  .views-open #writing-bar .view-options{
+    display:flex;position:absolute;bottom:calc(100% + 6px);left:8px;right:8px;box-shadow:0 5px 22px #13271518;
+    border:1px solid var(--line);background:var(--surface);padding:6px
+  }
+  .views-open #writing-bar .view-options [aria-pressed=true]{background:var(--surface-2)}
+  .workbench-shell body:has(#editor-host:not([hidden])) .sidebar{display:none}
+  .workbench-shell.nav-open body:has(#editor-host:not([hidden])) .sidebar{
+    display:block;position:fixed;bottom:calc(65px + env(safe-area-inset-bottom));left:8px;right:8px;
+    margin:0;z-index:66;padding:12px;max-height:65dvh;overflow:auto;background:var(--surface);
+    border:1px solid var(--line);box-shadow:0 5px 40px #152c2026;border-radius:14px
+  }
+  .workbench-shell.nav-open button.phone-config{display:flex;width:100%;margin:0 0 10px;background:var(--surface-2)}
+  .workbench-shell #toast{bottom:78px}
+}
+
+/* Editing and analysis share the same underlying view selector. */
+:root.workbench body{
+  & .controls:not(:has(>.config-shell[open])),& .quick-controls,& #focusWriting{display:none!important}
+  & .controls:has(>.config-shell[open]){display:block;margin-bottom:14px}
+  & .controls .config-shell{width:100%;background:var(--surface)!important}
+  & .controls .config-shell>summary{padding:16px 20px}
+  & .controls .config-shell>summary .summary-hint{font-size:0}
+  & .controls .config-shell>summary .guide-hover{font-size:13px}
+  & .workspace{position:relative;align-items:stretch;gap:14px}
+  & .workspace .panel{border:1px solid var(--line);border-radius:14px;background:var(--surface)}
+  & .panel .panel-header{background:transparent}
+  & .workspace .writing-tools{min-height:52px;padding:0 5%;gap:4px 20px;border-color:var(--line)}
+  & .workspace .writing-tools summary,& .workspace .writing-tools .new-draft{font:500 13px Arial;color:var(--accent)}
+  & .workspace .writing-tools summary::marker{color:var(--muted)}
+  & .writing-tools .quick-control-group{display:flex;align-items:center;gap:6px}
+  & .writing-tools .quick-control-label{display:none}
+  & .input-panel .panel-header{padding:clamp(24px,3.4vw,52px) 7% 12px}
+  & #poemTitle{font:500 clamp(30px,3.25vw,46px)/1.18 "Mesa Serif",Georgia,serif;color:var(--text);letter-spacing:-.04em}
+  & #poemInput{padding:14px 7% 44px;color:var(--text);background:transparent!important;line-height:1.9;min-height:390px;font-size:1.26rem}
+  & #poemInput:focus{box-shadow:none;outline:0}
+  & .input-panel:focus-within{border-color:color-mix(in srgb,var(--accent) 55%,var(--line))}
+  & .output-panel .panel-header{min-height:53px;padding:10px 5%;border-bottom:1px solid var(--line);gap:8px}
+  & .output-panel .panel-header h2{font:500 26px "Mesa Serif",Georgia,serif;letter-spacing:-.025em}
+  & .workspace .output-panel{background:var(--surface)}
+  & .analysis-output{padding:10px 4%;font-size:1.06rem}
+  & .analysis-line-wrap{border-color:var(--line)}
+  & .analysis-output .analysis-row{padding-block:12px}
+  & .analysis-output .sinalefa-toggle{border-radius:5px}
+  & .analysis-output .rhyme-color-btn{width:12px;min-width:12px;height:12px;min-height:12px}
+  & .support-reminder{margin-top:20px;padding:14px;background:transparent;border:0;border-top:1px solid var(--line)}
+  & .workspace:is(.view-writing-only,.view-analysis-only){max-width:930px;margin-inline:auto}
+  & #lookupShell:not([open]){display:none}
+}
+:root.workbench:not(.focus-writing) body .workspace .panel.hidden{display:none!important}
+:root.workbench.reference-open body{
+  & .workspace{max-width:none;margin-inline:0;grid-template-columns:minmax(0,1.25fr) minmax(310px,1fr)}
+  & .workspace:not(.view-analysis-only) .output-panel{display:none!important}
+  & #lookupShell{position:relative;grid-column:2;grid-row:1;align-self:start;width:100%;max-width:none;
+    height:var(--reference-height,520px);overflow-y:auto;overscroll-behavior:contain;min-width:0;
+    padding:0 5% 16px;border:1px solid var(--line);border-radius:14px;background:var(--surface)!important}
+  & #lookupShell>summary{display:none}
+  & .reference-header{display:flex;align-items:center;gap:10px;min-height:52px;border-bottom:1px solid var(--line);margin-bottom:14px}
+  & .reference-header strong{font:500 25px "Mesa Serif",Georgia,serif;letter-spacing:-.025em;flex:1}
+  & .reference-header select{max-width:48%;padding:6px;font-size:13px}
+  & .reference-header button{font-size:22px;background:transparent;border:0;color:var(--text);padding:0;min-width:32px;min-height:32px}
+  & #lookupShell[data-tab=dictionary] :is(#referenceRhyme,.lookup-rhymes-column,#lookupExcludedBar,#lookupExcludeCurrentBtn),
+  & #lookupShell[data-tab=rhymes] .lookup-definition-column{display:none!important}
+  & #wordLookupBar{padding:0;display:flex;gap:8px;flex-wrap:wrap;min-width:0;background:none;border:0}
+  & #wordLookupBar .quick-control-label{display:none}
+  & #selectedLookupWord{background:var(--bg);font:500 21px "Mesa Serif",Georgia,serif;padding:10px 14px;border:1px solid var(--line);border-radius:8px;flex:1;min-width:100px;width:100%;max-width:none}
+  & #lookupResults{background:none;padding:0;color:var(--text);border:0;margin-top:10px}
+  & .lookup-status:empty{display:none}
+  & .lookup-status{height:auto;white-space:normal;font-size:12px}
+  & .lookup-definition-body>.lookup-definition{height:auto;overflow:visible;font:16px/1.55 var(--ui-font)}
+  & .lookup-collapsible-section>summary{font-size:14px;margin-top:4px!important}
+  & .lookup-rhyme-list li,& .lookup-synonym-chip{background:var(--surface-2);border:0;border-radius:6px;color:var(--text);padding-inline:9px;font-size:14px}
+  & .lookup-rhyme-controls{flex-wrap:wrap}
+  & .lookup-rhyme-control{flex-basis:145px}
+  & .lookup-rhyme-control span{font-size:13px}
+  & .lookup-credit{line-height:1.55}
+}
+:root.workbench.phone-desk body{
+  & .workspace .writing-tools{min-height:48px;gap:2px 14px}
+  & .workspace .writing-tools summary,& .workspace .writing-tools .new-draft{font-size:12px}
+  & .workspace .panel{min-height:0}
+  & #poemInput{min-height:252px;font-size:1.12rem}
+  & #poemTitle{font-size:32px}
+  & .output-panel .panel-header{flex-wrap:wrap}
+}
+:root.workbench.phone-desk.reference-open body{
+  & .workspace{grid-template-columns:minmax(0,1fr);padding-bottom:var(--reference-height);min-height:calc(var(--reference-height) + 340px)}
+  & #lookupShell{position:absolute;inset-inline:0;z-index:10;box-shadow:0 -6px 28px #15291917}
+  & .reference-header{min-height:45px;margin-bottom:9px}
+}
+
+/* Focus has no counters or tool panels. The only command returns to the saved layout. */
+:root.workbench-shell.focus-writing body:has(#editor-host:not([hidden])){
+  & .topbar,& .sidebar,& .workshop-footer,& #writing-bar>:not([data-tool=exit]){display:none!important}
+  & #writing-bar{justify-content:flex-end;padding:12px 16px;background:var(--bg);box-shadow:none;border:0}
+  & #writing-bar [data-tool=exit]{display:inline-flex;background:transparent;border:0;font-size:13px;color:var(--muted);flex:0 0 auto}
+  & .workspace{max-width:1000px;padding:0 16px;margin:auto}
+}
+:root.in-workshop.workbench.focus-writing body{
+  & .workspace .input-panel{display:block!important;width:min(100%,740px);max-width:none;margin:0 auto;border:0;background:transparent;box-shadow:none;overflow:visible}
+  & .workspace .input-panel :is(.writing-tools,.desk-reading,.poem-capture-bar,#marginCounts),& .input-panel .panel-header::after{display:none!important}
+  & .workspace .input-panel .panel-header{width:94%;padding:42px 0 20px}
+  & .workspace .input-panel .writing-page{display:block;width:94%;outline:0;box-shadow:none}
+  & .workspace #poemTitle{font:500 clamp(33px,4vw,50px)/1.2 "Mesa Serif",Georgia,serif;color:var(--text)}
+  & .workspace .input-panel #poemInput{padding:0;min-height:460px;font-size:1.32rem;line-height:1.95;color:var(--text)}
+  & #poemInput::placeholder{color:var(--muted)}
+}
+@media(max-width:600px){
+  :root.in-workshop.workbench.focus-writing body .workspace .input-panel #poemInput{font-size:1.11rem;min-height:390px}
+}
+#writing-bar svg,.phone-config svg{width:17px;height:17px;flex-shrink:0}
+#writing-bar button,.phone-config{gap:7px}
+@media(max-width:1100px) and (min-width:761px){
+  #writing-bar svg{display:none}
+  #writing-bar button{padding-inline:4px}
+}
+@media(max-width:760px){
+  #writing-bar button[data-tool]{flex-direction:column;gap:5px;font-size:clamp(11px,3vw,13px);padding:4px 1px;min-height:48px}
+  #writing-bar button svg{width:19px;height:19px}
+}
+:root.workbench.reference-open body #lookupShell{
+  overflow-x:hidden;
+  & .lookup-rhyme-mode-help{display:none}
+  & .word-choice{color:var(--text);background:var(--surface-2);border:0;font-size:14px;min-height:30px;padding:5px 10px;border-radius:8px;cursor:pointer}
+  & .word-choice:hover,& .replace-suggestion{background:var(--text);color:var(--bg)}
+  & .lookup-rhyme-list li:has(.word-choice){padding:0}
+  & .replace-suggestion{width:100%;margin:8px 0;white-space:normal}
+  & .replace-suggestion[hidden]{display:none!important}
+}
+:root.workbench.phone-desk.reference-open body #lookupShell{grid-column:auto;grid-row:auto}
+:root.workbench:not(.focus-writing) body .workspace:not(.view-writing-only,.view-analysis-only) :is(.input-panel,.output-panel){border:1px solid var(--line);border-radius:14px!important}
+:root.workbench.reference-open body #lookupShell{
+  & :is(#lookupResults,.lookup-definition-column,.lookup-definition-body,.lookup-rhymes-column){grid-template-columns:minmax(0,1fr);min-width:0}
+  & :is(.lookup-collapsible-section,.lookup-definition,.lookup-synonym-groups,.lookup-synonym-chips){min-width:0;max-width:100%;white-space:normal;overflow-wrap:anywhere}
+  & .lookup-synonym-group-card{flex:0 0 auto;height:auto;overflow:visible;background:none;border:0;padding:4px 0}
+  & .lookup-synonym-chips{flex-wrap:wrap;margin-top:4px}
+  & .lookup-synonym-group-title{font-size:11px;color:var(--muted)}
+  & .lookup-synonym-chip{height:auto}
+  & .lookup-credit{color:var(--muted)!important}
+}
+:root.workbench body .controls .config-shell{
+  & .metric-config-section{background:var(--surface)!important;border-color:var(--line)}
+  & .config-group-title{font:500 23px "Mesa Serif",Georgia,serif}
+  & .hint{color:var(--muted)}
+}
+:root.workbench.phone-desk.reference-open body #lookupShell{border-radius:15px 15px 0 0}
+:root.workbench.reference-open body #lookupShell .lookup-rhyme-control{
+  flex:1 1 115px;flex-direction:column;align-items:stretch;padding:6px 8px;background:var(--bg);border:0;border-radius:9px;
+  & span{font-size:11px;color:var(--muted);white-space:nowrap}
+  & select{font-size:14px}
+}
+
+/* The embedded lesson shares the toolbar with the full-size workshop. */
+:root.in-workshop.focus-writing.desk-demo body .workspace .input-panel{
+  display:flex!important;flex-direction:column;
+  --text:var(--ink);--accent:var(--leaf);--muted:var(--quiet);--line:var(--edge);
+  --surface:var(--paper);--surface-2:var(--wash);--bg:var(--paper);
+  & .writing-tools{display:none!important}
+  & #writing-bar{display:flex;align-items:center;padding:12px 3%;gap:2px;border-bottom:1px solid var(--edge)}
+  & #writing-bar button{font:500 clamp(11px,2.15cqw,14px) Arial;padding:5px 1.15cqw;gap:5px;min-height:31px;flex-direction:row}
+  & #writing-bar .view-options,& #writing-bar .word-tools{display:flex;gap:1px}
+  & #writing-bar .word-tools{border:0;padding:0}
+  & #writing-bar [data-tool=settings],& #writing-bar .phone-only{display:none}
+  & #writing-bar svg{display:block;width:16px;height:16px}
+  & #poemInput,& #marginCounts{font-size:clamp(15px,4.55cqw,29px)}
+  & .desk-reading{min-height:110px}
+  @container(max-width:590px){
+    & #writing-bar{order:5;border-top:1px solid var(--edge);border-bottom:0;padding:6px 2%;justify-content:space-around}
+    & #writing-bar .phone-only{display:inline-flex}
+    & #writing-bar .view-options{display:none}
+    & #writing-bar .word-tools{display:contents}
+    & #writing-bar button[data-tool]{flex-direction:column;gap:4px;font-size:clamp(10px,3cqw,13px);border:0}
+    & .desk-reading{padding-block:12px;min-height:90px}
+  }
+}
+:root.in-workshop.focus-writing.desk-demo[data-lesson=write] body .workspace .input-panel{
+  & .desk-reading,& .panel-header:after,& #marginCounts div:after,& #writing-bar>:not([data-tool=exit]){display:none!important}
+  & #writing-bar{border:0;justify-content:flex-end}
+  & #writing-bar [data-tool=exit]{display:flex;border:0;color:var(--quiet)}
+  & #poemInput,& #marginCounts{min-height:9em;font-size:clamp(18px,5.1cqw,33px);padding:0}
+}
+:root.in-workshop.focus-writing.desk-demo:is([data-lesson=dictionary],[data-lesson=rhymes]) body .input-panel{
+  & #poemInput{color:transparent;-webkit-text-fill-color:transparent}
+  & #marginCounts{color:var(--ink)}
+  & #marginCounts strong{background:var(--leaf);color:var(--paper)}
+  & #deskUnits{color:var(--ink);font:clamp(15px,3.15cqw,20px)/1.35 "EB Garamond",Georgia,serif}
+}
+.workbench-shell #main :is(h1,h2){font-family:"Mesa Serif",Georgia,serif;letter-spacing:-.03em;font-weight:500}
+.workbench-shell #main :is(.panel,.notice,.poem-card,.contest-card){border-radius:14px;box-shadow:none}
+@media(max-width:760px){
+  .workbench-shell body:has(#editor-host[hidden]){
+    padding-bottom:calc(82px + env(safe-area-inset-bottom));
+    & .sidebar{order:2;margin-top:0}
+    & .sidebar nav{
+      display:grid;grid-template-columns:repeat(4,minmax(0,1fr));position:fixed;
+      inset:auto 0 0;z-index:65;padding:6px 5px calc(6px + env(safe-area-inset-bottom));
+      background:var(--surface);border-top:1px solid var(--line);box-shadow:0 -4px 22px #1622190a
+    }
+    & .sidebar nav .nav-label{font-size:clamp(10px,2.75vw,12px)}
+    & .sidebar nav button{min-height:54px}
+  }
+}
+:root.in-workshop.focus-writing.desk-demo body .workspace .input-panel #writing-bar button{flex:none}
+
+/* The dark rail keeps navigation distinct from the manuscript. */
+@media(min-width:1100px){
+  :root.workbench-shell[data-theme]:not(.sidebar-collapsed) body>.workspace{grid-template-columns:210px minmax(0,1fr);gap:24px;padding:16px 22px}
+  :root.workbench-shell:not(.sidebar-collapsed) #workshop-sidebar{
+    --text:#fff6e4;--muted:#c0ccd0;--line:#ffffff29;--accent:#ffe3af;--surface-2:#ffffff19;
+    display:flex;flex-direction:column;align-self:start;min-height:calc(100dvh - 105px);
+    background:var(--rail);color:var(--text);padding:14px 12px 0;border:0;border-radius:16px;
+    & .sidebar-heading{padding-left:12px;margin-bottom:12px}
+    & #sidebar-toggle{border:0;color:var(--muted)}
+    & nav{gap:6px}
+    & nav button{color:var(--text);gap:11px;padding:13px 11px;border-radius:9px}
+    & nav .nav-label{font-size:14px}
+    & nav button:hover{background:#ffffff12}
+    & nav button.active{color:#ffdfaa;background:#ffffff17}
+    & .sidebar-resources{margin:26px 8px 20px;padding-top:19px;color:var(--muted)}
+    & .sidebar-resources summary{font-size:12px;color:var(--text)}
+    & .sidebar-resources a{font-size:12px;color:var(--muted)}
+    & .sidebar-resources a:hover{color:var(--accent)}
+    &::after{content:"";display:block;margin:auto -12px 0;height:clamp(155px,26vh,280px);background:linear-gradient(var(--rail) 1%,transparent 57%),url(assets/zimmermann-pradera.jpg) 21% 82% / auto max(140%,300px) no-repeat;border-radius:0 0 16px 16px}
+  }
+}
+:root.workbench-shell #writing-bar{
+  & .view-options{background:color-mix(in srgb,var(--line) 62%,var(--bg))}
+  & .view-options button[aria-pressed=true]{background:var(--accent);color:var(--bg);box-shadow:none}
+  & .word-tools button{color:var(--accent);font-weight:600}
+  & [data-tool=focus]{color:var(--copper)}
+  & button:focus-visible{outline:2px solid var(--copper);outline-offset:2px}
+}
+@media(max-width:760px){
+  :root.workbench-shell #writing-bar{background:var(--surface);box-shadow:0 -5px 24px #151a2210}
+  :root.workbench-shell.views-open #writing-bar .view-options{background:var(--surface)}
+}
+:root.workbench:not(.focus-writing) body .workspace{
+  & .panel.input-panel{background:var(--surface);box-shadow:0 4px 14px #34200a06}
+  & .panel.output-panel{background:color-mix(in srgb,var(--surface) 63%,var(--bg))}
+  & .input-panel .writing-tools{padding-inline:6%;min-height:56px}
+  & .input-panel .writing-tools summary::marker{color:var(--copper)}
+  & .input-panel #poemTitle{letter-spacing:-.034em}
+  & .input-panel #poemInput{font-size:1.4rem;line-height:1.86}
+  & .output-panel .panel-header h2{font-size:28px}
+  & .analysis-output .analysis-row{padding-block:16px;align-items:center}
+  & .analysis-output .verse-index-col{color:var(--muted);font:12px Arial;padding-right:7px}
+  & .analysis-output .visual-col{font-size:1.12rem;line-height:1.8}
+  & .analysis-output .metric-count{font-weight:600;font-size:1.18rem}
+  & .analysis-output button.sinalefa-toggle:hover{opacity:1}
+  & .analysis-output .analysis-line-wrap:hover{background:color-mix(in srgb,var(--surface-2) 38%,transparent)}
+  & .reference-header strong{color:var(--copper)}
+}
+:root.workbench.phone-desk:not(.focus-writing) body .workspace{
+  & .input-panel #poemInput{font-size:1.2rem}
+  & .analysis-output .visual-col{font-size:1.06rem}
+}
+:root.workbench-shell[data-theme=dark]:not(.sidebar-collapsed) #workshop-sidebar::after{opacity:.73}
+:root.workbench-shell #writing-bar .word-tools button[aria-pressed=true]{background:var(--surface-2);box-shadow:inset 0 -2px var(--accent)}
+:root.workbench:not(.focus-writing) body .workspace .analysis-output{
+  & .stress-col{font-size:.94rem}
+  & .analysis-row .count-col{color:var(--accent);font-variant-numeric:tabular-nums}
+  & .verse-index-col{padding-right:5px}
+}
+@media(max-width:760px){
+  :root.workbench-shell:not(.focus-writing) #writing-bar button[data-tool]{font-weight:500;min-height:50px}
+  :root.workbench-shell #writing-bar .word-tools button svg{stroke-width:1.8}
+}
+/* Tint each mark with the selected paper. */
+:root:is(.workbench,.desk-demo){
+  --join-ink:#216335;--break-ink:#245e96;--review-ink:#604b00;--review-fill:#ffda28;--review-tint:36%;--mark-tint:16%
+}
+:root:is(.workbench,.desk-demo)[data-theme=dark]{
+  --join-ink:#a1e2a9;--break-ink:#a6d4ff;--review-ink:#ffe373;--review-tint:19%
+}
+:root.workbench body .workspace .output-panel,
+:root.desk-demo:where([data-lesson=join]) body .workspace .input-panel{
+  & :is(.analysis-output,.desk-reading) button.sinalefa-toggle{
+    --mark-ink:var(--join-ink);
+    color:var(--mark-ink);background:color-mix(in srgb,var(--mark-ink) var(--mark-tint),var(--bench-panel));
+    border:0;border-bottom:2px solid color-mix(in srgb,var(--mark-ink) 68%,var(--bench-panel));
+    border-radius:6px;padding:3px 7px;box-shadow:none
+  }
+  & :is(.analysis-output,.desk-reading) button.sinalefa-toggle.is-inactive{
+    --mark-ink:var(--break-ink);border-bottom-style:dashed
+  }
+  & :is(.analysis-output,.desk-reading) button.sinalefa-toggle.is-warning{
+    --mark-ink:var(--review-ink);
+    background:color-mix(in srgb,var(--review-fill) var(--review-tint),var(--bench-panel));
+    border-color:color-mix(in srgb,var(--review-fill) 65%,var(--review-ink))
+  }
+  & :is(.analysis-output,.desk-reading) button.sinalefa-toggle.is-warning::before{content:"!";font:700 .85em Arial;margin-right:.32em}
+  & :is(.analysis-output,.desk-reading) button.sinalefa-toggle{min-height:29px;margin-inline:3px;cursor:pointer}
+  & :is(.analysis-output,.desk-reading) button.sinalefa-toggle:disabled{cursor:not-allowed}
+  & :is(.analysis-output,.desk-reading) button.sinalefa-toggle:is(:focus-visible,:enabled:hover){outline:2px solid currentColor;outline-offset:2px;opacity:1}
+  & :is(.analysis-output,.desk-reading) button.sinalefa-toggle:enabled:active{transform:translateY(1px)}
+}
+:root.workbench.phone-desk body .workspace .output-panel{
+  & .analysis-output button.sinalefa-toggle{min-height:36px;padding-inline:9px;margin:3px}
+}
+:root.workbench.phone-desk body .workspace .output-panel .analysis-row{
+  padding:12px 0;margin:0;gap:5px 8px;border-radius:0;border-bottom:1px solid var(--line);
+  & .verse-index-col{width:20px;min-width:20px;align-self:center;text-align:center;padding:0}
+  & .visual-col{flex:1 1 calc(100% - 28px);min-width:0}
+  & .stress-col{margin-left:28px;white-space:normal;overflow-wrap:anywhere}
+  & .advanced-col{margin-left:auto}
+  & .advanced-col summary{width:36px;height:36px}
+  & .count-col{min-width:28px;font-size:1.13rem;text-align:center}
+  & .scheme-col:empty{display:none}
+}
+/* Use the chosen tint on the manuscript without recoloring the metric states. */
+:root.workbench body.custom-paper .workspace .panel.input-panel{
+  background:color-mix(in srgb,var(--poem-color) var(--color-surface,12%),var(--bench-sheet));
+}
+:root.workbench-shell.visual-color-override[data-theme] body{
+  --bg:color-mix(in srgb,var(--working-poem-color) 8%,var(--bench-page));
+  --surface-2:color-mix(in srgb,var(--working-poem-color) 16%,var(--bench-sheet));
+}
+:root:is(.workbench,.desk-demo) .sinalefa-toggle .join-arc{
+  display:inline-block;width:.43em;height:.24em;vertical-align:-.2em;
+  border:1.5px solid currentColor;border-top:0;border-radius:0 0 1em 1em;
+}
+
+:root:is(.workbench,.desk-demo) .sinalefa-toggle .split-gap{
+  display:inline-block;min-width:1.06em;white-space:pre;text-align:left;vertical-align:baseline
+}
+:root[data-paper=lino]{
+  --bench-page:#f1ede4;--bench-sheet:#fffcf3;--bench-ink:#292722;--bench-accent:#834427;
+  --bench-panel:#f8f5ec;--bench-wash:#f0e4d7;--rail:#37352d
+}
+:root[data-paper=salvia]{
+  --bench-page:#d4ded4;--bench-sheet:#f3f6ed;--bench-ink:#23372f;--bench-accent:#31584a;
+  --bench-panel:#e6ede3;--bench-wash:#dae8d8;--rail:#233b32;--copper:#486242;
+  --bench-rule:#bbcabc;--bench-dim:#4c5f54
+}
+:root[data-paper=niebla]{
+  --bench-page:#dfe6ed;--bench-sheet:#f7fafc;--bench-ink:#202e40;--bench-accent:#36567b;
+  --bench-panel:#edf2f6;--bench-wash:#dbe6f2;--rail:#26394d;--copper:#36567b;
+  --bench-rule:#c1ced9;--bench-dim:#4e6070
+}
+:root[data-paper=ciruela][data-theme=dark]{
+  --bench-page:#211c26;--bench-sheet:#302935;--bench-ink:#f4e8e4;--bench-accent:#e9b5ac;
+  --bench-panel:#292430;--bench-wash:#493744;--rail:#342b39;--copper:#f1baa8;
+  --bench-rule:#4b404f;--bench-dim:#c9bbc8
+}
+:root[data-paper=obsidiana][data-theme=dark]{
+  --bench-page:#121515;--bench-sheet:#1c2020;--bench-ink:#e4e9e6;--bench-accent:#b5cdca;
+  --bench-panel:#181b1b;--bench-wash:#2d3938;--rail:#1d2323;--copper:#bbd1cc;
+  --bench-rule:#363e3d;--bench-dim:#b7c2bf
+}
+:root.workbench[data-paper]:not(.focus-writing) body .workspace .panel.output-panel{background:var(--bench-panel)}
+@media(min-width:1100px){:root.workbench-shell[data-paper]:not(.sidebar-collapsed) #workshop-sidebar nav button.active{color:color-mix(in srgb,var(--bench-sheet) 12%,white);background:#ffffff20}}
+
+:root.in-workshop.focus-writing.desk-demo body .workspace .input-panel{
+  --paper:var(--bench-sheet,#fffcf3);--ink:var(--bench-ink,#292722);--leaf:var(--bench-accent,#834427);
+  --wash:var(--bench-wash,#f0e4d7);--edge:var(--bench-rule,#dcd6ca);--quiet:var(--bench-dim,#646561);
+  background:color-mix(in srgb,var(--demo-tint,transparent) var(--demo-strength,0%),var(--paper));
+}
+:root.in-workshop.focus-writing.desk-demo[data-lesson=join] body .workspace .input-panel #deskUnits{
+  display:block;color:var(--ink);font:clamp(15px,4.2cqw,26px)/1.6 "EB Garamond",Georgia,serif;
+  & span{padding:0;color:inherit;font:inherit}
+  & button{font:inherit;line-height:1.2}
+}
+
+/* The masthead stays on one line, including the compact account controls. */
+@font-face{font-family:"Mesa Serif";font-style:italic;src:url(assets/garamond-italic.woff2);font-display:swap}
+:root.workbench-shell .topbar{
+  display:flex;align-items:center;flex-wrap:nowrap;gap:12px;padding:8px 0;margin:0 22px;
+  border-bottom:1px solid var(--line);min-height:56px;
+  & .brand{margin-right:auto;font:500 29px/1.1 "Mesa Serif",Georgia,serif;letter-spacing:-.042em;color:var(--text)}
+  & .brand::before,& .brand::after{display:none}
+  & .brand em{font-weight:400}
+  & .brand span{display:inline;color:var(--copper)}
+  & .paper-options,& .paper-choice{display:flex;align-items:center;gap:7px}
+  & .paper-choice{font-size:0;gap:0}
+  & .paper-choice::before{content:"";width:15px;height:15px;background:var(--bench-wash);border:1px solid color-mix(in srgb,var(--text) 26%,transparent);border-radius:50%}
+  & .paper-choice select{cursor:pointer;font:500 13px system-ui;color:var(--text);background:transparent;border:0;box-shadow:none;width:auto;field-sizing:content;min-height:36px;padding:3px 6px}
+  & .paper-choice option,& .paper-choice optgroup{background:var(--surface);color:var(--text)}
+  & .theme-toggle span{display:none}
+  & #workshop-account{padding:0;border:0;gap:8px;flex-wrap:nowrap}
+  & .theme-toggle,& #workshop-account :is(button,summary){min-height:38px;font:500 13px system-ui;border:0;border-radius:9px;box-shadow:none}
+  & .theme-toggle,& #workshop-account .header-login,& .header-more>summary{background:transparent;color:var(--text)}
+  & .theme-toggle,& .header-more>summary{display:grid;place-items:center;width:38px;padding:0;cursor:pointer}
+  & .header-more{position:relative}
+  & .header-more>summary{list-style:none;letter-spacing:2px}
+  & .header-more>summary::-webkit-details-marker{display:none}
+  & .theme-toggle:hover,& #workshop-account .header-login:hover,& .header-more:is([open],:hover)>summary{background:var(--surface-2)}
+  & #workshop-save-status{padding-left:17px;border-left:1px solid var(--line);margin-right:6px;font:400 12px system-ui;max-width:none}
+  & #workshop-account .header-save{padding:6px 16px;gap:8px;border-radius:24px}
+  & #workshop-account .header-login{padding:6px 4px}
+  & #workshop-account .header-account-panel{padding:10px;border-radius:14px;width:254px;z-index:200}
+  & #workshop-account .header-account-panel button{width:100%;justify-content:flex-start;min-height:42px;padding:9px 10px;gap:12px}
+  & .header-more .eyebrow{margin:6px 10px 8px;font:600 10px system-ui;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+}
+@media(max-width:920px){
+  .workbench-shell .topbar .workshop-user-menu summary :is(.header-username,svg){display:none}
+}
+@media(max-width:760px){
+  :root.workbench-shell .topbar{
+    min-height:54px;margin-inline:10px;padding:6px 0;gap:2px;
+    & .brand{font-size:clamp(20px,5.8vw,26px)}
+    & #workshop-account{gap:3px}
+    & #workshop-save-status{padding:0;border:0;width:5px;margin:0 3px 0 0;overflow:hidden;font-size:0}
+    & #workshop-account .header-save{padding:0;width:39px;justify-content:center}
+    & .header-save span{display:none}
+    & #workshop-account .header-account-panel{position:fixed;right:10px;top:52px;max-height:calc(100dvh - 64px);overflow:auto}
+    & .paper-choice{margin:0 8px 5px;padding:3px 2px 7px;border-bottom:1px solid var(--line);font:500 13px system-ui;gap:9px}
+    & .paper-choice select{margin-left:auto}
+  }
+}
+@media(max-width:370px){
+  :root.workbench-shell .topbar{
+    & .theme-toggle,& #workshop-account .header-save,& .header-more>summary{width:33px}
+    & #workshop-account .header-login{font-size:12px}
+  }
+}

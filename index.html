@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="es">
+<html lang="es" data-default-paper="lino">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -8,7 +8,7 @@
   <meta name="robots" content="index, follow, max-image-preview:large">
   <link rel="canonical" href="https://poesia.mimesa.dev/">
   <link rel="icon" href="/favicon.ico">
-  <meta name="theme-color" content="#E6E4D9">
+  <meta name="theme-color" content="#ECEFF4">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="es_ES">
   <meta property="og:site_name" content="Mesa de Poesía">
@@ -27,94 +27,158 @@
   <link rel="stylesheet" href="/landing.css">
   <link rel="stylesheet" href="/identity.css">
   <script src="/theme.js" defer></script>
+  <script src="/landing-motion.js" defer></script>
+  <link rel="stylesheet" href="/meadow.css">
+  <script type="module" src="/meadow.js"></script>
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://poesia.mimesa.dev/#website","name":"Mesa de Poesía","url":"https://poesia.mimesa.dev/","inLanguage":"es","image":"https://poesia.mimesa.dev/assets/social-preview.png"},{"@type":"WebPage","@id":"https://poesia.mimesa.dev/#page","url":"https://poesia.mimesa.dev/","name":"Escribir poesía en español gratis: taller y concursos | Mesa de Poesía","description":"Sitio web gratis para escribir poesía en español, aprender métrica y preparar concursos. Separa sílabas, revisa acentos y rimas, guarda versiones y arma tu plica.","inLanguage":"es","isPartOf":{"@id":"https://poesia.mimesa.dev/#website"},"mainEntity":{"@id":"https://poesia.mimesa.dev/taller/#taller"},"primaryImageOfPage":{"@type":"ImageObject","url":"https://poesia.mimesa.dev/assets/social-preview.png","width":1200,"height":630}},{"@type":"WebApplication","@id":"https://poesia.mimesa.dev/taller/#taller","name":"Mesa de Poesía","alternateName":"Escandidor","url":"https://poesia.mimesa.dev/taller/","applicationCategory":"EducationalApplication","operatingSystem":"Navegador web","inLanguage":"es","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"featureList":["Escritura de poemas en español sin IA, dictado y foto a texto","Análisis automático de sílabas métricas, acentos y rimas","Ajuste de sinalefas, sinéresis y hemistiquios","Formas métricas clásicas en español","Biblioteca con etiquetas, colores e historial de versiones","Importación de Markdown y exportación de PDF, DOCX y Markdown","Video de la evolución de un poema","Organización de concursos literarios y selección de versiones","Preparación de portadas y plicas cifradas","Recordatorios y descarga de calendarios ICS"]},{"@type":"FAQPage","@id":"https://poesia.mimesa.dev/#faq","mainEntity":[{"@type":"Question","name":"¿Puedo trabajar sin una cuenta?","acceptedAnswer":{"@type":"Answer","text":"Sí. Podés escribir, analizar y guardar poemas en este navegador. Una cuenta permite conservar tu biblioteca, concursos, etiquetas y preferencias en el servicio del taller. Descargá copias de tu trabajo cuando las necesites."}},{"@type":"Question","name":"¿El análisis decide cómo tiene que ser mi poema?","acceptedAnswer":{"@type":"Answer","text":"Te muestra la medida, los acentos y las rimas para ayudarte a revisar. La lectura depende de la pronunciación y de las licencias métricas: podés ajustar las uniones y probar alternativas. La decisión poética sigue siendo tuya."}},{"@type":"Question","name":"¿Qué se conserva de las versiones y las entregas?","acceptedAnswer":{"@type":"Answer","text":"La biblioteca guarda el historial del poema. En un concurso podés seguir la última versión o fijar una concreta. Cuando registrás un envío, se conserva una copia de lo entregado aunque después sigas editando."}},{"@type":"Question","name":"¿La app presenta el poema al concurso por mí?","acceptedAnswer":{"@type":"Answer","text":"La app organiza la preparación: selección, formato, documentos y registro de entrega. Revisá siempre las bases y enviá los archivos por el medio que pida el organizador. Los datos importados pueden necesitar correcciones."}},{"@type":"Question","name":"¿Los recordatorios funcionan con la app cerrada?","acceptedAnswer":{"@type":"Answer","text":"Los avisos del navegador requieren permiso y que el taller esté abierto. Podés descargar un evento e importarlo en Google Calendar u otro calendario para usar sus alarmas. Una fecha prevista del fallo se muestra por separado de un resultado publicado."}},{"@type":"Question","name":"¿Qué tengo que revisar antes de descargar o enviar?","acceptedAnswer":{"@type":"Answer","text":"Comprobá la versión elegida, la fuente, la paginación y las exigencias del concurso. La vista previa es orientativa. La plica puede incluir una declaración sobre IA que vos revisás y editás; guardarla no firma el documento."}}]}]}</script>
 </head>
-<body class="landing-page">
+<body class="landing-page home">
 <a class="skip" href="#contenido">Saltar al contenido</a>
 <header class="publication-header">
   <nav class="publication-nav" aria-label="Navegación principal">
     <a class="publication-brand" href="/">Mesa de Poesía<span aria-hidden="true">.</span></a>
-    <div class="publication-links"><a href="/" aria-current="page">Inicio</a><a href="/taller/">Abrir mi mesa</a><a href="/recursos">Recursos</a><a href="/formas-poeticas">Formas poéticas</a><a href="/concursos-de-poesia">Concursos</a><a href="/agradecimientos">Atribuciones y agradecimientos</a><a href="/apoyar" class="nav-support">Apoyar el proyecto ↗</a><button type="button" class="theme-toggle" data-theme-toggle aria-label="Cambiar a modo oscuro" aria-pressed="false">Modo oscuro</button></div>
+    <div class="publication-links">
+      <a href="/recursos">Recursos</a><a href="/formas-poeticas">Formas poéticas</a><a href="/concursos-de-poesia">Concursos</a>
+      <a href="/apoyar" class="nav-support">Apoyar ↗</a>
+    </div>
+    <button type="button" id="motion-toggle" hidden>Animar al bajar</button>
+    <button type="button" class="theme-toggle" data-theme-toggle aria-label="Cambiar a modo oscuro" aria-pressed="false">Modo oscuro</button>
   </nav>
-  <div class="newspaper-masthead">Mesa de Poesía</div>
-  <div class="edition-line"><span>Un taller de poesía en español</span><span>Escribir · Revisar · Conservar · Compartir</span></div>
 </header>
 <main id="contenido">
-  <section class="container split hero newspaper-hero" aria-labelledby="intro-title">
-    <div>
-      <p class="label">Sitio web gratuito para escribir poesía en español · Sin IA</p>
-      <h1 id="intro-title">Tu poema,<br><em>en un taller de poesía.</em></h1>
-      <p class="copy">Como en la mesa de un carpintero, tené a mano lo que necesitás para trabajar: espacio para aprender y pulir borradores, herramientas para entender la medida y un lugar para preparar tus entregas a concursos.</p>
-      <p class="copy hero-followup">Componé versos con un editor y un escandidor de poesía: separá sílabas métricas automáticamente, revisá sinalefas, acentos y rimas, guardá cada versión y armá portadas y plicas desde tu navegador.</p>
-      <div class="actions"><a class="cta" href="/taller/">Abrir mi mesa <span aria-hidden="true">↗</span></a><a class="secondary-link" href="#funciones">Recorrer las herramientas</a></div>
-      <p class="note">Gratis · En español · Sin cuenta obligatoria · Escribís vos, sin IA</p>
+  <section class="meadow" aria-labelledby="intro-title">
+    <div class="meadow-view">
+      <img class="meadow-art" src="/assets/zimmermann-pradera.jpg" alt="Tres corzos en un claro entre los árboles" fetchpriority="high">
+      <!-- Original pixel artwork, CC0. The pen, arm and scarf follow the scroll. -->
+      <svg class="little-poet" viewBox="0 0 56 44" aria-hidden="true" shape-rendering="crispEdges" fill="#292420">
+        <ellipse cx="27" cy="40" rx="26" ry="3" opacity=".32"/>
+        <path d="M7 39v-3h3v-3h5v-3h13v3h5v3h4v4H7z"/>
+        <path fill="#785939" d="M9 38v-2h4v-2h8v3h5v2z"/>
+        <path d="M22 31h15v3h3v4h5v2H33v-4H21z"/>
+        <path fill="#405258" d="M22 32h14v2h2v3h-4v-2H22z"/>
+        <path d="M14 33v-9h2v-4h4v-3h8v3h3v4h2v8h-4v3H15z"/>
+        <path fill="#335452" d="M16 32v-7h2v-4h8v3h3v8z"/>
+        <path fill="#528076" d="M16 30h2v-7h3v7h4v2h-9z"/>
+        <g class="poet-head">
+          <path d="M14 16V9h4V7h12v4h2v5h2v2h-3v3H18v-2h-3z"/>
+          <path fill="#f3ba7d" d="M20 13h11v3h2v1h-3v3h-8v-2h-3v-4z"/>
+          <path fill="#fff0bc" d="M25 13h6v3h-6zM27 18h3v1h-3z"/>
+          <path fill="#c77953" d="M26 16h3v1h-3zM20 14h2v3h-2z"/>
+          <path d="M28 14h2v2h-2zM16 12h9v2h-2v4h-2v-4h-2v4h-3z"/>
+          <path fill="#774735" d="M15 12h3v4h-3zM18 11h5v2h-5z"/>
+          <path d="M12 9h2V7h3V5h5V3h4v2h4v2h2v2h4v3H12z"/>
+          <path fill="#ac452b" d="M14 9h2V8h3V6h10v2h2v2H14z"/>
+          <path fill="#e4843f" d="M17 8h3V6h6v1h-4v1h-3v1h-2z"/>
+          <path fill="#733125" d="M20 10h15v1H20z"/>
+        </g>
+        <g class="poet-scarf"><path fill="#8f3625" d="M20 20v4h-7v2H5v-2H2v-3h6v1h5v-2z"/><path fill="#e77535" d="M19 21H14v2H7v-1H3v2h3v1h6v-1h4v-1h3z"/></g>
+        <path fill="#e77939" d="M18 19h4v1h7v3h-8v-1h-3z"/>
+        <path fill="#f9b15e" d="M21 20h6v1h-6z"/>
+        <path d="M24 27h11v-2h14v7h-3v2H35v1H24z"/>
+        <path fill="#c48f51" d="M25 28h10v-1h13v4h-3v2H35v1H25z"/>
+        <path fill="#fff0c5" d="M25 27h9v1h2v-2h12v4h-3v2H35v1H25z"/>
+        <path fill="#c6995f" d="M34 28h1v5h-1zM27 30h5v1h-5z"/>
+        <g fill="#574137" class="poet-ink">
+          <rect x="36" y="27" height="1" width="0"/>
+          <rect x="36" y="29" height="1" width="0"/>
+          <rect x="36" y="31" height="1" width="0"/>
+        </g>
+        <path fill="#e9bf88" d="M41 27h1v1h-1zM39 29h1v1h-1zM42 31h1v1h-1z"/>
+        <g class="poet-arm">
+          <path d="M22 23h4v3h3v1h4v-1h3v4H26v-1h-4z"/>
+          <path fill="#618f82" d="M23 23h2v4h3v1h3v1h-4v-1h-4z"/>
+          <path fill="#ffcb8c" d="M31 27h4v2h-4z"/>
+          <g class="poet-pen">
+            <path d="M34 29h1v-4h2v-4h2v-3h1v5h-2v3h-2v4h-2z"/>
+            <path fill="#fff0c9" d="M37 23v-5h2v-3h3v-2h4v3h-2v3h-2v2h-3v2z"/>
+            <path fill="#c89451" d="M37 23h1v-3h2v-2h2v-2h1v3h-2v2h-2v3h-2z"/>
+          </g>
+        </g>
+        <path fill="#ead06f" d="M8 34h2v2H8zM49 36h2v2h-2zM4 38h2v2H4z"/>
+        <path fill="#354a26" d="M9 36h1v4H9zM50 38h1v3h-1zM6 39h1v2H6z"/>
+      </svg>
+      <div class="meadow-layout">
+        <div class="meadow-copy">
+          <div class="meadow-label">Escandidor &nbsp; / &nbsp; Taller de poesía</div>
+          <h1 id="intro-title">Mi verso es un <br><em>ciervo herido</em></h1>
+          <a class="meadow-author" href="/metrica/versos-sencillos-v-marti">José Martí · Versos sencillos, V ↗</a>
+          <p id="meadow-note" aria-live="polite">Escribí en modo enfoque. Cuando salís, el Escandidor te muestra la medida y la rima de cada verso.</p>
+          <button id="meadow-try" type="button" hidden></button>
+          <a class="meadow-go" href="/taller/?view=editor&amp;focus=1">Empezar a escribir &nbsp; →</a>
+          <div class="meadow-colors" role="group" aria-label="Color del poema"><button type="button" id="meadow-palette">Color del poema ＋</button></div>
+        </div>
+        <div class="meadow-window" inert>
+          <div class="meadow-sample" hidden>
+            <div class="sample-top"><span>Mesa de Poesía</span><strong></strong></div>
+            <div class="sample-body"></div>
+          </div>
+          <iframe id="live-poem" title="Demostración del editor del Escandidor con la tercera estrofa de Versos sencillos V" src="/escandidor.html?taller=1&amp;demo=poeta" tabindex="-1"></iframe>
+        </div>
+      </div>
+      <div class="meadow-foot">
+        <nav aria-label="Recorrido del poema">
+          <button type="button" aria-label="1 · Escribir"><span>01</span> Escribir</button>
+          <button type="button" aria-label="2 · Sinalefa"><span>02</span> Sinalefa</button>
+          <button type="button" aria-label="3 · Acentos"><span>03</span> Acentos</button>
+          <button type="button" aria-label="4 · Rimas"><span>04</span> Rimas</button>
+          <button type="button" aria-label="5 · Consultas"><span>05</span> Consultas</button>
+          <button type="button" aria-label="6 · Biblioteca"><span>06</span> Biblioteca</button>
+          <button type="button" aria-label="7 · Concursos"><span>07</span> Concursos</button>
+          <button type="button" aria-label="8 · Compartir"><span>08</span> Compartir</button>
+        </nav>
+        <div><span>↓ &nbsp; Bajá para seguir el poema</span><label class="meadow-paper">Papel <select aria-label="Papel del taller"><option value="lino">Lino</option><option value="salvia">Salvia</option><option value="niebla">Niebla</option><option value="ciruela">Ciruela</option><option value="obsidiana">Obsidiana</option></select></label><a href="https://commons.wikimedia.org/wiki/File:Carl_Zimmermann_-_Wiese_mit_Rehen.jpg">Carl Zimmermann · Wiese mit Rehen ↗</a></div>
+      </div>
     </div>
-    <figure class="poem-column workbench-sheet">
-      <p class="label">Todo alrededor de tu poema</p>
-      <p class="poem">Con <strong>diez</strong> ca<strong>ño</strong>nes por <strong>ban</strong>da,<br><strong>Vien</strong>to en <strong>po</strong>pa, a <strong>to</strong>da <strong>ve</strong>la,</p>
-      <figcaption class="annotation"><cite>Canción del pirata</cite> · José de Espronceda<br>Dos versos octosílabos · Sinalefas en «viento en» y «popa, a»<br><a class="secondary-link" href="https://www.cervantesvirtual.com/obra-visor/cancion-del-pirata-1220118/html/2551680d-ec63-42cb-91a5-1008fe6261b7_2.html" target="_blank" rel="noopener noreferrer">Leer el poema completo ↗</a></figcaption>
-      <dl class="bench-tools">
-        <div><dt>Escandidor</dt><dd>La medida, los acentos y la rima.</dd></div>
-        <div><dt>Biblioteca</dt><dd>Tus poemas y su historia.</dd></div>
-        <div><dt>Concursos</dt><dd>Las bases, el formato y la entrega.</dd></div>
-        <div><dt>Recordatorios</dt><dd>Las fechas que querés tener a mano.</dd></div>
-      </dl>
+  </section>
+
+  <section class="container rhythm" aria-labelledby="rhythm-title">
+    <div class="rhythm-copy">
+      <h2 id="rhythm-title">El ritmo, a la vista.</h2>
+      <p>Probá una palabra, cambiá un acento. Mientras escribís, el taller cuenta las sílabas métricas de cada verso.</p>
+      <figure class="scansion">
+        <figcaption><a href="https://www.cervantesvirtual.com/obra-visor/cancion-del-pirata-1220118/html/2551680d-ec63-42cb-91a5-1008fe6261b7_2.html"><cite>Canción del pirata</cite> ↗</a><br>José de Espronceda</figcaption>
+        <blockquote aria-label="Con diez cañones por banda,">
+          <span>Con</span> <strong>diez</strong> <span>ca</span><strong>ño</strong><span>nes</span> <span>por</span> <strong>ban</strong><span>da,</span>
+        </blockquote>
+        <p><b>8 sílabas métricas</b><br>Acentos en 2, 4 y 7</p>
+      </figure>
+
+      <a class="write-link" href="/taller/">Abrir el escandidor <span aria-hidden="true">→</span></a>
+    </div>
+    <figure class="seascape">
+      <div class="canvas-window">
+        <img src="/assets/turner-temeraire.jpg" alt="El Temeraire a remolque al atardecer" loading="lazy">
+      </div>
+      <figcaption><a href="https://commons.wikimedia.org/wiki/File:The_Fighting_Temeraire,_JMW_Turner,_National_Gallery.jpg">J. M. W. Turner · <cite>The Fighting Temeraire</cite> ↗</a></figcaption>
     </figure>
   </section>
 
   <section id="funciones" class="container tool-section" aria-labelledby="tools-title">
-    <div class="tools-heading"><p class="label">Las herramientas de tu mesa</p><h2 id="tools-title">Del primer verso a la entrega.</h2><p>Cada tarea tiene su lugar. Tu poema sigue siendo el centro.</p></div>
+    <div class="tools-heading"><h2 id="tools-title">Más herramientas de la Mesa</h2></div>
     <div class="features workshop-features">
-      <article><p class="label">01 / Escribir</p><h3>Dale lugar al borrador.</h3><p>Escribí en el editor, dictá tus versos o pasá una foto a texto para revisarlo. Consultá definiciones y palabras que riman. Elegí fuente, tamaño y color: el poema abierto le da su tono a todo el taller.</p></article>
-      <article><p class="label">02 / Medir y revisar</p><h3>Probá cómo suena.</h3><p>Escandidor separa las sílabas y analiza el conteo métrico, los acentos y las rimas consonantes o asonantes. Ajustá sinalefas y sinéresis, marcá hemistiquios y trabajá con formas poéticas y patrones de acento.</p></article>
-      <article><p class="label">03 / Conservar</p><h3>Guardá también el camino.</h3><p>Organizá poemas con etiquetas, colores, búsqueda y filtros. Revisá, renombrá y abrí sus versiones; descargá una, varias o el historial. Importá Markdown, comprimí versiones y recuperá trabajo desde la papelera.</p></article>
-      <article><p class="label">04 / Preparar concursos</p><h3>Tené las bases a mano.</h3><p>Agregá una convocatoria por URL de Escritores.org o completala a mano. Revisá requisitos y fechas, asociá poemas y elegí entre seguir su última versión o fijar una. Registrá el envío y conservá una copia de lo entregado.</p></article>
-      <article><p class="label">05 / Dar salida</p><h3>Prepará cada presentación.</h3><p>Descargá poemas en Markdown, PDF o DOCX y creá un video de su evolución. Para concursos, configurá fuente, hoja, márgenes, citas, portada y numeración; prepará una plica separada con tus datos reutilizables.</p></article>
-      <article><p class="label">06 / Seguir las fechas</p><h3>Dejá los pendientes a la vista.</h3><p>Consultá cierres, fechas previstas del fallo y enlaces de resultados que hayas confirmado. Activá avisos del navegador mientras el taller esté abierto o descargá eventos para tu calendario. Podés quitar un concurso de la agenda y retomarlo después.</p></article>
+      <article><p class="label">01</p><h3>De la voz a la página</h3><p>Dictá un verso, extraé el texto de una foto o importá un archivo Markdown. En modo enfoque elegí entre 25 fuentes y ajustá el tamaño de letra.</p><a href="/taller/?view=editor">Abrir el editor →</a></article>
+      <article><p class="label">02</p><h3>El oficio de medir</h3><p>Probá una de las 22 formas poéticas o elegí tu propio patrón. Revisá acentos, sinalefas y sinéresis. Marcá una cesura para medir cada hemistiquio.</p><a href="/formas-poeticas">Explorar las formas →</a></article>
+      <article><p class="label">03</p><h3>La palabra justa</h3><p>Seleccioná una palabra para consultar su definición y buscar rimas. Compará consonancias, asonancias y palabras finales repetidas.</p><a href="/taller/">Consultar en el taller →</a></article>
+      <article><p class="label">04</p><h3>Tu biblioteca</h3><p>Ordená los poemas por color y etiqueta. Buscá una frase entre versiones, restaurá un borrador o exportá el historial y su evolución en video.</p><a href="/taller/?view=library">Ver la biblioteca →</a></article>
+      <article><p class="label">05</p><h3>Una entrega a medida</h3><p>Traé las bases desde Escritores.org o cargalas a mano. Revisá los límites de versos, elegí las versiones y prepará la obra, la portada y la plica.</p><a href="/taller/?view=contests">Preparar un concurso →</a></article>
+      <article><p class="label">06</p><h3>Cierres y fallos</h3><p>Guardá una copia de la entrega y seguí los resultados. Activá avisos con el taller abierto o llevá las fechas a tu calendario.</p><a href="/taller/?view=reminders">Ver recordatorios →</a></article>
     </div>
   </section>
 
-  <section class="container metric-primer" aria-labelledby="workbench-title">
-    <p class="label">El oficio está en tus manos</p>
-    <div class="primer-layout">
-      <h2 id="workbench-title">Una mesa para trabajar.<br>Un poema que sigue<br>siendo tuyo.</h2>
-      <div><p>Un carpintero vuelve a medir, prueba un encaje y guarda una pieza antes de seguir. Acá podés volver al verso, ensayar otra lectura y recuperar una versión anterior sin perder el recorrido.</p><p>El análisis pone las decisiones a la vista. Vos elegís la sinalefa, el ritmo y la palabra. La biblioteca conserva el trabajo; Concursos y Recordatorios ayudan a preparar lo que viene después.</p><a class="secondary-link" href="/taller/">Poné tu primer poema sobre la mesa ↗</a></div>
-    </div>
-  </section>
-
-  <section class="container metric-primer" aria-labelledby="guides-title">
-    <p class="label">Aprender poesía y preparar entregas</p><h2 id="guides-title">Recursos curados, formas métricas y concursos</h2>
-    <div class="primer-layout">
-      <div>
-        <h3><a href="/recursos">Mapa de recursos para aprender poesía</a></h3>
-        <p>Referencias validadas de autores, divulgadores y comunidad (El Busto de Pallas, <em>Vamos a hablar de métrica</em> y Lufloro Panadero) para descubrir lo que necesitás estudiar y probarlo en el taller.</p>
-        <a class="secondary-link" href="/recursos">Explorar el mapa de recursos ↗</a>
-        <h3 style="margin-top:26px"><a href="/formas-poeticas">Las 22 formas poéticas del taller</a></h3>
-        <p>Soneto, décima espinela, romance, lira, redondilla, silva y más: esquema métrico exacto y lecturas recomendadas para cada familia.</p>
-        <a class="secondary-link" href="/formas-poeticas">Ver formas poéticas ↗</a>
-      </div>
-      <div>
-        <h3><a href="/concursos-de-poesia">Preparar poemas y plicas para concursos</a></h3>
-        <p>Qué revisar en las bases, cómo armar una plica separada, conservar la copia enviada y exportar PDF o DOCX sin perder versiones.</p>
-        <a class="secondary-link" href="/concursos-de-poesia">Leer la guía de concursos ↗</a>
-        <h3 style="margin-top:26px"><a href="/separar-en-silabas-metricas">Separar versos en sílabas métricas</a></h3>
-        <p>Cómo se cuentan las sílabas poéticas con sinalefas y ley del acento final, con ejemplos resueltos y prueba interactiva.</p>
-        <a class="secondary-link" href="/separar-en-silabas-metricas">Probar el contador métrico ↗</a>
-        <h3 style="margin-top:26px"><a href="/separar-en-silabas">Separador de sílabas gramaticales</a></h3>
-        <p>Separá palabras en sílabas gramaticales, identificá la sílaba tónica y compará la cuenta con la métrica poética.</p>
-        <a class="secondary-link" href="/separar-en-silabas">Separar palabras en sílabas ↗</a>
-        <h3 style="margin-top:26px"><a href="/metrica/">Poemas clásicos escandidos</a></h3>
-        <p>Sonetos de Quevedo y Garcilaso y redondillas de José Martí ya analizados verso a verso en el Escandidor para explorar sinalefas y hiatos reales.</p>
-        <a class="secondary-link" href="/metrica/">Explorar poemas verificados ↗</a>
-        <h3 style="margin-top:26px"><a href="/componer-versos">Cómo empezar a componer versos</a></h3>
-        <p>Un punto de partida breve para pasar de una escena al primer borrador, escuchando el ritmo antes de pelear con la rima.</p>
-        <a class="secondary-link" href="/componer-versos">Leer cómo empezar ↗</a>
-      </div>
-    </div>
-    <figure class="search-preview-figure"><img src="/assets/social-preview.png" alt="Cuaderno abierto con versos, marcas de métrica y un lápiz sobre una mesa" width="1200" height="630" loading="lazy"><figcaption>Un lugar para aprender, escribir, medir y presentar tus poemas.</figcaption></figure>
+  <section class="container reading-list" aria-labelledby="guides-title">
+    <h2 id="guides-title">Para seguir leyendo</h2>
+    <nav aria-labelledby="guides-title">
+      <a href="/componer-versos">Cómo empezar a componer versos</a>
+      <a href="/separar-en-silabas-metricas">Separar versos en sílabas métricas</a>
+      <a href="/separar-en-silabas">Separar palabras en sílabas gramaticales</a>
+      <a href="/formas-poeticas">Las 22 formas poéticas del taller</a>
+      <a href="/metrica/">Poemas clásicos escandidos</a>
+      <a href="/concursos-de-poesia">Preparar poemas y plicas para concursos</a>
+      <a href="/recursos">Mapa de recursos para aprender poesía</a>
+    </nav>
   </section>
   <section class="section container faq" aria-labelledby="preguntas">
-    <div><p class="label">Antes de sentarte a escribir</p><h2 id="preguntas">Lo que conviene saber.</h2></div>
+    <div><h2 id="preguntas">Preguntas frecuentes</h2></div>
     <div>
       <details><summary>¿Puedo trabajar sin una cuenta?</summary><p>Sí. Podés escribir, analizar y guardar poemas en este navegador. Una cuenta permite conservar tu biblioteca, concursos, etiquetas y preferencias en el servicio del taller. Descargá copias de tu trabajo cuando las necesites.</p></details>
       <details><summary>¿El análisis decide cómo tiene que ser mi poema?</summary><p>Te muestra la medida, los acentos y las rimas para ayudarte a revisar. La lectura depende de la pronunciación y de las licencias métricas: podés ajustar las uniones y probar alternativas. La decisión poética sigue siendo tuya.</p></details>

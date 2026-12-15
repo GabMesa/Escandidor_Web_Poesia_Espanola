@@ -35,7 +35,7 @@ if(!/"id"\s*:\s*\d+/.test(localAdminCheck.stdout||'')){
   await fetch(`http://127.0.0.1:${apiPort}/api/auth/register`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:'admin',email:'admin@local.test',password:'adminadmin'})}).catch(()=>{});
   spawnSync(process.execPath,[wrangler,'d1','execute','escandidor-local','--config','wrangler.local.jsonc','--local','--persist-to',storage,'--command',"UPDATE users SET role='admin',status='active' WHERE username='admin'"],{cwd:root,env,windowsHide:true,encoding:'utf8'});
 }
-const types={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.png':'image/png','.svg':'image/svg+xml','.ico':'image/x-icon','.woff2':'font/woff2','.ttf':'font/ttf','.otf':'font/otf','.json':'application/json','.pdf':'application/pdf','.webm':'video/webm','.txt':'text/plain; charset=utf-8','.md':'text/plain; charset=utf-8'};
+const types={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.png':'image/png','.jpg':'image/jpeg','.jpeg':'image/jpeg','.svg':'image/svg+xml','.ico':'image/x-icon','.woff2':'font/woff2','.ttf':'font/ttf','.otf':'font/otf','.json':'application/json','.pdf':'application/pdf','.webm':'video/webm','.txt':'text/plain; charset=utf-8','.md':'text/plain; charset=utf-8'};
 const json=(res,status,value)=>{res.writeHead(status,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store'});res.end(JSON.stringify(value));};
 const server=createServer(async(req,res)=>{
  try{

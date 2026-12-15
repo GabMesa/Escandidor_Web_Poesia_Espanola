@@ -210,7 +210,11 @@ body a { color: var(--accent-2); }
 
 .sinalefa-toggle.is-active { background: var(--success-bg); color: var(--success); border-color: var(--success); }
 .sinalefa-toggle.is-warning { background: var(--warning-bg); color: var(--warning); border-color: var(--warning); }
-.sinalefa-toggle.is-inactive { background: var(--danger-bg); color: var(--danger); border-color: var(--danger); }
+:root { --split-bg:#dcecff; --split-fg:#184d85; --split-edge:#497db8; }
+:root[data-theme=dark] { --split-bg:#203d5b; --split-fg:#bcddff; --split-edge:#83baff; }
+.sinalefa-toggle.is-inactive, .legend-bar .legend-pill.is-off {
+  background:var(--split-bg);color:var(--split-fg);border-color:var(--split-edge);border-bottom-style:dashed;
+}
 
 /* Expanded pigment palette, with an independent background intensity choice. */
 .color-picker-content { width: min(440px, 100%); max-height: calc(100dvh - 32px); overflow-y: auto; }
@@ -290,3 +294,14 @@ body.has-poem-theme button.primary:hover { background: var(--action-hover); }
 #trashSpaceMeter { width: 100%; height: 12px; accent-color: var(--accent); }
 :root.user-visual-color{--action:var(--user-visual-color);--accent:color-mix(in srgb,var(--user-visual-color) 55%,var(--text));--on-action:var(--user-visual-ink);--on-accent:var(--user-visual-ink)}
 :root.user-visual-color:not(.working-poem){--bg:color-mix(in srgb,var(--user-visual-color) 8%,var(--brand-bg));--surface:color-mix(in srgb,var(--user-visual-color) 12%,var(--brand-bg));--surface-2:color-mix(in srgb,var(--user-visual-color) 20%,var(--brand-bg));--line:color-mix(in srgb,var(--user-visual-color) 35%,var(--muted))}
+
+/* Nord by Sven Greb (MIT), see licenses/nord.txt. */
+:root[data-theme="dark"] {
+  --night: #2e3440;
+  --night-paper: #3b4252;
+  --night-raised: #434c5e;
+  --night-line: #4c566a;
+  --night-text: #eceff4;
+  --night-muted: #d8dee9;
+  --night-accent: #88c0d0;
+}

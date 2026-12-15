@@ -45,14 +45,12 @@ html.in-workshop,.in-workshop body{height:auto;min-height:0;overflow:hidden}
 /* Compact, rounded marks keep the syllables readable within the verse. */
 .in-workshop body .analysis-output button.sinalefa-toggle{display:inline-block;text-align:center;min-width:0;min-height:20px;padding:0 7px;margin:0 3px;border-radius:999px;font:inherit;line-height:1.15;vertical-align:baseline;box-shadow:none}
 .in-workshop body .analysis-output button.sinalefa-toggle.is-active{background:rgba(33,161,85,.12);border-color:rgba(31,122,53,.5);color:#3c661d}
-.in-workshop body .analysis-output button.sinalefa-toggle.is-inactive{background:rgba(214,59,72,.08);border-color:rgba(160,38,45,.45);color:#a0262d}
 .in-workshop body .analysis-output button.sinalefa-toggle.is-warning{background:rgba(230,184,45,.16);border-color:rgba(230,184,45,.68);color:#805c09}
 .in-workshop body .analysis-output button.syneresis-toggle{border-radius:999px;min-height:18px;height:auto;padding:0 4px;font:inherit;line-height:1.15;background:rgba(42,126,121,.09);color:#27716d}
 
 .in-workshop .analysis-output .sinalefa-toggle strong{color:inherit}
 .in-workshop .analysis-output .triphthong-mark { display:inline-block; margin-left:5px; padding:0 4px; border:1px solid currentColor; border-radius:4px; font:600 9px/1.4 var(--ui-font); vertical-align:middle; }
 :root[data-theme='dark'].in-workshop body .analysis-output button.sinalefa-toggle.is-active { color:var(--success); border-color:var(--success); }
-:root[data-theme='dark'].in-workshop body .analysis-output button.sinalefa-toggle.is-inactive { color:var(--danger); border-color:var(--danger); }
 :root[data-theme='dark'].in-workshop body .analysis-output button.sinalefa-toggle.is-warning { color:var(--warning); border-color:var(--warning); }
 :root[data-theme='dark'].in-workshop body .analysis-output button.syneresis-toggle { color:var(--cyan); }
 
@@ -169,4 +167,124 @@ html.in-workshop,.in-workshop body{height:auto;min-height:0;overflow:hidden}
   white-space: nowrap;
   text-align: right;
   min-width: 68px;
+}
+
+
+/* The embedded demos use the same document without the writing toolbar. */
+.in-demo .writing-tools { display: none; }
+.in-workshop:not(.in-demo) {
+  --verse-font-size: 1rem;
+  --verse-line-height: 1.85;
+  & .controls { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; margin-bottom: 16px; }
+  & .controls:has(.config-shell[open]) .config-shell { grid-column: 1/-1; }
+  & .config-shell > summary { padding: 10px 12px; font-size: 13px; }
+  & .config-shell:not([open]) > summary .summary-hint { font-size: 0; display: flex; gap: 6px; line-height: 1; }
+  & .guide-popover { font-size: 13px; line-height: 1.5; }
+  & .quick-controls { align-items: center; justify-content: space-between; padding: 5px 10px; }
+  & .quick-control-group { display: flex; flex: 0 1 auto; gap: 5px; }
+  & .quick-control-value { min-width: 0; text-align: center; }
+  & body .controls :is(.config-shell,.quick-controls) { border: 1px solid var(--line); background: transparent !important; }
+  & body .workspace { gap: 0; box-shadow: none; align-items: stretch; }
+  & body .panel {
+    --surface: color-mix(in srgb,var(--poem-color,transparent) calc(var(--color-surface,12%) * .22),var(--workshop-paper));
+    --poem-border: color-mix(in srgb,var(--text) 13%,var(--surface));
+    min-width: 0; border: 1px solid var(--poem-border); border-radius: 10px;
+    background: var(--surface);
+  }
+  & body .panel-header { padding: 24px 6% 12px; background: inherit; border: none; }
+  & #poemTitle { font: 400 clamp(30px,3.3vw,44px)/1.2 var(--display-font); letter-spacing: -.04em; color: var(--text); }
+  & #poemInput { padding: 12px 6% 26px; min-height: 405px; font-size: 1.15rem; }
+  & #poemInput::placeholder { color: var(--muted); font-style: italic; }
+  & .writing-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 0 clamp(12px,2vw,24px); padding: 0 6%; border-bottom: 1px solid var(--poem-border); }
+  & .writing-tools details[open] { width: 100%; padding-bottom: 12px; }
+  & .writing-tools summary { padding: 14px 0; color: var(--text); font: 500 13px var(--ui-font); cursor: pointer; }
+  & .writing-tools summary::marker { color: var(--accent); font-size: 11px; }
+  & .writing-tools .top-action-group { gap: 5px; }
+  & .writing-tools .format-action { min-width: 0; padding-inline: 8px; }
+  & .poem-history .icon-action { padding: 4px; flex: 0 0 32px; }
+  & .input-memory-bar { padding-inline: 0; border: 0; background: transparent; }
+  & .poem-capture-bar { margin-top: auto; padding: 10px 5%; background: transparent; border-top: 1px solid var(--poem-border); }
+  & body .poem-capture-bar button.secondary:not(:hover,[aria-pressed=true]) { border-color: transparent; background: transparent; color: var(--muted); }
+  & .output-panel .panel-header { border-top-right-radius: inherit; padding: 16px 5%; border-bottom: 1px solid var(--poem-border); align-items: center; }
+  & .output-panel h2 { font: 400 26px var(--display-font); letter-spacing: -.03em; color: var(--text); }
+  & .output-panel .panel-header-meta { flex: 1 1 auto; width: auto; }
+
+  & .analysis-row { padding-block: 9px; background: transparent; }
+  & .rhyme-chip { --rhyme-display: color-mix(in srgb,var(--rhyme-ink) 70%,var(--text)); }
+  & .line-advanced > summary { background: transparent; border-color: var(--line); color: var(--muted); }
+  & .support-reminder { color: var(--text); background: var(--surface); border: 1px solid var(--line); border-radius: 8px; }
+  & body .support-reminder :is(button,a) { background: transparent; color: var(--accent); border-color: var(--line); }
+  & body #dismissSupportReminder { color: var(--text); font-size: 18px; }
+  & body .support-reminder a { text-decoration: underline; text-underline-offset: 3px; }
+  & .support-reminder strong { color: var(--text); }
+  & .writing-tools .new-draft { display: inline-flex; gap: 4px; align-items: center; background: transparent; color: var(--accent); padding: 0; font-size: 13px; border: none; }
+  & .writing-tools :is(summary,.new-draft):hover { text-decoration: underline; text-underline-offset: 4px; }
+  @media(max-width: 520px) {
+    & .writing-tools { padding-inline: 4%; column-gap: 10px; }
+    & .writing-tools :is(summary,.new-draft) { font-size: 12px; }
+  }
+  & .empty-state { min-height: 350px; }
+  & .empty-state strong { font: italic 21px/1.5 var(--reading-font); }
+  & .empty-state strong::before { content: '❧'; display: block; font: 44px/1.5 Georgia,serif; color: var(--accent); }
+  @media(min-width: 821px) {
+    & .workspace:not(.view-analysis-only,.view-writing-only) {
+      & .input-panel { border-radius: 10px 0 0 10px; }
+      & .output-panel { border-left: 0; border-radius: 0 10px 10px 0; background: color-mix(in srgb,var(--surface) 60%,var(--bg)); }
+    }
+  }
+  @media(min-width: 880px) {
+    & .controls:not(:has(.config-shell[open])) { grid-template-columns: 1fr 1fr auto; }
+    & .controls:not(:has(.config-shell[open])) .quick-controls { grid-column: auto; }
+    & .config-shell:not([open]) > summary { min-height: 100%; }
+  }
+  @media(max-width: 820px) {
+    & body .workspace { grid-template-columns: minmax(0,1fr); gap: 12px; }
+    & #poemInput { min-height: 250px; }
+    & .empty-state { min-height: 160px; }
+  }
+  @media(max-width: 560px) {
+    & .quick-controls { gap: 5px; padding: 4px 6px; }
+    & .quick-control-group:first-child { flex: 0 0 auto; }
+    & .quick-control-group:last-child { flex: 1; }
+    & .quick-control-label { position: absolute; clip-path: inset(50%); width: 1px; overflow: hidden; }
+    & .config-shell > summary { font-size: 12px; padding: 8px 7px; gap: 3px; }
+    & .config-shell:not([open]) .guide-hover { display: none; }
+    & .poem-history .input-memory-group { width: 100%; gap: 5px; }
+    & .poem-history .input-memory-group :is(input,select) { min-width: 0; flex: 1; }
+  }
+}
+:root[data-theme].in-workshop:not(.in-demo) body {
+  --bg: var(--workshop-page);
+  --surface: var(--workshop-paper);
+  --surface-2: var(--desk-raised);
+  --text: var(--desk-text);
+  --muted: var(--desk-muted);
+  --line: var(--workshop-base-line);
+  --accent: var(--desk-accent);
+  --poem-detail: var(--accent);
+  --poem-surface-strong: var(--desk-raised);
+  --poem-border: var(--line);
+  --success: var(--desk-success);
+  --success-bg: var(--desk-success-bg);
+  --warning: var(--desk-warning);
+  --warning-bg: var(--desk-warning-bg);
+}
+:root[data-theme=dark].in-workshop:not(.in-demo) body {
+  & .rhyme-chip { --rhyme-display: color-mix(in srgb,var(--rhyme-dark-ink,var(--rhyme-ink)) 50%,var(--text)); }
+  & .rhyme-color-btn { box-shadow: inset 0 0 0 1px #eceff466; }
+  --surface-rgb: 59,66,82;
+  --surface-strong-rgb: 67,76,94;
+  --ink-rgb: 236,239,244;
+  --danger: #f2a5ad;
+  --danger-bg: #493842;
+  --cyan: #8fbcbb;
+  --accent-2: var(--desk-muted);
+}
+
+.writing-page { display: contents; }
+#marginCounts { display: none; }
+.in-workshop button#focusWriting { order: 1; margin-left: auto; border: 0; padding: 0; background: transparent; color: var(--accent); font-size: 13px; }
+:root.in-workshop.focus-writing body {
+  & .controls, & .output-panel, & .poem-capture-bar, & .writing-tools > :not(#focusWriting,.desk-tools), & #supportReminder { display:none!important; }
+  & .workspace { display:block; }
 }

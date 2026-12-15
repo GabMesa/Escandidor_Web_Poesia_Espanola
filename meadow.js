@@ -28,7 +28,7 @@ import { COLOR_PICKER_PALETTE, COLOR_INTENSITIES, showPoemColorPicker } from './
     const dark = ['ciruela','obsidiana'].includes(paperChoice.value);
     page.dataset.theme = dark ? 'dark' : 'light';
     sample.classList.toggle('night',dark);
-    sample.style.setProperty('--sample-paper', page.ownerDocument.defaultView.getComputedStyle(page).getPropertyValue('--bench-sheet'));
+    sample.dataset.paper = paperChoice.value;
   }
   function followTheme() {
     const dark = document.documentElement.dataset.theme === 'dark';
@@ -113,15 +113,16 @@ import { COLOR_PICKER_PALETTE, COLOR_INTENSITIES, showPoemColorPicker } from './
     // Quantized frames keep the ink strokes aligned to the pixel grid.
     const tick = Math.floor(t * 240);
     const line = Math.min(2, Math.floor(t * 3));
-    const pen = Math.round((t * 3 - line) * 8);
+    const pen = (t * 3 - line) * 8;
+    const stroke = t * 80 * Math.PI;
     // The notebook advances with the page even when motion is reduced.
     ink.forEach((row,i) => row.setAttribute('width',i < line ? 8 : i === line ? pen : 0));
     const moving = motion();
-    poet.style.setProperty('--stroke', (moving ? 2 + pen + [0,1,0,-1][tick%4] : 2) + 'px');
-    poet.style.setProperty('--reach',moving ? 1+(2+pen)/13 : 1.15);
-    poet.style.setProperty('--lift', (moving ? line * 2 - 2 - Number(tick%3 === 0) : 0) + 'px');
+    poet.style.setProperty('--stroke', (2 + pen + (moving ? Math.sin(stroke) : 0)) + 'px');
+    poet.style.setProperty('--reach',1 + (2 + pen) / 13);
+    poet.style.setProperty('--lift', (line * 2 - 2 - (moving ? Math.abs(Math.cos(stroke)) : 0)) + 'px');
     poet.style.setProperty('--nod', moving && tick%16 >= 8 ? '1px' : '0px');
-    poet.style.setProperty('--angle', (moving ? [0,-12,0,9][tick%4] : 0)+'deg');
+    poet.style.setProperty('--angle', (moving ? 19 * Math.sin(stroke) : 0)+'deg');
     poet.style.setProperty('--wind', moving && tick%12 >= 6 ? '-1px' : '0px');
     if (step !== current) {
       current = step;

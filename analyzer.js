@@ -181,6 +181,17 @@ export function isTriphthongVowelSequence(vowels) {
     middleOpenness > getVowelOpenness(first) && middleOpenness > getVowelOpenness(third);
 }
 
+// Across a word boundary two vowels can share the peak of aperture
+// (e.g. i-o-e in "labio enjuto"). Keep lexical syllabification separate.
+function metricVowelGroup(vowels) {
+  const [first, middle, last] = vowels;
+  const peak = getVowelOpenness(middle);
+  const triphthong = isTriphthongVowelSequence(vowels);
+  const valid = triphthong || (peak >= 2 && isUnstressedVowel(first) && isUnstressedVowel(last)
+    && peak >= getVowelOpenness(first) && peak >= getVowelOpenness(last));
+  return { valid, triphthong };
+}
+
 export function findSinalefaTriphthongs(lineAnalysis, activeBoundaries, options = {}) {
   const triphthongs = [];
   const trailingVowels = (word) => {
@@ -208,7 +219,7 @@ export function findSinalefaTriphthongs(lineAnalysis, activeBoundaries, options 
         end: index,
         words,
         vowels,
-        valid: isTriphthongVowelSequence(vowels)
+        ...metricVowelGroup(vowels)
       });
     }
   }
@@ -233,7 +244,7 @@ export function findSinalefaTriphthongs(lineAnalysis, activeBoundaries, options 
         end: index + 1,
         words,
         vowels,
-        valid: isTriphthongVowelSequence(vowels)
+        ...metricVowelGroup(vowels)
       });
     }
   }

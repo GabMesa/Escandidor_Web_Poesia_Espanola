@@ -457,7 +457,17 @@ export function renderEditorialPageHtml(page, navPages = []) {
   const url = `https://poesia.mimesa.dev/${page.slug}`;
   const publishedDate = isoDateOnly(page.createdAt);
   const modifiedDate = isoDateOnly(page.publishedAt || page.updatedAt);
-  const bodyHtml = renderEditorialMarkdown(page.publishedMd);
+  const resourceMap = page.slug === 'recursos';
+  let bodyHtml = renderEditorialMarkdown(page.publishedMd);
+  if (resourceMap) {
+    const topics = [...bodyHtml.matchAll(/<h2 id="([^"]+)">(.*?)<\/h2>/g)];
+    if (topics.length) {
+      const links = topics.map(([, id, title]) => '<a href="#' + id + '">' + title.replace(/<[^>]*>/g, '') + '</a>');
+      const start = topics[0].index;
+      bodyHtml = bodyHtml.slice(0, start) + '<div class="resource-layout"><nav aria-label="Temas">' +
+        links.join('') + '</nav><div>' + bodyHtml.slice(start) + '</div></div>';
+    }
+  }
 
   const schema = {
     '@context': 'https://schema.org',
@@ -500,7 +510,7 @@ export function renderEditorialPageHtml(page, navPages = []) {
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${escapeHtml(page.title)}"><meta name="twitter:description" content="${escapeHtml(page.description)}"><meta name="twitter:image" content="https://poesia.mimesa.dev/assets/social-preview.png">
 <script src="/theme-init.js"></script><link rel="stylesheet" href="/landing.css"><link rel="stylesheet" href="/identity.css"><link rel="stylesheet" href="/guides.css"><script src="/theme.js" defer></script>
 <script type="application/ld+json">${JSON.stringify(schema)}</script></head>
-<body class="landing-page"><a class="skip" href="#contenido">Saltar al contenido</a><header class="publication-header"><nav class="publication-nav" aria-label="Navegación principal"><a class="publication-brand" href="/">Mesa de Poesía<span aria-hidden="true">.</span></a><div class="publication-links"><a href="/">Inicio</a><a href="/taller/">Taller</a>${navLinks}<button type="button" class="theme-toggle" data-theme-toggle aria-label="Cambiar a modo oscuro" aria-pressed="false">Modo oscuro</button></div></nav><div class="edition-line"><span>Un taller de poesía en español</span><span>Aprender · Medir · Revisar · Presentar</span></div></header>
+<body class="landing-page${resourceMap ? ' resource-map' : ''}"><a class="skip" href="#contenido">Saltar al contenido</a><header class="publication-header"><nav class="publication-nav" aria-label="Navegación principal"><a class="publication-brand" href="/">Mesa de Poesía<span aria-hidden="true">.</span></a><div class="publication-links"><a href="/">Inicio</a><a href="/taller/">Taller</a>${navLinks}<button type="button" class="theme-toggle" data-theme-toggle aria-label="Cambiar a modo oscuro" aria-pressed="false">Modo oscuro</button></div></nav><div class="edition-line"><span>Un taller de poesía en español</span><span>Aprender · Medir · Revisar · Presentar</span></div></header>
 <main id="contenido" class="container guide"><article>${page.eyebrow ? `<p class="label">${escapeHtml(page.eyebrow)}</p>` : ''}<h1>${escapeHtml(page.heading)}</h1>${bodyHtml}</article></main>
 <footer class="container footer"><a href="/">Mesa de Poesía</a><nav aria-label="Enlaces del pie"><a href="/taller/">Abrir mi mesa</a>${navLinks}<a href="/apoyar">Donaciones</a><a href="/privacidad">Privacidad</a><a href="/agradecimientos">Atribuciones</a></nav></footer></body></html>\n`;
 }

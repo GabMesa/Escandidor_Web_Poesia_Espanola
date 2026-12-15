@@ -31,59 +31,39 @@
   <style>
     .poem-hero{padding-top:26px;padding-bottom:10px}
     .poem-hero h1{margin:8px 0 8px;font-family:var(--display-font);font-size:clamp(28px,3.6vw,42px);font-weight:400;line-height:1.12;letter-spacing:-.035em}
-    .poem-meta-row{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0 6px}
-    .meta-badge{display:inline-flex;align-items:center;padding:5px 11px;border-radius:999px;border:1px solid var(--line);font-size:12px;color:var(--text);background:color-mix(in srgb,var(--line) 16%,transparent)}
-    .meta-badge.is-ok{border-color:var(--accent);color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,transparent);font-weight:600}
-    .legend-bar{display:flex;flex-wrap:wrap;align-items:center;gap:14px;padding:8px 14px;margin:12px 0 10px;border:1px solid var(--line);border-radius:8px;font-size:12px;color:var(--muted);background:color-mix(in srgb,var(--line) 14%,transparent)}
-    .legend-pill{display:inline-block;padding:0 7px;border-radius:999px;border:1px solid #5f8c3a;color:#7fb354;font-weight:600;font-size:11px;line-height:1.5}
-    .legend-pill.is-off{border-color:#a0262d;color:#d65b63}
-    .embed-stage{margin:8px 0 28px}
+
+    .embed-stage{margin:8px auto 28px}
     .embed-frame{width:100%;height:960px;border:0;display:block;background:transparent}
     .handoff-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px;margin-top:14px;padding:16px 18px;border:1px solid var(--line);border-radius:10px;background:color-mix(in srgb,var(--line) 12%,transparent)}
-    .handoff-bar.is-edited{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 9%,transparent)}
-    .handoff-copy{margin:0;flex:1 1 320px;font-size:.95rem}
     .handoff-actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
     .tool-btn{display:inline-flex;align-items:center;padding:10px 15px;border-radius:8px;border:1px solid var(--line);background:transparent;color:var(--text);font:500 13px/1.2 system-ui,sans-serif;cursor:pointer;text-decoration:none}
     .demo-table{width:100%;border-collapse:collapse;margin:16px 0;font-size:.92rem}
     .demo-table th,.demo-table td{padding:8px 7px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
   </style>
 </head>
-<body class="landing-page">
+<body class="landing-page classics">
 <a class="skip" href="#contenido">Saltar al contenido</a>
 <header class="publication-header">
   <nav class="publication-nav" aria-label="Navegación principal">
     <a class="publication-brand" href="/">Mesa de Poesía<span aria-hidden="true">.</span></a>
     <div class="publication-links"><a href="/">Inicio</a><a href="/taller/">Abrir mi mesa</a><a href="/metrica/" aria-current="page">Poemas escandidos</a><a href="/separar-en-silabas-metricas">Sílabas métricas</a><a href="/separar-en-silabas">Sílabas gramaticales</a><button type="button" class="theme-toggle" data-theme-toggle aria-label="Cambiar a modo oscuro" aria-pressed="false">Modo oscuro</button></div>
   </nav>
-  <div class="edition-line"><span>Poemas de dominio público verificados</span><span>Alfonsina Storni (Argentina) · Romance octosílabo</span></div>
 </header>
 <main id="contenido">
   <section class="container poem-hero">
     <p class="label"><a href="/metrica/">Poemas clásicos escandidos</a> · Argentina · 1892–1938 · Publicados 1916–1925 · Dominio público</p>
     <h1>Buenos Aires</h1>
-    <p class="copy">Escansión interactiva de <strong>Alfonsina Storni</strong> en el Escandidor de Mesa de Poesía. Hacé clic en cualquier sinalefa, hiato o sinéresis para probar lecturas alternativas, o editá el texto para experimentar.</p>
-    <div class="poem-meta-row">
-      <span class="meta-badge is-ok">✓ 48/48 versos verificados</span>
-      <span class="meta-badge">Argentina</span>
-      <span class="meta-badge">Romance octosílabo</span>
-      <span class="meta-badge">Octosílabos (8 sílabas)</span>
-    </div>
+    <p class="byline">Alfonsina Storni · Romance octosílabo · Octosílabos (8 sílabas)</p>
   </section>
-
   <section class="container embed-stage" aria-label="Escansión interactiva del poema">
-    <div class="legend-bar">
-      <span><span class="legend-pill">sinalefa</span> unión activa</span>
-      <span><span class="legend-pill is-off">hiato</span> sinalefa separada (clic para alternar)</span>
-      <span><strong>Modo texto</strong> en el panel derecho para copiar y pegar</span>
-    </div>
-
+    <p class="copy">Tocá una unión para separar o juntar sílabas y ver cómo cambia la medida.</p>
+    <div id="readingHint" role="status" hidden></div>
     <iframe id="poemEmbedFrame" class="embed-frame" scrolling="no" title="Escandidor con Buenos Aires" src="/escandidor.html?taller=1&demo=poema"></iframe>
 
     <div id="handoffBar" class="handoff-bar">
-      <p id="handoffCopy" class="handoff-copy"><strong>¿Querés medir tu propio poema con esta misma precisión?</strong> Abrí el Taller completo gratis y sin cuenta.</p>
       <div class="handoff-actions">
-        <button id="resetPoemBtn" type="button" class="tool-btn">Restaurar poema original</button>
-        <a id="openWorkshopLink" class="cta" href="/taller/">Medir mi propio poema en el Taller ↗</a>
+        <button id="resetPoemBtn" type="button" class="tool-btn">Restablecer análisis</button>
+        <a id="openWorkshopLink" class="cta" href="/taller/">Abrir el taller ↗</a>
       </div>
     </div>
   </section>
@@ -96,7 +76,7 @@
         <li>Hacé clic en cualquier píldora verde, roja o de sinéresis del panel derecho para probar lecturas alternativas.</li>
       </ul>
 
-      <h2>Desglose verso a verso (verificado con Escandidor)</h2>
+      <details><summary>Desglose verso a verso</summary>
       <div style="overflow-x:auto">
         <table class="demo-table" aria-label="Análisis métrico verso a verso">
           <thead>
@@ -132,7 +112,7 @@
             <tr><td>20</td><td>Se le suben por las piernas.</td><td>8</td><td>—</td><td>llana (±0)</td><td><strong>8</strong></td></tr>
             <tr><td>21</td><td>Choca este soplo que sube</td><td>9</td><td>Choca‿este</td><td>llana (±0)</td><td><strong>8</strong></td></tr>
             <tr><td>22</td><td>Por sus pies, desde la tierra,</td><td>8</td><td>—</td><td>llana (±0)</td><td><strong>8</strong></td></tr>
-            <tr><td>23</td><td>Con el mosaico europeo</td><td>8</td><td>sinéresis: europeo</td><td>llana (±0)</td><td><strong>8</strong></td></tr>
+            <tr><td>23</td><td>Con el mosaico europeo</td><td>8</td><td>mosaico‿europeo · sinéresis: europeo</td><td>llana (±0)</td><td><strong>7</strong></td></tr>
             <tr><td>24</td><td>Que en los grandes ojos lleva.</td><td>9</td><td>Que‿en</td><td>llana (±0)</td><td><strong>8</strong></td></tr>
             <tr><td>25</td><td>Entonces sus duras manos</td><td>8</td><td>—</td><td>llana (±0)</td><td><strong>8</strong></td></tr>
             <tr><td>26</td><td>Se crispan, vacilan, tiemblan,</td><td>8</td><td>—</td><td>llana (±0)</td><td><strong>8</strong></td></tr>
@@ -160,7 +140,7 @@
             <tr><td>48</td><td>Como los pies, la cabeza!</td><td>8</td><td>—</td><td>llana (±0)</td><td><strong>8</strong></td></tr>
           </tbody>
         </table>
-      </div>
+      </div></details>
 
       <p class="hint">Fuente del texto (dominio público): <a href="https://es.wikisource.org/wiki/Buenos_Aires_(Storni)" target="_blank" rel="noopener noreferrer">Wikisource en español ↗</a>. Análisis silábico y métrico calculado de forma determinista con el motor de Mesa de Poesía, sin IA generativa.</p>
 
@@ -179,16 +159,13 @@
 </main>
 <footer class="container footer"><a href="/">Mesa de Poesía</a><nav aria-label="Enlaces del pie"><a href="/taller/">Abrir mi mesa</a><a href="/metrica/">Poemas escandidos</a><a href="/separar-en-silabas-metricas">Sílabas métricas</a><a href="/separar-en-silabas">Sílabas gramaticales</a><a href="/apoyar">Donaciones</a><a href="/privacidad">Privacidad</a></nav></footer>
 <script type="module">
-  const PAYLOAD = {"title":"Buenos Aires","text":"Buenos Aires es un hombre\nQue tiene grandes las piernas,\nGrandes los pies y las manos\nY pequeña la cabeza.\n(Gigante que está sentado\nCon un río a su derecha,\nLos pies monstruosos movibles\nY la mirada en pereza.)\nEn sus dos ojos, mosaicos\nDe colores, se reflejan\nLas cúpulas y las luces\nDe ciudades europeas.\nBajo sus pies, todavía\nEstán calientes las huellas\nDe los viejos querandíes\nDe boleadoras y flechas.\nPor eso cuando los nervios\nSe le ponen en tormenta\nSiente que los muertos indios\nSe le suben por las piernas.\nChoca este soplo que sube\nPor sus pies, desde la tierra,\nCon el mosaico europeo\nQue en los grandes ojos lleva.\nEntonces sus duras manos\nSe crispan, vacilan, tiemblan,\n¡A igual distancia tendidas\nDe los pies y la cabeza!\nSorda esta lucha por dentro\nLe está restando sus fuerzas,\nPor eso sus ojos miran\nTodavía con pereza.\nPero tras ellos, velados,\nRasguña la inteligencia\nY ya se le agranda el cráneo\nPujando de adentro afuera.\nComo de mujer encinta\nNo fíes en la indolencia\nDe este hombre que está sentado\nCon el Plata a su derecha.\nMira que tiene en la boca\nUna sonrisa traviesa,\nY abarca en dos golpes de ojo\nToda la costa de América.\nPonle muy cerca el oído:\nGolpeando están sus arterias:\n¡Ay, si algún día le crece\nComo los pies, la cabeza!","sinalefa":true,"rhymeMode":"consonante","rhymeScheme":"","syllablePattern":"8","sinalefaOverrides":{"34:0":false,"4:1":true,"5:2":true,"7:2":true,"20:0":true,"23:0":true,"26:0":true,"28:0":true,"29:0":true,"33:1":true,"34:3":true,"34:4":true,"35:1":true,"35:2":true,"37:3":true,"38:0":true,"38:1":true,"38:3":true,"39:2":true,"40:2":true,"42:0":true,"42:1":true,"42:5":true,"43:3":true,"44:2":true,"45:0":true,"46:1":true},"syneresisOverrides":{"15":["1:1"],"22":["3:2"],"45":["0:1"]}};
+  const PAYLOAD = {"title":"Buenos Aires","text":"Buenos Aires es un hombre\nQue tiene grandes las piernas,\nGrandes los pies y las manos\nY pequeña la cabeza.\n(Gigante que está sentado\nCon un río a su derecha,\nLos pies monstruosos movibles\nY la mirada en pereza.)\nEn sus dos ojos, mosaicos\nDe colores, se reflejan\nLas cúpulas y las luces\nDe ciudades europeas.\nBajo sus pies, todavía\nEstán calientes las huellas\nDe los viejos querandíes\nDe boleadoras y flechas.\nPor eso cuando los nervios\nSe le ponen en tormenta\nSiente que los muertos indios\nSe le suben por las piernas.\nChoca este soplo que sube\nPor sus pies, desde la tierra,\nCon el mosaico europeo\nQue en los grandes ojos lleva.\nEntonces sus duras manos\nSe crispan, vacilan, tiemblan,\n¡A igual distancia tendidas\nDe los pies y la cabeza!\nSorda esta lucha por dentro\nLe está restando sus fuerzas,\nPor eso sus ojos miran\nTodavía con pereza.\nPero tras ellos, velados,\nRasguña la inteligencia\nY ya se le agranda el cráneo\nPujando de adentro afuera.\nComo de mujer encinta\nNo fíes en la indolencia\nDe este hombre que está sentado\nCon el Plata a su derecha.\nMira que tiene en la boca\nUna sonrisa traviesa,\nY abarca en dos golpes de ojo\nToda la costa de América.\nPonle muy cerca el oído:\nGolpeando están sus arterias:\n¡Ay, si algún día le crece\nComo los pies, la cabeza!","sinalefa":true,"rhymeMode":"consonante","rhymeScheme":"","syllablePattern":"8","sinalefaOverrides":{"34:0":false,"4:1":true,"5:2":true,"7:2":true,"20:0":true,"22:2":true,"23:0":true,"26:0":true,"28:0":true,"29:0":true,"33:1":true,"34:3":true,"34:4":true,"35:1":true,"35:2":true,"37:3":true,"38:0":true,"38:1":true,"38:3":true,"39:2":true,"40:2":true,"42:0":true,"42:1":true,"42:5":true,"43:3":true,"44:2":true,"45:0":true,"46:1":true},"syneresisOverrides":{"15":["1:1"],"22":["3:2"],"45":["0:1"]}};
   const frame = document.getElementById('poemEmbedFrame');
-  const handoffBar = document.getElementById('handoffBar');
-  const handoffCopy = document.getElementById('handoffCopy');
-  const openWorkshopLink = document.getElementById('openWorkshopLink');
-  const resetPoemBtn = document.getElementById('resetPoemBtn');
-  let demoState = { title: PAYLOAD.title, text: PAYLOAD.text, edited: false };
-
+  const hint = document.getElementById('readingHint');
+  let hintTimer;
   function syncTheme() {
     const theme = document.documentElement.dataset.theme || 'light';
+    frame.contentDocument.documentElement.dataset.paper = theme === 'dark' ? 'obsidiana' : 'lino';
     frame.contentWindow?.postMessage({ type: 'workshop:appearance', theme }, location.origin);
   }
   function loadPoem() {
@@ -198,6 +175,12 @@
 
   window.addEventListener('message', (event) => {
     if (event.origin !== location.origin || event.source !== frame.contentWindow) return;
+    if (event.data?.type === 'workshop:toast') {
+      clearTimeout(hintTimer);
+      hint.textContent = event.data.message;
+      hint.hidden = false;
+      hintTimer = setTimeout(() => hint.hidden = true, 6000);
+    }
     if (event.data?.type === 'workshop:resize' && Number.isFinite(event.data.height) && event.data.height > 120) {
       frame.style.height = `${Math.ceil(event.data.height)}px`;
     }
@@ -205,35 +188,8 @@
       syncTheme();
       loadPoem();
     }
-    if (event.data?.type === 'demo:state') {
-      demoState = {
-        title: String(event.data.title || ''),
-        text: String(event.data.text || ''),
-        edited: Boolean(event.data.edited),
-      };
-      if (demoState.edited && demoState.text.trim()) {
-        handoffBar.classList.add('is-edited');
-        handoffCopy.innerHTML = '<strong>¿Modificaste el poema o pegaste el tuyo?</strong> Llevate este borrador directo al Taller completo.';
-        openWorkshopLink.textContent = 'Seguir esto en mi Taller ↗';
-      } else {
-        handoffBar.classList.remove('is-edited');
-        handoffCopy.innerHTML = '<strong>¿Querés medir tu propio poema con esta misma precisión?</strong> Abrí el Taller completo gratis y sin cuenta.';
-        openWorkshopLink.textContent = 'Medir mi propio poema en el Taller ↗';
-      }
-    }
   });
-
-  resetPoemBtn.addEventListener('click', loadPoem);
-  openWorkshopLink.addEventListener('click', () => {
-    if (demoState.edited && demoState.text.trim()) {
-      try {
-        sessionStorage.setItem('mesa.pendingDemoDraft', JSON.stringify({
-          title: demoState.title || 'Mi poema',
-          text: demoState.text,
-        }));
-      } catch {}
-    }
-  });
+  document.getElementById('resetPoemBtn').addEventListener('click', loadPoem);
 </script>
 </body>
 </html>

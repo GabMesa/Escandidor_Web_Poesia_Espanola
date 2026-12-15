@@ -31,59 +31,39 @@
   <style>
     .poem-hero{padding-top:26px;padding-bottom:10px}
     .poem-hero h1{margin:8px 0 8px;font-family:var(--display-font);font-size:clamp(28px,3.6vw,42px);font-weight:400;line-height:1.12;letter-spacing:-.035em}
-    .poem-meta-row{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0 6px}
-    .meta-badge{display:inline-flex;align-items:center;padding:5px 11px;border-radius:999px;border:1px solid var(--line);font-size:12px;color:var(--text);background:color-mix(in srgb,var(--line) 16%,transparent)}
-    .meta-badge.is-ok{border-color:var(--accent);color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,transparent);font-weight:600}
-    .legend-bar{display:flex;flex-wrap:wrap;align-items:center;gap:14px;padding:8px 14px;margin:12px 0 10px;border:1px solid var(--line);border-radius:8px;font-size:12px;color:var(--muted);background:color-mix(in srgb,var(--line) 14%,transparent)}
-    .legend-pill{display:inline-block;padding:0 7px;border-radius:999px;border:1px solid #5f8c3a;color:#7fb354;font-weight:600;font-size:11px;line-height:1.5}
-    .legend-pill.is-off{border-color:#a0262d;color:#d65b63}
-    .embed-stage{margin:8px 0 28px}
+
+    .embed-stage{margin:8px auto 28px}
     .embed-frame{width:100%;height:960px;border:0;display:block;background:transparent}
     .handoff-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px;margin-top:14px;padding:16px 18px;border:1px solid var(--line);border-radius:10px;background:color-mix(in srgb,var(--line) 12%,transparent)}
-    .handoff-bar.is-edited{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 9%,transparent)}
-    .handoff-copy{margin:0;flex:1 1 320px;font-size:.95rem}
     .handoff-actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
     .tool-btn{display:inline-flex;align-items:center;padding:10px 15px;border-radius:8px;border:1px solid var(--line);background:transparent;color:var(--text);font:500 13px/1.2 system-ui,sans-serif;cursor:pointer;text-decoration:none}
     .demo-table{width:100%;border-collapse:collapse;margin:16px 0;font-size:.92rem}
     .demo-table th,.demo-table td{padding:8px 7px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
   </style>
 </head>
-<body class="landing-page">
+<body class="landing-page classics">
 <a class="skip" href="#contenido">Saltar al contenido</a>
 <header class="publication-header">
   <nav class="publication-nav" aria-label="Navegación principal">
     <a class="publication-brand" href="/">Mesa de Poesía<span aria-hidden="true">.</span></a>
     <div class="publication-links"><a href="/">Inicio</a><a href="/taller/">Abrir mi mesa</a><a href="/metrica/" aria-current="page">Poemas escandidos</a><a href="/separar-en-silabas-metricas">Sílabas métricas</a><a href="/separar-en-silabas">Sílabas gramaticales</a><button type="button" class="theme-toggle" data-theme-toggle aria-label="Cambiar a modo oscuro" aria-pressed="false">Modo oscuro</button></div>
   </nav>
-  <div class="edition-line"><span>Poemas de dominio público verificados</span><span>Sor Juana Inés de la Cruz (México) · Romance octosílabo</span></div>
 </header>
 <main id="contenido">
   <section class="container poem-hero">
     <p class="label"><a href="/metrica/">Poemas clásicos escandidos</a> · México · 1648–1695 · Dominio público</p>
     <h1>Este amoroso tormento</h1>
-    <p class="copy">Escansión interactiva de <strong>Sor Juana Inés de la Cruz</strong> en el Escandidor de Mesa de Poesía. Hacé clic en cualquier sinalefa, hiato o sinéresis para probar lecturas alternativas, o editá el texto para experimentar.</p>
-    <div class="poem-meta-row">
-      <span class="meta-badge is-ok">✓ 28/28 versos verificados</span>
-      <span class="meta-badge">México</span>
-      <span class="meta-badge">Romance octosílabo</span>
-      <span class="meta-badge">Octosílabos (8 sílabas)</span>
-    </div>
+    <p class="byline">Sor Juana Inés de la Cruz · Romance octosílabo · Octosílabos (8 sílabas)</p>
   </section>
-
   <section class="container embed-stage" aria-label="Escansión interactiva del poema">
-    <div class="legend-bar">
-      <span><span class="legend-pill">sinalefa</span> unión activa</span>
-      <span><span class="legend-pill is-off">hiato</span> sinalefa separada (clic para alternar)</span>
-      <span><strong>Modo texto</strong> en el panel derecho para copiar y pegar</span>
-    </div>
-
+    <p class="copy">Tocá una unión para separar o juntar sílabas y ver cómo cambia la medida.</p>
+    <div id="readingHint" role="status" hidden></div>
     <iframe id="poemEmbedFrame" class="embed-frame" scrolling="no" title="Escandidor con Este amoroso tormento" src="/escandidor.html?taller=1&demo=poema"></iframe>
 
     <div id="handoffBar" class="handoff-bar">
-      <p id="handoffCopy" class="handoff-copy"><strong>¿Querés medir tu propio poema con esta misma precisión?</strong> Abrí el Taller completo gratis y sin cuenta.</p>
       <div class="handoff-actions">
-        <button id="resetPoemBtn" type="button" class="tool-btn">Restaurar poema original</button>
-        <a id="openWorkshopLink" class="cta" href="/taller/">Medir mi propio poema en el Taller ↗</a>
+        <button id="resetPoemBtn" type="button" class="tool-btn">Restablecer análisis</button>
+        <a id="openWorkshopLink" class="cta" href="/taller/">Abrir el taller ↗</a>
       </div>
     </div>
   </section>
@@ -96,7 +76,7 @@
         <li>Hacé clic en cualquier píldora verde, roja o de sinéresis del panel derecho para probar lecturas alternativas.</li>
       </ul>
 
-      <h2>Desglose verso a verso (verificado con Escandidor)</h2>
+      <details><summary>Desglose verso a verso</summary>
       <div style="overflow-x:auto">
         <table class="demo-table" aria-label="Análisis métrico verso a verso">
           <thead>
@@ -120,7 +100,7 @@
             <tr><td>8</td><td>y para en melancolía.</td><td>9</td><td>para‿en</td><td>llana (±0)</td><td><strong>8</strong></td></tr>
             <tr><td>9</td><td>y cuando con mas terneza</td><td>8</td><td>—</td><td>llana (±0)</td><td><strong>8</strong></td></tr>
             <tr><td>10</td><td>mi infeliz estado lloro</td><td>9</td><td>mi‿infeliz</td><td>llana (±0)</td><td><strong>8</strong></td></tr>
-            <tr><td>11</td><td>sé que estoy triste e ignoro</td><td>10</td><td>que‿estoy · triste‿e</td><td>llana (±0)</td><td><strong>8</strong></td></tr>
+            <tr><td>11</td><td>sé que estoy triste e ignoro</td><td>10</td><td>que‿estoy · triste‿e · e‿ignoro</td><td>llana (±0)</td><td><strong>7</strong></td></tr>
             <tr><td>12</td><td>la causa de mi tristeza.</td><td>8</td><td>—</td><td>llana (±0)</td><td><strong>8</strong></td></tr>
             <tr><td>13</td><td>Siento un anhelo tirano</td><td>9</td><td>Siento‿un</td><td>llana (±0)</td><td><strong>8</strong></td></tr>
             <tr><td>14</td><td>por la ocasión a que aspiro,</td><td>10</td><td>la‿ocasión · que‿aspiro</td><td>llana (±0)</td><td><strong>8</strong></td></tr>
@@ -140,7 +120,7 @@
             <tr><td>28</td><td>tal vez a mostrar desdén.</td><td>7</td><td>—</td><td>aguda (+1)</td><td><strong>8</strong></td></tr>
           </tbody>
         </table>
-      </div>
+      </div></details>
 
       <p class="hint">Fuente del texto (dominio público): <a href="https://es.wikisource.org/wiki/Este_amoroso_tormento" target="_blank" rel="noopener noreferrer">Wikisource en español ↗</a>. Análisis silábico y métrico calculado de forma determinista con el motor de Mesa de Poesía, sin IA generativa.</p>
 
@@ -159,16 +139,13 @@
 </main>
 <footer class="container footer"><a href="/">Mesa de Poesía</a><nav aria-label="Enlaces del pie"><a href="/taller/">Abrir mi mesa</a><a href="/metrica/">Poemas escandidos</a><a href="/separar-en-silabas-metricas">Sílabas métricas</a><a href="/separar-en-silabas">Sílabas gramaticales</a><a href="/apoyar">Donaciones</a><a href="/privacidad">Privacidad</a></nav></footer>
 <script type="module">
-  const PAYLOAD = {"title":"Este amoroso tormento","text":"Este amoroso tormento\nque en mi corazón se ve,\nse que lo siento y no sé\nla causa porque lo siento\nSiento una grave agonía\npor lograr un devaneo,\nque empieza como deseo\ny para en melancolía.\ny cuando con mas terneza\nmi infeliz estado lloro\nsé que estoy triste e ignoro\nla causa de mi tristeza.\nSiento un anhelo tirano\npor la ocasión a que aspiro,\ny cuando cerca la miro\nyo misma aparto la mano.\nPorque si acaso se ofrece,\ndespués de tanto desvelo\nla desazona el recelo\no el susto la desvanece.\nY si alguna vez sin susto\nconsigo tal posesión\n(cualquiera) leve ocasión\nme malogra todo el gusto.\nSiento mal del mismo bien\ncon receloso temor\ny me obliga el mismo amor\ntal vez a mostrar desdén.","sinalefa":true,"rhymeMode":"consonante","rhymeScheme":"","syllablePattern":"8","sinalefaOverrides":{"0:0":true,"1:0":true,"2:3":true,"4:0":true,"4:2":true,"6:0":true,"7:1":true,"9:0":true,"10:1":true,"10:3":true,"12:0":true,"13:1":true,"13:4":true,"15:1":true,"16:1":true,"16:3":true,"18:1":true,"19:0":true,"20:1":true,"22:1":true,"23:2":true,"26:1":true,"26:2":true,"26:4":true},"syneresisOverrides":{}};
+  const PAYLOAD = {"title":"Este amoroso tormento","text":"Este amoroso tormento\nque en mi corazón se ve,\nse que lo siento y no sé\nla causa porque lo siento\nSiento una grave agonía\npor lograr un devaneo,\nque empieza como deseo\ny para en melancolía.\ny cuando con mas terneza\nmi infeliz estado lloro\nsé que estoy triste e ignoro\nla causa de mi tristeza.\nSiento un anhelo tirano\npor la ocasión a que aspiro,\ny cuando cerca la miro\nyo misma aparto la mano.\nPorque si acaso se ofrece,\ndespués de tanto desvelo\nla desazona el recelo\no el susto la desvanece.\nY si alguna vez sin susto\nconsigo tal posesión\n(cualquiera) leve ocasión\nme malogra todo el gusto.\nSiento mal del mismo bien\ncon receloso temor\ny me obliga el mismo amor\ntal vez a mostrar desdén.","sinalefa":true,"rhymeMode":"consonante","rhymeScheme":"","syllablePattern":"8","sinalefaOverrides":{"0:0":true,"1:0":true,"2:3":true,"4:0":true,"4:2":true,"6:0":true,"7:1":true,"9:0":true,"10:1":true,"10:3":true,"10:4":true,"12:0":true,"13:1":true,"13:4":true,"15:1":true,"16:1":true,"16:3":true,"18:1":true,"19:0":true,"20:1":true,"22:1":true,"23:2":true,"26:1":true,"26:2":true,"26:4":true},"syneresisOverrides":{}};
   const frame = document.getElementById('poemEmbedFrame');
-  const handoffBar = document.getElementById('handoffBar');
-  const handoffCopy = document.getElementById('handoffCopy');
-  const openWorkshopLink = document.getElementById('openWorkshopLink');
-  const resetPoemBtn = document.getElementById('resetPoemBtn');
-  let demoState = { title: PAYLOAD.title, text: PAYLOAD.text, edited: false };
-
+  const hint = document.getElementById('readingHint');
+  let hintTimer;
   function syncTheme() {
     const theme = document.documentElement.dataset.theme || 'light';
+    frame.contentDocument.documentElement.dataset.paper = theme === 'dark' ? 'obsidiana' : 'lino';
     frame.contentWindow?.postMessage({ type: 'workshop:appearance', theme }, location.origin);
   }
   function loadPoem() {
@@ -178,6 +155,12 @@
 
   window.addEventListener('message', (event) => {
     if (event.origin !== location.origin || event.source !== frame.contentWindow) return;
+    if (event.data?.type === 'workshop:toast') {
+      clearTimeout(hintTimer);
+      hint.textContent = event.data.message;
+      hint.hidden = false;
+      hintTimer = setTimeout(() => hint.hidden = true, 6000);
+    }
     if (event.data?.type === 'workshop:resize' && Number.isFinite(event.data.height) && event.data.height > 120) {
       frame.style.height = `${Math.ceil(event.data.height)}px`;
     }
@@ -185,35 +168,8 @@
       syncTheme();
       loadPoem();
     }
-    if (event.data?.type === 'demo:state') {
-      demoState = {
-        title: String(event.data.title || ''),
-        text: String(event.data.text || ''),
-        edited: Boolean(event.data.edited),
-      };
-      if (demoState.edited && demoState.text.trim()) {
-        handoffBar.classList.add('is-edited');
-        handoffCopy.innerHTML = '<strong>¿Modificaste el poema o pegaste el tuyo?</strong> Llevate este borrador directo al Taller completo.';
-        openWorkshopLink.textContent = 'Seguir esto en mi Taller ↗';
-      } else {
-        handoffBar.classList.remove('is-edited');
-        handoffCopy.innerHTML = '<strong>¿Querés medir tu propio poema con esta misma precisión?</strong> Abrí el Taller completo gratis y sin cuenta.';
-        openWorkshopLink.textContent = 'Medir mi propio poema en el Taller ↗';
-      }
-    }
   });
-
-  resetPoemBtn.addEventListener('click', loadPoem);
-  openWorkshopLink.addEventListener('click', () => {
-    if (demoState.edited && demoState.text.trim()) {
-      try {
-        sessionStorage.setItem('mesa.pendingDemoDraft', JSON.stringify({
-          title: demoState.title || 'Mi poema',
-          text: demoState.text,
-        }));
-      } catch {}
-    }
-  });
+  document.getElementById('resetPoemBtn').addEventListener('click', loadPoem);
 </script>
 </body>
 </html>

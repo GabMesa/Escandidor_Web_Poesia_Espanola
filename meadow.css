@@ -132,7 +132,12 @@
 .home .workshop-features h3,.home .tools-heading h2{font-family:"EB Garamond",Georgia,serif}
 .home .workshop-features h3{font-size:30px}
 .meadow-window{overflow:hidden;border-radius:14px}
-.meadow .meadow-sample{background:#fffef9;color:#25362d;border-color:#dcddd3}
+.meadow-sample[data-paper=lino]{--sample-paper:#fffcf3}
+.meadow-sample[data-paper=salvia]{--sample-paper:#f3f6ed}
+.meadow-sample[data-paper=niebla]{--sample-paper:#f7fafc}
+.meadow-sample[data-paper=ciruela]{--sample-paper:#302935}
+.meadow-sample[data-paper=obsidiana]{--sample-paper:#1c2020}
+.meadow .meadow-sample{background:var(--sample-paper,#fffef9);color:#25362d;border-color:#dcddd3}
 .meadow .sample-line.picked,.meadow .sample-tags span{background:#e4ece1}
 .meadow .sample-line b,.meadow .sample-body>small{color:#275942}
 .meadow-view #meadow-try{background:#f9e6b6;color:#213c2e}

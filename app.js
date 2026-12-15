@@ -2350,7 +2350,7 @@ function ensureToastElement() {
 }
 
 function showToast(message, type = 'info') {
-  if (window.parent !== window && new URLSearchParams(location.search).get('taller') === '1') {
+  if ((!DEMO_EMBED_MODE || DEMO_EMBED_MODE === 'poema') && window.parent !== window && new URLSearchParams(location.search).get('taller') === '1') {
     window.parent.postMessage({type:'workshop:toast',message:String(message ?? '').trim(),level:type},location.origin);
     return;
   }
@@ -6293,7 +6293,7 @@ function renderTriphthongWarning(runtime, invalidTriphthongs = getInvalidSinalef
     return '';
   }
 
-  const warning = `${warnings.length === 1 ? 'Este grupo no forma triptongo' : 'Estos grupos no forman triptongo'}: ${warnings.join('; ')}. La vocal central debe ser más abierta que la primera y la tercera, y las vocales primera y tercera no deben estar acentuadas. Clic en las sinalefas para separar.`;
+  const warning = `${warnings.length === 1 ? 'Este grupo no forma triptongo' : 'Estos grupos no forman triptongo'}: ${warnings.join('; ')}. Revisá la abertura de la vocal central y los acentos de los extremos. Tocá la unión para separar.`;
   return `<span class="hover-hint triphthong-warning info-click" role="button" tabindex="0" data-info="${escapeHtml(warning)}" title="${escapeHtml(warning)}" aria-label="${escapeHtml(warning)}">!</span>`;
 }
 
@@ -6316,7 +6316,7 @@ function renderSinalefaMarker(boundary, lineIndex) {
     runtime.lineAnalysis,
     runtime.activeBoundaries,
     { rioplatenseY: state.rioplatenseY }
-  ).some((triphthong) => triphthong.valid &&
+  ).some((triphthong) => triphthong.triphthong &&
     triphthong.start <= boundary.chainEnd && triphthong.end >= boundary.chainStart);
   const chainWords = boundary.active && boundary.chainLength > 1
     ? runtime.lineAnalysis.analyses.slice(boundary.chainStart, boundary.chainEnd + 2)
@@ -8214,6 +8214,15 @@ if (DEMO_EMBED_MODE) {
     applyPoemFont('georgia');
     parent.postMessage({ type: 'demo:ready' }, location.origin);
   } else if (DEMO_EMBED_MODE === 'poema') {
+    const root = document.documentElement;
+    root.classList.add('workbench', 'classic-analysis');
+    const compact = matchMedia('(max-width:760px)');
+    const fit = () => root.classList.toggle('phone-desk', compact.matches);
+    fit();
+    compact.addEventListener('change', fit);
+    poemTitle.readOnly = poemInput.readOnly = true;
+    state.panelViewMode = 'analysis';
+    applyPanelViewMode();
     // Wait for the host page to send the verified poem payload via demo:load.
     if (poemTitle) poemTitle.value = '';
     if (poemInput) poemInput.value = '';

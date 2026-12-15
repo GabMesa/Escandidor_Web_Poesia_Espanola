@@ -279,3 +279,16 @@ test('marks Spanish unstressed prepositions as atonic inside a verse while keepi
   assert.equal(estatua.boundaries.filter((boundary) => boundary.candidate).length, 3);
   assert.equal(estatua.poeticCount - estatua.boundaries.filter((boundary) => boundary.candidate).length, 11);
 });
+
+test('allows a shared aperture peak across words without changing lexical triphthongs', () => {
+  assert.equal(isTriphthongVowelSequence(['i','o','e']), false);
+  for (const text of ['sabio enjuto', 'labio enjuto', 'savia brotando de su labio enjuto.']) {
+    const line = analyzeLine(text);
+    const joins = line.boundaries.map(b => ({...b, active:b.candidate}));
+    const group = findSinalefaTriphthongs(line, joins).at(-1);
+    assert.deepEqual(group.vowels, ['i','o','e']);
+    assert.ok(group.valid && !group.triphthong);
+    assert.deepEqual(findAutomaticTriphthongBreaks(line, joins), []);
+    assert.equal(line.poeticCount - joins.filter(b => b.active).length, text.startsWith('savia') ? 11 : 4);
+  }
+});

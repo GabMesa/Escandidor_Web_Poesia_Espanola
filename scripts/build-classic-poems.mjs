@@ -175,59 +175,39 @@ function renderPoemPage(poem, rows, exactSinalefaOverrides, allPoems) {
   <style>
     .poem-hero{padding-top:26px;padding-bottom:10px}
     .poem-hero h1{margin:8px 0 8px;font-family:var(--display-font);font-size:clamp(28px,3.6vw,42px);font-weight:400;line-height:1.12;letter-spacing:-.035em}
-    .poem-meta-row{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0 6px}
-    .meta-badge{display:inline-flex;align-items:center;padding:5px 11px;border-radius:999px;border:1px solid var(--line);font-size:12px;color:var(--text);background:color-mix(in srgb,var(--line) 16%,transparent)}
-    .meta-badge.is-ok{border-color:var(--accent);color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,transparent);font-weight:600}
-    .legend-bar{display:flex;flex-wrap:wrap;align-items:center;gap:14px;padding:8px 14px;margin:12px 0 10px;border:1px solid var(--line);border-radius:8px;font-size:12px;color:var(--muted);background:color-mix(in srgb,var(--line) 14%,transparent)}
-    .legend-pill{display:inline-block;padding:0 7px;border-radius:999px;border:1px solid #5f8c3a;color:#7fb354;font-weight:600;font-size:11px;line-height:1.5}
 
-    .embed-stage{margin:8px 0 28px}
+    .embed-stage{margin:8px auto 28px}
     .embed-frame{width:100%;height:${initialHeight}px;border:0;display:block;background:transparent}
     .handoff-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px;margin-top:14px;padding:16px 18px;border:1px solid var(--line);border-radius:10px;background:color-mix(in srgb,var(--line) 12%,transparent)}
-    .handoff-bar.is-edited{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 9%,transparent)}
-    .handoff-copy{margin:0;flex:1 1 320px;font-size:.95rem}
     .handoff-actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
     .tool-btn{display:inline-flex;align-items:center;padding:10px 15px;border-radius:8px;border:1px solid var(--line);background:transparent;color:var(--text);font:500 13px/1.2 system-ui,sans-serif;cursor:pointer;text-decoration:none}
     .demo-table{width:100%;border-collapse:collapse;margin:16px 0;font-size:.92rem}
     .demo-table th,.demo-table td{padding:8px 7px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
   </style>
 </head>
-<body class="landing-page">
+<body class="landing-page classics">
 <a class="skip" href="#contenido">Saltar al contenido</a>
 <header class="publication-header">
   <nav class="publication-nav" aria-label="Navegación principal">
     <a class="publication-brand" href="/">Mesa de Poesía<span aria-hidden="true">.</span></a>
     <div class="publication-links"><a href="/">Inicio</a><a href="/taller/">Abrir mi mesa</a><a href="/metrica/" aria-current="page">Poemas escandidos</a><a href="/separar-en-silabas-metricas">Sílabas métricas</a><a href="/separar-en-silabas">Sílabas gramaticales</a><button type="button" class="theme-toggle" data-theme-toggle aria-label="Cambiar a modo oscuro" aria-pressed="false">Modo oscuro</button></div>
   </nav>
-  <div class="edition-line"><span>Poemas de dominio público verificados</span><span>${esc(poem.author)} (${esc(poem.country)}) · ${esc(poem.formName)}</span></div>
 </header>
 <main id="contenido">
   <section class="container poem-hero">
     <p class="label"><a href="/metrica/">Poemas clásicos escandidos</a> · ${esc(poem.country)} · ${esc(poem.era)}</p>
     <h1>${esc(poem.title)}</h1>
-    <p class="copy">Escansión interactiva de <strong>${esc(poem.author)}</strong> en el Escandidor de Mesa de Poesía. Hacé clic en cualquier sinalefa, hiato o sinéresis para probar lecturas alternativas, o editá el texto para experimentar.</p>
-    <div class="poem-meta-row">
-      <span class="meta-badge is-ok">✓ ${rows.length}/${rows.length} versos verificados</span>
-      <span class="meta-badge">${esc(poem.country)}</span>
-      <span class="meta-badge">${esc(poem.formName)}</span>
-      <span class="meta-badge">${esc(poem.meterLabel)}</span>
-    </div>
+    <p class="byline">${esc(poem.author)} · ${esc(poem.formName)} · ${esc(poem.meterLabel)}</p>
   </section>
-
   <section class="container embed-stage" aria-label="Escansión interactiva del poema">
-    <div class="legend-bar">
-      <span><span class="legend-pill">sinalefa</span> unión activa</span>
-      <span><span class="legend-pill is-off">hiato</span> sinalefa separada (clic para alternar)</span>
-      <span><strong>Modo texto</strong> en el panel derecho para copiar y pegar</span>
-    </div>
-
+    <p class="copy">Tocá una unión para separar o juntar sílabas y ver cómo cambia la medida.</p>
+    <div id="readingHint" role="status" hidden></div>
     <iframe id="poemEmbedFrame" class="embed-frame" scrolling="no" title="Escandidor con ${esc(poem.title)}" src="/escandidor.html?taller=1&demo=poema"></iframe>
 
     <div id="handoffBar" class="handoff-bar">
-      <p id="handoffCopy" class="handoff-copy"><strong>¿Querés medir tu propio poema con esta misma precisión?</strong> Abrí el Taller completo gratis y sin cuenta.</p>
       <div class="handoff-actions">
-        <button id="resetPoemBtn" type="button" class="tool-btn">Restaurar poema original</button>
-        <a id="openWorkshopLink" class="cta" href="/taller/">Medir mi propio poema en el Taller ↗</a>
+        <button id="resetPoemBtn" type="button" class="tool-btn">Restablecer análisis</button>
+        <a id="openWorkshopLink" class="cta" href="/taller/">Abrir el taller ↗</a>
       </div>
     </div>
   </section>
@@ -239,7 +219,7 @@ function renderPoemPage(poem, rows, exactSinalefaOverrides, allPoems) {
         ${(poem.notes || []).map((n) => `<li>${esc(n)}</li>`).join('\n        ')}
       </ul>
 
-      <h2>Desglose verso a verso (verificado con Escandidor)</h2>
+      <details><summary>Desglose verso a verso</summary>
       <div style="overflow-x:auto">
         <table class="demo-table" aria-label="Análisis métrico verso a verso">
           <thead>
@@ -256,7 +236,7 @@ function renderPoemPage(poem, rows, exactSinalefaOverrides, allPoems) {
             ${rowsHtml}
           </tbody>
         </table>
-      </div>
+      </div></details>
 
       <p class="hint">Fuente del texto (dominio público): <a href="${esc(poem.wikiUrl)}" target="_blank" rel="noopener noreferrer">Wikisource en español ↗</a>. Análisis silábico y métrico calculado de forma determinista con el motor de Mesa de Poesía, sin IA generativa.</p>
 
@@ -272,14 +252,11 @@ function renderPoemPage(poem, rows, exactSinalefaOverrides, allPoems) {
 <script type="module">
   const PAYLOAD = ${JSON.stringify(payload)};
   const frame = document.getElementById('poemEmbedFrame');
-  const handoffBar = document.getElementById('handoffBar');
-  const handoffCopy = document.getElementById('handoffCopy');
-  const openWorkshopLink = document.getElementById('openWorkshopLink');
-  const resetPoemBtn = document.getElementById('resetPoemBtn');
-  let demoState = { title: PAYLOAD.title, text: PAYLOAD.text, edited: false };
-
+  const hint = document.getElementById('readingHint');
+  let hintTimer;
   function syncTheme() {
     const theme = document.documentElement.dataset.theme || 'light';
+    frame.contentDocument.documentElement.dataset.paper = theme === 'dark' ? 'obsidiana' : 'lino';
     frame.contentWindow?.postMessage({ type: 'workshop:appearance', theme }, location.origin);
   }
   function loadPoem() {
@@ -289,6 +266,12 @@ function renderPoemPage(poem, rows, exactSinalefaOverrides, allPoems) {
 
   window.addEventListener('message', (event) => {
     if (event.origin !== location.origin || event.source !== frame.contentWindow) return;
+    if (event.data?.type === 'workshop:toast') {
+      clearTimeout(hintTimer);
+      hint.textContent = event.data.message;
+      hint.hidden = false;
+      hintTimer = setTimeout(() => hint.hidden = true, 6000);
+    }
     if (event.data?.type === 'workshop:resize' && Number.isFinite(event.data.height) && event.data.height > 120) {
       frame.style.height = \`\${Math.ceil(event.data.height)}px\`;
     }
@@ -296,35 +279,8 @@ function renderPoemPage(poem, rows, exactSinalefaOverrides, allPoems) {
       syncTheme();
       loadPoem();
     }
-    if (event.data?.type === 'demo:state') {
-      demoState = {
-        title: String(event.data.title || ''),
-        text: String(event.data.text || ''),
-        edited: Boolean(event.data.edited),
-      };
-      if (demoState.edited && demoState.text.trim()) {
-        handoffBar.classList.add('is-edited');
-        handoffCopy.innerHTML = '<strong>¿Modificaste el poema o pegaste el tuyo?</strong> Llevate este borrador directo al Taller completo.';
-        openWorkshopLink.textContent = 'Seguir esto en mi Taller ↗';
-      } else {
-        handoffBar.classList.remove('is-edited');
-        handoffCopy.innerHTML = '<strong>¿Querés medir tu propio poema con esta misma precisión?</strong> Abrí el Taller completo gratis y sin cuenta.';
-        openWorkshopLink.textContent = 'Medir mi propio poema en el Taller ↗';
-      }
-    }
   });
-
-  resetPoemBtn.addEventListener('click', loadPoem);
-  openWorkshopLink.addEventListener('click', () => {
-    if (demoState.edited && demoState.text.trim()) {
-      try {
-        sessionStorage.setItem('mesa.pendingDemoDraft', JSON.stringify({
-          title: demoState.title || 'Mi poema',
-          text: demoState.text,
-        }));
-      } catch {}
-    }
-  });
+  document.getElementById('resetPoemBtn').addEventListener('click', loadPoem);
 </script>
 </body>
 </html>
@@ -343,8 +299,8 @@ function renderIndexPage(built) {
     return `      <article class="poem-card-item" data-region="${esc(poem.region)}" data-search="${esc(searchBlob)}">
         <p class="label">${esc(poem.author)} · ${esc(poem.country)}</p>
         <h2><a href="/metrica/${poem.slug}">${esc(poem.title)}</a></h2>
-        <p>${esc(poem.formName)} · ${esc(poem.meterLabel)} · <strong>${rows.length}/${rows.length} versos verificados</strong></p>
-        <a class="secondary-link" href="/metrica/${poem.slug}">Ver escansión en vivo ↗</a>
+        <p class="incipit">${esc(poem.text.trim().split('\n')[0])}</p>
+        <p>${esc(poem.formName)} · ${esc(poem.meterLabel)} · ${rows.length} versos</p>
       </article>`;
   }).join('\n');
 
@@ -372,9 +328,6 @@ function renderIndexPage(built) {
   <link rel="stylesheet" href="/guides.css">
   <script src="/theme.js" defer></script>
   <style>
-    .stats-row{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0 18px}
-    .stat-pill{padding:6px 12px;border-radius:999px;border:1px solid var(--line);font-size:12px;color:var(--text);background:color-mix(in srgb,var(--line) 14%,transparent)}
-    .stat-pill.is-accent{border-color:var(--accent);color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,transparent);font-weight:600}
     .filter-bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin:18px 0 22px;padding:14px;border:1px solid var(--line);border-radius:10px;background:color-mix(in srgb,var(--line) 10%,transparent)}
     .filter-pills{display:flex;flex-wrap:wrap;gap:8px}
     .filter-btn{padding:7px 14px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--text);font:500 13px/1.2 system-ui,sans-serif;cursor:pointer}
@@ -388,27 +341,18 @@ function renderIndexPage(built) {
     .catalog-status{font-size:13px;color:var(--muted);margin:0 0 12px}
   </style>
 </head>
-<body class="landing-page">
+<body class="landing-page classics">
 <a class="skip" href="#contenido">Saltar al contenido</a>
 <header class="publication-header">
   <nav class="publication-nav" aria-label="Navegación principal">
     <a class="publication-brand" href="/">Mesa de Poesía<span aria-hidden="true">.</span></a>
     <div class="publication-links"><a href="/">Inicio</a><a href="/taller/">Abrir mi mesa</a><a href="/metrica/" aria-current="page">Poemas escandidos</a><a href="/separar-en-silabas-metricas">Sílabas métricas</a><a href="/separar-en-silabas">Sílabas gramaticales</a><button type="button" class="theme-toggle" data-theme-toggle aria-label="Cambiar a modo oscuro" aria-pressed="false">Modo oscuro</button></div>
   </nav>
-  <div class="edition-line"><span>Un taller de poesía en español</span><span>${total} escansiones verificadas · Dominio público</span></div>
 </header>
 <main id="contenido" class="container" style="padding-top:28px;padding-bottom:40px">
   <p class="label">Biblioteca de dominio público · Verificados verso a verso</p>
   <h1 style="font:400 clamp(32px,4vw,46px)/1.1 var(--display-font);margin:8px 0 12px;letter-spacing:-.035em">Poemas clásicos escandidos</h1>
-  <p class="copy" style="max-width:74ch">Cada poema de esta biblioteca fue verificado verso a verso con nuestro propio motor de escansión, sin IA generativa. Incluye <strong>Canción del pirata</strong> y clásicos estudiados en clase de <strong>Uruguay</strong>, <strong>Latinoamérica</strong> y <strong>España</strong>.</p>
-
-  <div class="stats-row">
-    <span class="stat-pill is-accent">✓ ${total} poemas verificados</span>
-    <span class="stat-pill">Uruguay: ${uyCount}</span>
-    <span class="stat-pill">Latinoamérica (total): ${latamTotal}</span>
-    <span class="stat-pill">España: ${esCount}</span>
-  </div>
-
+  <p class="copy">Elegí un poema para explorar su medida, sus acentos y sus rimas verso a verso.</p>
   <div class="filter-bar" role="region" aria-label="Filtrar poemas escandidos">
     <div class="filter-pills" role="group" aria-label="Filtrar por región">
       <button type="button" class="filter-btn is-active" data-filter="all">Todos (${total})</button>

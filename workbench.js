@@ -92,6 +92,13 @@ export function mountWorkbench({ poem, lookup, search, mode, focus, selectWord, 
   const bar = createWritingBar(parent.document);
   host.prepend(bar);
   const tool = id => bar.querySelector('[data-tool="'+id+'"]');
+  const back = parent.document.createElement('button');
+  back.type = 'button';
+  back.dataset.tool = 'return-analysis';
+  back.title = 'Volver al análisis del poema';
+  back.textContent = 'Análisis';
+  back.prepend(tool('view').querySelector('svg').cloneNode(true));
+  bar.querySelector('.word-tools').append(back);
   const menuConfig = tool('settings').cloneNode(true);
   menuConfig.className = 'phone-config';
   side.prepend(menuConfig);
@@ -166,6 +173,7 @@ export function mountWorkbench({ poem, lookup, search, mode, focus, selectWord, 
   }
   function sync() {
     const tab = lookup.open ? lookup.dataset.tab : '';
+    back.hidden = !lookup.open;
     for (const button of bar.querySelectorAll('[data-mode]')) {
       button.setAttribute('aria-pressed', String(button.dataset.mode === mode.value && !lookup.open));
     }
@@ -241,7 +249,13 @@ export function mountWorkbench({ poem, lookup, search, mode, focus, selectWord, 
     const next = button.dataset.mode;
     const expanded = button.ariaExpanded === 'true';
     dismissMenus();
-    if (next) {
+    if (op === 'return-analysis') {
+      lookup.open = false;
+      mode.value = mobile.matches || mode.value === 'analysis' ? 'analysis' : 'both';
+      mode.dispatchEvent(new Event('change',{bubbles:true}));
+      if (mobile.matches) parent.scrollTo({top:0,behavior:'instant'});
+      tool('dictionary').focus({preventScroll:true});
+    } else if (next) {
       lookup.open = settings.open = false;
       mode.value = next;
       mode.dispatchEvent(new Event('change',{bubbles:true}));

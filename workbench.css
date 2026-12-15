@@ -470,3 +470,45 @@
     & #workshop-account .header-login{font-size:12px}
   }
 }
+
+/* Taller y ejemplos de lectura */
+:root.workbench-shell #writing-bar .word-tools [hidden],
+:root.workbench body .controls .config-shell [hidden]{display:none!important}
+@media(max-width:760px){
+  :root.workbench-shell #writing-bar:has([data-tool=return-analysis]:not([hidden])) [data-tool=focus]{display:none}
+}
+:root.workbench-shell #toast,:root.workbench .app-toast{
+  box-sizing:border-box;max-width:min(440px,calc(100vw - 32px));padding:14px 18px;
+  background:var(--bench-ink)!important;color:var(--bench-sheet)!important;
+  font:500 14px/1.5 system-ui,sans-serif;overflow-wrap:anywhere;border-radius:12px;box-shadow:0 6px 24px #0003
+}
+:root.workbench body .controls > .config-shell{
+  background:var(--bench-sheet)!important;border:1px solid var(--bench-rule);border-radius:14px;
+  & .config-grid{padding:clamp(12px,2vw,26px)}
+  & .config-group,& .metric-config-row,& .metric-config-section,& .metric-detail-section{
+    background:transparent!important;border:none!important;padding:0;min-width:0;box-shadow:none
+  }
+  & .config-group-title{font-size:27px;letter-spacing:-.025em;margin-bottom:12px}
+  & .poetic-form-layout{gap:20px}
+  & :is(.metric-detail-row,.metric-config-row){display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
+  & .metric-detail-row{padding-top:18px;border-top:1px solid var(--bench-rule)}
+  & :is(legend,h3){padding:0;margin:0 0 10px;color:var(--bench-ink);font:600 14px/1.4 system-ui}
+  & :is(input:not([type=checkbox]),textarea,select,button){
+    background:var(--bench-panel)!important;color:var(--bench-ink)!important;border:1px solid var(--bench-rule)!important;border-radius:8px;font-size:14px
+  }
+  & button{background:var(--bench-wash)!important;color:var(--bench-accent)!important}
+  & button:hover{border-color:var(--bench-accent)!important}
+  & .hint{font-size:13px;line-height:1.5;color:var(--bench-dim)}
+  @media(max-width:810px){& :is(.metric-detail-row,.metric-config-row){grid-template-columns:minmax(0,1fr)}}
+}
+:root.workbench.classic-analysis body{
+  & .workspace{display:grid!important;grid-template-columns:minmax(0,1fr)!important}
+  & .workspace .input-panel,& .controls{display:none!important}
+  & .workspace .output-panel{width:100%;min-width:0}
+}
+:root.workbench.classic-analysis[data-theme] body{
+  --accent:var(--bench-accent);--action:var(--bench-accent);--line:var(--bench-rule);
+  --surface:var(--bench-sheet);--text:var(--bench-ink);--muted:var(--bench-dim);
+  background:transparent!important
+}
+:root.workbench.classic-analysis{background:transparent!important}

@@ -31,59 +31,39 @@
   <style>
     .poem-hero{padding-top:26px;padding-bottom:10px}
     .poem-hero h1{margin:8px 0 8px;font-family:var(--display-font);font-size:clamp(28px,3.6vw,42px);font-weight:400;line-height:1.12;letter-spacing:-.035em}
-    .poem-meta-row{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0 6px}
-    .meta-badge{display:inline-flex;align-items:center;padding:5px 11px;border-radius:999px;border:1px solid var(--line);font-size:12px;color:var(--text);background:color-mix(in srgb,var(--line) 16%,transparent)}
-    .meta-badge.is-ok{border-color:var(--accent);color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,transparent);font-weight:600}
-    .legend-bar{display:flex;flex-wrap:wrap;align-items:center;gap:14px;padding:8px 14px;margin:12px 0 10px;border:1px solid var(--line);border-radius:8px;font-size:12px;color:var(--muted);background:color-mix(in srgb,var(--line) 14%,transparent)}
-    .legend-pill{display:inline-block;padding:0 7px;border-radius:999px;border:1px solid #5f8c3a;color:#7fb354;font-weight:600;font-size:11px;line-height:1.5}
-    .legend-pill.is-off{border-color:#a0262d;color:#d65b63}
-    .embed-stage{margin:8px 0 28px}
+
+    .embed-stage{margin:8px auto 28px}
     .embed-frame{width:100%;height:960px;border:0;display:block;background:transparent}
     .handoff-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px;margin-top:14px;padding:16px 18px;border:1px solid var(--line);border-radius:10px;background:color-mix(in srgb,var(--line) 12%,transparent)}
-    .handoff-bar.is-edited{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 9%,transparent)}
-    .handoff-copy{margin:0;flex:1 1 320px;font-size:.95rem}
     .handoff-actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
     .tool-btn{display:inline-flex;align-items:center;padding:10px 15px;border-radius:8px;border:1px solid var(--line);background:transparent;color:var(--text);font:500 13px/1.2 system-ui,sans-serif;cursor:pointer;text-decoration:none}
     .demo-table{width:100%;border-collapse:collapse;margin:16px 0;font-size:.92rem}
     .demo-table th,.demo-table td{padding:8px 7px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
   </style>
 </head>
-<body class="landing-page">
+<body class="landing-page classics">
 <a class="skip" href="#contenido">Saltar al contenido</a>
 <header class="publication-header">
   <nav class="publication-nav" aria-label="Navegación principal">
     <a class="publication-brand" href="/">Mesa de Poesía<span aria-hidden="true">.</span></a>
     <div class="publication-links"><a href="/">Inicio</a><a href="/taller/">Abrir mi mesa</a><a href="/metrica/" aria-current="page">Poemas escandidos</a><a href="/separar-en-silabas-metricas">Sílabas métricas</a><a href="/separar-en-silabas">Sílabas gramaticales</a><button type="button" class="theme-toggle" data-theme-toggle aria-label="Cambiar a modo oscuro" aria-pressed="false">Modo oscuro</button></div>
   </nav>
-  <div class="edition-line"><span>Poemas de dominio público verificados</span><span>Manuel Gutiérrez Nájera (México) · Romance octosílabo</span></div>
 </header>
 <main id="contenido">
   <section class="container poem-hero">
     <p class="label"><a href="/metrica/">Poemas clásicos escandidos</a> · México · 1859–1895 · Dominio público</p>
     <h1>Frente a Frente</h1>
-    <p class="copy">Escansión interactiva de <strong>Manuel Gutiérrez Nájera</strong> en el Escandidor de Mesa de Poesía. Hacé clic en cualquier sinalefa, hiato o sinéresis para probar lecturas alternativas, o editá el texto para experimentar.</p>
-    <div class="poem-meta-row">
-      <span class="meta-badge is-ok">✓ 84/84 versos verificados</span>
-      <span class="meta-badge">México</span>
-      <span class="meta-badge">Romance octosílabo</span>
-      <span class="meta-badge">Octosílabos (8 sílabas)</span>
-    </div>
+    <p class="byline">Manuel Gutiérrez Nájera · Romance octosílabo · Octosílabos (8 sílabas)</p>
   </section>
-
   <section class="container embed-stage" aria-label="Escansión interactiva del poema">
-    <div class="legend-bar">
-      <span><span class="legend-pill">sinalefa</span> unión activa</span>
-      <span><span class="legend-pill is-off">hiato</span> sinalefa separada (clic para alternar)</span>
-      <span><strong>Modo texto</strong> en el panel derecho para copiar y pegar</span>
-    </div>
-
+    <p class="copy">Tocá una unión para separar o juntar sílabas y ver cómo cambia la medida.</p>
+    <div id="readingHint" role="status" hidden></div>
     <iframe id="poemEmbedFrame" class="embed-frame" scrolling="no" title="Escandidor con Frente a Frente" src="/escandidor.html?taller=1&demo=poema"></iframe>
 
     <div id="handoffBar" class="handoff-bar">
-      <p id="handoffCopy" class="handoff-copy"><strong>¿Querés medir tu propio poema con esta misma precisión?</strong> Abrí el Taller completo gratis y sin cuenta.</p>
       <div class="handoff-actions">
-        <button id="resetPoemBtn" type="button" class="tool-btn">Restaurar poema original</button>
-        <a id="openWorkshopLink" class="cta" href="/taller/">Medir mi propio poema en el Taller ↗</a>
+        <button id="resetPoemBtn" type="button" class="tool-btn">Restablecer análisis</button>
+        <a id="openWorkshopLink" class="cta" href="/taller/">Abrir el taller ↗</a>
       </div>
     </div>
   </section>
@@ -96,7 +76,7 @@
         <li>Hacé clic en cualquier píldora verde, roja o de sinéresis del panel derecho para probar lecturas alternativas.</li>
       </ul>
 
-      <h2>Desglose verso a verso (verificado con Escandidor)</h2>
+      <details><summary>Desglose verso a verso</summary>
       <div style="overflow-x:auto">
         <table class="demo-table" aria-label="Análisis métrico verso a verso">
           <thead>
@@ -196,7 +176,7 @@
             <tr><td>84</td><td>¡no te quiero, no te quiero!</td><td>8</td><td>—</td><td>llana (±0)</td><td><strong>8</strong></td></tr>
           </tbody>
         </table>
-      </div>
+      </div></details>
 
       <p class="hint">Fuente del texto (dominio público): <a href="https://es.wikisource.org/wiki/Frente_a_Frente" target="_blank" rel="noopener noreferrer">Wikisource en español ↗</a>. Análisis silábico y métrico calculado de forma determinista con el motor de Mesa de Poesía, sin IA generativa.</p>
 
@@ -217,14 +197,11 @@
 <script type="module">
   const PAYLOAD = {"title":"Frente a Frente","text":"Oigo el crujir de tu traje,\nturba tu paso el silencio,\npasas mis hombros rozando\ny yo a tu lado me siento.\nEres la misma: tu talle,\ncomo las palmas, esbelto,\nnegros y ardientes los ojos,\nblondo y rizado el cabello;\nblando acaricia mi rostro\ncomo un suspiro tu aliento;\nme hablas como antes me hablabas,\nyo te respondo muy quedo,\ny algunas veces tus manos\nentre mis manos estrecho.\n¡Nada ha cambiado: tus ojos\nsiempre me miran serenos,\ncomo a un hermano me buscas,\ncomo a una hermana te encuentro!\n¡Nada ha cambiado: la luna\ndeslizando su reflejo\na través de las cortinas\nde los balcones abiertos;\nallí el piano en que tocas,\nallí el velador chinesco\ny allí tu sombra, mi vida,\nen el cristal del espejo.\nTodo lo mismo: me miro,\npero al mirarte no tiemblo,\ncuando me miras no sueño.\nTodo lo mismo, peor algo\ndentro de mi alma se ha muerto.\n¿Por qué no sufro como antes?\n¿Por qué, mi bien, no te quiero?\nEstoy muy triste; si vieras,\ndesde que ya no te quiero\nsiempre que escucho campanas\ndigo que tocan a muerto.\nTú no me amabas pero algo\ndaba esperanza a mi pecho,\ny cuando yo me dormía\ntú me besabas durmiendo.\nYa no te miro como antes,\nya por las noches no sueño,\nni te esconden vaporosas\nlas cortinas de mi lecho.\nAntes de noche venías\ndestrenzando tu cabello,\nblanca tu bata flotante,\ntiernos tus ojos de cielo;\nlámpara opaca en la mano,\nnegro collar en el cuello,\ndulce sonrisa en los labios\ny un azahar en el pecho.\nHoy no me agito si te hablo\nni te contemplo si duermo,\nya no se esconde tu imagen\nen las cortinas del techo.\nAyer vi a un niño en la cuna;\nestaba el niño durmiendo,\nsus manecitas muy blancas,\nmuy rizado su cabello.\nNo sé por qué, pero al verle\nvino otra vez tu recuerdo,\ny al pensar que no me amaste,\nsollozando le di un beso.\nLuego, por no despertarle,\nme alejé quedo, muy quedo.\n¡Qué triste que estaba el alma!\n¡Qué triste que estaba el cielo!\nVolví a mi casa llorando,\nme arrojé luego en el lecho.\nTodo estaba solitario,\ntodo muy negro, muy negro,\ncomo una tumba mi alcoba,\nla tarde tenue muriendo\nmi corazón con el frío.\nBusqué la flor que me diste\nuna mañana en tu huerto\ny con mis manos convulsas\nla apreté contra mi pecho;\nmiré luego en torno mío\ny la sombra me dio miedo...\nPerdóname, si, perdona,\n¡no te quiero, no te quiero!","sinalefa":true,"rhymeMode":"consonante","rhymeScheme":"","syllablePattern":"8","sinalefaOverrides":{"22:0":false,"34:1":false,"39:1":false,"0:0":true,"1:2":true,"3:0":true,"6:1":true,"7:0":true,"7:2":true,"8:0":true,"9:0":true,"9:3":true,"10:0":true,"10:2":true,"10:4":true,"12:0":true,"14:0":true,"16:0":true,"16:1":true,"17:0":true,"17:1":true,"17:2":true,"17:4":true,"18:0":true,"22:2":true,"23:0":true,"24:0":true,"27:0":true,"30:2":true,"30:4":true,"31:4":true,"35:1":true,"37:2":true,"37:4":true,"38:0":true,"38:1":true,"41:4":true,"43:1":true,"49:0":true,"49:1":true,"51:1":true,"52:0":true,"53:2":true,"53:5":true,"55:2":true,"55:4":true,"57:1":true,"57:2":true,"57:4":true,"58:0":true,"61:4":true,"62:0":true,"63:0":true,"63:5":true,"64:2":true,"66:0":true,"67:2":true,"67:3":true,"68:2":true,"68:3":true,"69:0":true,"70:0":true,"70:2":true,"71:0":true,"73:0":true,"73:3":true,"77:1":true,"79:0":true,"80:1":true},"syneresisOverrides":{"29":["3:0"]}};
   const frame = document.getElementById('poemEmbedFrame');
-  const handoffBar = document.getElementById('handoffBar');
-  const handoffCopy = document.getElementById('handoffCopy');
-  const openWorkshopLink = document.getElementById('openWorkshopLink');
-  const resetPoemBtn = document.getElementById('resetPoemBtn');
-  let demoState = { title: PAYLOAD.title, text: PAYLOAD.text, edited: false };
-
+  const hint = document.getElementById('readingHint');
+  let hintTimer;
   function syncTheme() {
     const theme = document.documentElement.dataset.theme || 'light';
+    frame.contentDocument.documentElement.dataset.paper = theme === 'dark' ? 'obsidiana' : 'lino';
     frame.contentWindow?.postMessage({ type: 'workshop:appearance', theme }, location.origin);
   }
   function loadPoem() {
@@ -234,6 +211,12 @@
 
   window.addEventListener('message', (event) => {
     if (event.origin !== location.origin || event.source !== frame.contentWindow) return;
+    if (event.data?.type === 'workshop:toast') {
+      clearTimeout(hintTimer);
+      hint.textContent = event.data.message;
+      hint.hidden = false;
+      hintTimer = setTimeout(() => hint.hidden = true, 6000);
+    }
     if (event.data?.type === 'workshop:resize' && Number.isFinite(event.data.height) && event.data.height > 120) {
       frame.style.height = `${Math.ceil(event.data.height)}px`;
     }
@@ -241,35 +224,8 @@
       syncTheme();
       loadPoem();
     }
-    if (event.data?.type === 'demo:state') {
-      demoState = {
-        title: String(event.data.title || ''),
-        text: String(event.data.text || ''),
-        edited: Boolean(event.data.edited),
-      };
-      if (demoState.edited && demoState.text.trim()) {
-        handoffBar.classList.add('is-edited');
-        handoffCopy.innerHTML = '<strong>¿Modificaste el poema o pegaste el tuyo?</strong> Llevate este borrador directo al Taller completo.';
-        openWorkshopLink.textContent = 'Seguir esto en mi Taller ↗';
-      } else {
-        handoffBar.classList.remove('is-edited');
-        handoffCopy.innerHTML = '<strong>¿Querés medir tu propio poema con esta misma precisión?</strong> Abrí el Taller completo gratis y sin cuenta.';
-        openWorkshopLink.textContent = 'Medir mi propio poema en el Taller ↗';
-      }
-    }
   });
-
-  resetPoemBtn.addEventListener('click', loadPoem);
-  openWorkshopLink.addEventListener('click', () => {
-    if (demoState.edited && demoState.text.trim()) {
-      try {
-        sessionStorage.setItem('mesa.pendingDemoDraft', JSON.stringify({
-          title: demoState.title || 'Mi poema',
-          text: demoState.text,
-        }));
-      } catch {}
-    }
-  });
+  document.getElementById('resetPoemBtn').addEventListener('click', loadPoem);
 </script>
 </body>
 </html>

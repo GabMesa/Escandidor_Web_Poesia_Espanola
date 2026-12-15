@@ -8,7 +8,7 @@
     "build": "node scripts/build-pages.mjs",
     "dev:prototype": "node scripts/prototype-server.mjs",
     "verify:prototype": "node scripts/verify-prototype.mjs",
-    "test": "node --test",
+    "test": "node --test tests",
     "check": "node --check app.js && node --check analyzer.js && node --check auth.js && node --check cloud-sync.js && node --check browser-storage.js && node --check poem-policy.js && node --check poem-compression.js && node --check trash-policy.js && node --check functions/_lib/trash-storage.js && node --check workers/trash-cleanup.js && node --check theme-init.js && node --check theme.js && node --check poem-exports.js && node --check poem-video.js",
     "dev": "wrangler pages dev .",
     "deploy": "npm run build && wrangler pages deploy .wrangler/pages-release --project-name mesa-de-poesia --branch main",

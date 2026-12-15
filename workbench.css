@@ -380,30 +380,6 @@
 :root:is(.workbench,.desk-demo) .sinalefa-toggle .split-gap{
   display:inline-block;min-width:1.06em;white-space:pre;text-align:left;vertical-align:baseline
 }
-:root[data-paper=lino]{
-  --bench-page:#f1ede4;--bench-sheet:#fffcf3;--bench-ink:#292722;--bench-accent:#834427;
-  --bench-panel:#f8f5ec;--bench-wash:#f0e4d7;--rail:#37352d
-}
-:root[data-paper=salvia]{
-  --bench-page:#d4ded4;--bench-sheet:#f3f6ed;--bench-ink:#23372f;--bench-accent:#31584a;
-  --bench-panel:#e6ede3;--bench-wash:#dae8d8;--rail:#233b32;--copper:#486242;
-  --bench-rule:#bbcabc;--bench-dim:#4c5f54
-}
-:root[data-paper=niebla]{
-  --bench-page:#dfe6ed;--bench-sheet:#f7fafc;--bench-ink:#202e40;--bench-accent:#36567b;
-  --bench-panel:#edf2f6;--bench-wash:#dbe6f2;--rail:#26394d;--copper:#36567b;
-  --bench-rule:#c1ced9;--bench-dim:#4e6070
-}
-:root[data-paper=ciruela][data-theme=dark]{
-  --bench-page:#211c26;--bench-sheet:#302935;--bench-ink:#f4e8e4;--bench-accent:#e9b5ac;
-  --bench-panel:#292430;--bench-wash:#493744;--rail:#342b39;--copper:#f1baa8;
-  --bench-rule:#4b404f;--bench-dim:#c9bbc8
-}
-:root[data-paper=obsidiana][data-theme=dark]{
-  --bench-page:#121515;--bench-sheet:#1c2020;--bench-ink:#e4e9e6;--bench-accent:#b5cdca;
-  --bench-panel:#181b1b;--bench-wash:#2d3938;--rail:#1d2323;--copper:#bbd1cc;
-  --bench-rule:#363e3d;--bench-dim:#b7c2bf
-}
 :root.workbench[data-paper]:not(.focus-writing) body .workspace .panel.output-panel{background:var(--bench-panel)}
 @media(min-width:1100px){:root.workbench-shell[data-paper]:not(.sidebar-collapsed) #workshop-sidebar nav button.active{color:color-mix(in srgb,var(--bench-sheet) 12%,white);background:#ffffff20}}
 

@@ -1,0 +1,77 @@
+:is(:root[data-theme],.meadow-sample,option)[data-paper=lino]{
+  --bench-page:#f1ede4;--bench-sheet:#fffcf3;--bench-ink:#292722;--bench-accent:#834427;
+  --bench-panel:#f8f5ec;--bench-wash:#f0e4d7;--rail:#37352d
+}
+:is(:root[data-theme],.meadow-sample,option)[data-paper=salvia]{
+  --bench-page:#d4ded4;--bench-sheet:#f3f6ed;--bench-ink:#23372f;--bench-accent:#31584a;
+  --bench-panel:#e6ede3;--bench-wash:#dae8d8;--rail:#233b32;--copper:#486242;
+  --bench-rule:#bbcabc;--bench-dim:#4c5f54
+}
+:is(:root[data-theme],.meadow-sample,option)[data-paper=niebla]{
+  --bench-page:#dfe6ed;--bench-sheet:#f7fafc;--bench-ink:#202e40;--bench-accent:#36567b;
+  --bench-panel:#edf2f6;--bench-wash:#dbe6f2;--rail:#26394d;--copper:#36567b;
+  --bench-rule:#c1ced9;--bench-dim:#4e6070
+}
+:is(:root[data-theme],.meadow-sample,option)[data-paper=ciruela]{
+  --bench-page:#211c26;--bench-sheet:#302935;--bench-ink:#f4e8e4;--bench-accent:#e9b5ac;
+  --bench-panel:#292430;--bench-wash:#493744;--rail:#342b39;--copper:#f1baa8;
+  --bench-rule:#4b404f;--bench-dim:#c9bbc8
+}
+:is(:root[data-theme],.meadow-sample,option)[data-paper=obsidiana]{
+  --bench-page:#121515;--bench-sheet:#1c2020;--bench-ink:#e4e9e6;--bench-accent:#b5cdca;
+  --bench-panel:#181b1b;--bench-wash:#2d3938;--rail:#1d2323;--copper:#bbd1cc;
+  --bench-rule:#363e3d;--bench-dim:#b7c2bf
+}
+:is(:root[data-theme],.meadow-sample,option)[data-paper=marfil]{
+  --bench-page:#eee3c7;--bench-sheet:#fff8df;--bench-ink:#372c19;--bench-accent:#745017;
+  --bench-panel:#f9f0d5;--bench-wash:#efe1b9;--rail:#40371e;--copper:#8a481f;
+  --bench-rule:#d8c9a5;--bench-dim:#675b40
+}
+:is(:root[data-theme],.meadow-sample,option)[data-paper=rosa]{
+  --bench-page:#f0dcda;--bench-sheet:#fff4f1;--bench-ink:#43262e;--bench-accent:#8c3854;
+  --bench-panel:#f9ecea;--bench-wash:#f3dce0;--rail:#472830;--copper:#923e37;
+  --bench-rule:#dec2c4;--bench-dim:#705158
+}
+:is(:root[data-theme],.meadow-sample,option)[data-paper=lavanda]{
+  --bench-page:#e3deef;--bench-sheet:#faf7ff;--bench-ink:#322b44;--bench-accent:#62448b;
+  --bench-panel:#f1edf9;--bench-wash:#e6def4;--rail:#332944;--copper:#764278;
+  --bench-rule:#cec4e2;--bench-dim:#60566f
+}
+:is(:root[data-theme],.meadow-sample,option)[data-paper=espuma]{
+  --bench-page:#cfe6e3;--bench-sheet:#effcf9;--bench-ink:#163b3a;--bench-accent:#126462;
+  --bench-panel:#e3f4f1;--bench-wash:#cfece7;--rail:#163b3b;--copper:#32645a;
+  --bench-rule:#b4d3cf;--bench-dim:#43625f
+}
+:is(:root[data-theme],.meadow-sample,option)[data-paper=arena]{
+  --bench-page:#ead6c2;--bench-sheet:#fff1df;--bench-ink:#402b23;--bench-accent:#923e21;
+  --bench-panel:#faead9;--bench-wash:#f4d9c1;--rail:#4a3027;--copper:#91421e;
+  --bench-rule:#dcbfa5;--bench-dim:#715241
+}
+:is(:root[data-theme],.meadow-sample,option)[data-paper=bosque]{
+  --bench-page:#0f1e18;--bench-sheet:#1b3027;--bench-ink:#ebf3df;--bench-accent:#b7dc9f;
+  --bench-panel:#17291f;--bench-wash:#304939;--rail:#162b21;--copper:#ebcb91;
+  --bench-rule:#405849;--bench-dim:#b2c8b5
+}
+:is(:root[data-theme],.meadow-sample,option)[data-paper=medianoche]{
+  --bench-page:#0d1526;--bench-sheet:#192841;--bench-ink:#ebf0ff;--bench-accent:#adccff;
+  --bench-panel:#142037;--bench-wash:#2c4061;--rail:#131f37;--copper:#e8c59e;
+  --bench-rule:#374967;--bench-dim:#b4c1da
+}
+:is(:root[data-theme],.meadow-sample,option)[data-paper=cacao]{
+  --bench-page:#211915;--bench-sheet:#352822;--bench-ink:#f8ecdc;--bench-accent:#f1c08d;
+  --bench-panel:#2d221e;--bench-wash:#513a2f;--rail:#30241e;--copper:#f6af89;
+  --bench-rule:#594439;--bench-dim:#d0bbab
+}
+:is(:root[data-theme],.meadow-sample,option)[data-paper=petróleo]{
+  --bench-page:#0c1c22;--bench-sheet:#16313a;--bench-ink:#e2f5f4;--bench-accent:#8cddd9;
+  --bench-panel:#122a32;--bench-wash:#264953;--rail:#122a32;--copper:#f3bd98;
+  --bench-rule:#345661;--bench-dim:#a6c8cd
+}
+:is(:root[data-theme],.meadow-sample,option)[data-paper=granate]{
+  --bench-page:#25161d;--bench-sheet:#3c222d;--bench-ink:#ffebec;--bench-accent:#ffb2bf;
+  --bench-panel:#301c25;--bench-wash:#583341;--rail:#361e28;--copper:#f4bf99;
+  --bench-rule:#603e4b;--bench-dim:#d9b3bf
+}
+:root .paper-choice select option[data-paper],.meadow-paper select option[data-paper]{
+  background:var(--bench-sheet);color:var(--bench-ink)
+}

@@ -1,3 +1,5 @@
+import { populatePapers, preferredPaper, paperKey } from './papers.js';
+
 export function createWritingBar(doc) {
   const bar = doc.createElement('div');
   bar.id = 'writing-bar';
@@ -30,14 +32,7 @@ function mountPaperSelector(root, outer) {
   const selector = doc.createElement('select');
   selector.setAttribute('aria-label', 'Ambiente del taller');
   selector.title = 'Ambiente del taller';
-  const names = { light: ['Lino', 'Salvia', 'Niebla'], dark: ['Ciruela', 'Obsidiana'] };
-  for (const [mode, papers] of Object.entries(names)) {
-    const section = doc.createElement('optgroup');
-    section.label = mode === 'light' ? 'Claros' : 'Oscuros';
-    section.dataset.mode = mode;
-    for (const name of papers) section.append(new Option(name, name.toLowerCase()));
-    selector.append(section);
-  }
+  populatePapers(selector);
   toggle.before(group);
   const paper = doc.createElement('label');
   paper.className = 'paper-choice';
@@ -59,17 +54,13 @@ function mountPaperSelector(root, outer) {
     mounted.observe(doc.querySelector('#workshop-account'), {childList:true});
   }
   placePaper();
-  const key = mode => 'mesa.workshopPalette.' + mode;
   function sync() {
     const mode = outer.dataset.theme === 'dark' ? 'dark' : 'light';
-    let saved;
-    try { saved = localStorage.getItem(key(mode)); } catch {}
-    const match = names[mode].find(name => name.toLowerCase() === saved) || names[mode][0];
-    selector.value = root.dataset.paper = outer.dataset.paper = match.toLowerCase();
+    selector.value = root.dataset.paper = outer.dataset.paper = preferredPaper(mode);
   }
   selector.onchange = () => {
     const mode = selector.selectedOptions[0].parentElement.dataset.mode;
-    try { localStorage.setItem(key(mode), selector.value); } catch {}
+    try { localStorage.setItem(paperKey(mode), selector.value); } catch {}
     if (outer.dataset.theme !== mode) toggle.click();
     root.dataset.paper = outer.dataset.paper = selector.value;
   };

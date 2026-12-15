@@ -132,14 +132,9 @@
 .home .workshop-features h3,.home .tools-heading h2{font-family:"EB Garamond",Georgia,serif}
 .home .workshop-features h3{font-size:30px}
 .meadow-window{overflow:hidden;border-radius:14px}
-.meadow-sample[data-paper=lino]{--sample-paper:#fffcf3}
-.meadow-sample[data-paper=salvia]{--sample-paper:#f3f6ed}
-.meadow-sample[data-paper=niebla]{--sample-paper:#f7fafc}
-.meadow-sample[data-paper=ciruela]{--sample-paper:#302935}
-.meadow-sample[data-paper=obsidiana]{--sample-paper:#1c2020}
-.meadow .meadow-sample{background:var(--sample-paper,#fffef9);color:#25362d;border-color:#dcddd3}
-.meadow .sample-line.picked,.meadow .sample-tags span{background:#e4ece1}
-.meadow .sample-line b,.meadow .sample-body>small{color:#275942}
+.meadow .meadow-sample{background:var(--bench-sheet,#fffef9);color:var(--bench-ink,#25362d);border-color:var(--bench-rule,#dcddd3)}
+.meadow .sample-line.picked,.meadow .sample-tags span{background:var(--bench-wash,#e4ece1)}
+.meadow .sample-line b,.meadow .sample-body>small{color:var(--bench-accent,#275942)}
 .meadow-view #meadow-try{background:#f9e6b6;color:#213c2e}
 .meadow-view #intro-title em{color:#fae5b2}
 @media(max-width:360px){.meadow-foot nav button[aria-current=true]{flex:3.8}}
@@ -150,7 +145,7 @@
 .meadow-colors [aria-pressed=true]::before,.meadow-colors [data-swatch]:hover::before{outline:2px solid white;outline-offset:2px}
 #meadow-palette{margin-left:6px;text-shadow:0 1px 4px #132515}
 #meadow-palette:hover{text-decoration:underline}
-.meadow .meadow-sample{background:color-mix(in srgb,var(--demo-tint,#fffef9) var(--demo-strength,0%),var(--sample-paper,#fffef9))}
+.meadow .meadow-sample{background:color-mix(in srgb,var(--demo-tint,#fffef9) var(--demo-strength,0%),var(--bench-sheet,#fffef9))}
 @media(max-width:940px){.meadow-colors{margin-top:8px;gap:1px}#meadow-palette{font-size:12px}}
 @media(max-height:540px){.meadow-colors{margin-top:3px}.meadow-colors [data-swatch]{width:23px}.meadow-colors [data-swatch]::before{width:15px;height:15px}}
 
@@ -162,8 +157,8 @@
 
 .meadow-paper{display:flex;align-items:center;gap:7px}
 .meadow-paper select{appearance:auto;min-height:28px;width:auto;padding:3px 7px;font:inherit;background:#16251e99;color:#fffbed;border:1px solid #fff6;border-radius:7px;cursor:pointer}
-.meadow-paper option{color:#282524;background:#fffcf3}
-.meadow .meadow-sample.night{color:#f4e8e4;border-color:#ffffff36}
+.meadow-paper optgroup{color:#282524;background:#fffcf3}
+.meadow .meadow-sample.night{color:var(--bench-ink);border-color:#ffffff36}
 .meadow .meadow-sample.night :is(h2,p,small,b){color:inherit}
 .meadow .night :is(.sample-line.picked,.sample-tags span){background:#ffffff14}
 .meadow .night :is(.sample-top,.sample-line){border-color:#ffffff30}

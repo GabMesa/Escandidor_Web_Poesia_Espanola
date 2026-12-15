@@ -1,3 +1,4 @@
+import { populatePapers, preferredPaper } from './papers.js';
 import { COLOR_PICKER_PALETTE, COLOR_INTENSITIES, showPoemColorPicker } from './poem-color-picker.js';
 (() => {
   const story = document.querySelector('.meadow');
@@ -21,21 +22,18 @@ import { COLOR_PICKER_PALETTE, COLOR_INTENSITIES, showPoemColorPicker } from './
   const label = story.querySelector('.meadow-label');
   const palette = story.querySelector('#meadow-palette');
   const paperChoice = story.querySelector('.meadow-paper select');
+  populatePapers(paperChoice);
   function setPaper() {
     const page = frame.contentDocument?.documentElement;
     if (!page) return;
     page.dataset.paper = paperChoice.value;
-    const dark = ['ciruela','obsidiana'].includes(paperChoice.value);
-    page.dataset.theme = dark ? 'dark' : 'light';
-    sample.classList.toggle('night',dark);
+    page.dataset.theme = paperChoice.selectedOptions[0].parentElement.dataset.mode;
+    sample.classList.toggle('night', page.dataset.theme === 'dark');
     sample.dataset.paper = paperChoice.value;
   }
   function followTheme() {
     const dark = document.documentElement.dataset.theme === 'dark';
-    const options = dark ? ['ciruela','obsidiana'] : ['lino','salvia','niebla'];
-    let saved;
-    try { saved = localStorage.getItem('mesa.workshopPalette.' + (dark ? 'dark' : 'light')); } catch {}
-    paperChoice.value = options.includes(saved) ? saved : options[0];
+    paperChoice.value = preferredPaper(dark ? 'dark' : 'light');
     setPaper();
   }
   paperChoice.onchange = setPaper;

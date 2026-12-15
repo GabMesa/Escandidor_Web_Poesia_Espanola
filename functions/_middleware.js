@@ -1,3 +1,5 @@
+const CANONICAL_ORIGIN = 'https://poesia.mimesa.dev';
+const LEGACY_PAGES_HOST = 'mesa-de-poesia.pages.dev';
 const LEGACY_EDITOR_PATHS = new Set(['/escandidor', '/escandidor/', '/escandidor.html']);
 const CURATED_HTML_REDIRECTS = new Map([
   ['/recursos.html', '/recursos'],
@@ -5,8 +7,16 @@ const CURATED_HTML_REDIRECTS = new Map([
   ['/concursos-de-poesia.html', '/concursos-de-poesia'],
 ]);
 
+function isLegacyPagesApex(hostname) {
+  return hostname === LEGACY_PAGES_HOST;
+}
+
+function isPreviewPagesHost(hostname) {
+  return hostname.endsWith(`.${LEGACY_PAGES_HOST}`);
+}
+
 function isPagesDevHost(hostname) {
-  return hostname === 'mesa-de-poesia.pages.dev' || hostname.endsWith('.mesa-de-poesia.pages.dev');
+  return isLegacyPagesApex(hostname) || isPreviewPagesHost(hostname);
 }
 
 function withRobotsHeader(response, value) {
@@ -21,7 +31,18 @@ function withRobotsHeader(response, value) {
 
 export async function onRequest(context) {
   const url = new URL(context.request.url);
-  const { pathname, searchParams, hostname } = url;
+  const { pathname, search, searchParams, hostname } = url;
+  const method = context.request.method.toUpperCase();
+  const isRead = method === 'GET' || method === 'HEAD';
+
+  if (isLegacyPagesApex(hostname) && isRead && !pathname.startsWith('/api/')) {
+    const targetPath = CURATED_HTML_REDIRECTS.get(pathname) || pathname;
+    const destination = new URL(`${targetPath}${search}`, CANONICAL_ORIGIN);
+    return new Response(null, {
+      status: 301,
+      headers: { Location: destination.toString() },
+    });
+  }
 
   if (CURATED_HTML_REDIRECTS.has(pathname)) {
     const destination = new URL(CURATED_HTML_REDIRECTS.get(pathname), url.origin);

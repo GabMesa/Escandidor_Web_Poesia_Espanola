@@ -27,10 +27,22 @@ test('allows embedded iframe editor requests with noindex header', async () => {
   assert.equal(response.headers.get('x-robots-tag'), 'noindex, nofollow');
 });
 
-test('marks legacy pages.dev hosts as noindex without breaking access', async () => {
+test('redirects legacy mesa-de-poesia.pages.dev apex permanently to poesia.mimesa.dev and keeps previews noindex', async () => {
   const home = await onRequest(makeContext('https://mesa-de-poesia.pages.dev/'));
-  assert.equal(home.status, 200);
-  assert.equal(home.headers.get('x-robots-tag'), 'noindex, follow');
+  assert.equal(home.status, 301);
+  assert.equal(home.headers.get('location'), 'https://poesia.mimesa.dev/');
+  assert.equal(home.headers.get('x-robots-tag'), null);
+
+  const subpage = await onRequest(makeContext('https://mesa-de-poesia.pages.dev/metrica/cancion-del-pirata?ref=old'));
+  assert.equal(subpage.status, 301);
+  assert.equal(subpage.headers.get('location'), 'https://poesia.mimesa.dev/metrica/cancion-del-pirata?ref=old');
+
+  const apiPost = await onRequest({
+    request: new Request('https://mesa-de-poesia.pages.dev/api/webhooks/kofi', { method: 'POST' }),
+    next: async () => new Response('ok', { status: 200 }),
+  });
+  assert.equal(apiPost.status, 200);
+  assert.equal(apiPost.headers.get('x-robots-tag'), 'noindex, follow');
 
   const preview = await onRequest(makeContext('https://abc123.mesa-de-poesia.pages.dev/taller/'));
   assert.equal(preview.status, 200);

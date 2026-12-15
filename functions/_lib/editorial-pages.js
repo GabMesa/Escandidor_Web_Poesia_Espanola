@@ -108,6 +108,8 @@ Rimar bien no es forzar palabras al final del verso, y escribir verso libre tamp
 
 ## Siguientes pasos
 
+- Probá las herramientas rápidas para [separar versos en sílabas métricas](/separar-en-silabas-metricas) o [separar palabras en sílabas gramaticales](/separar-en-silabas).
+- Leé la guía práctica sobre [cómo componer versos y revisar un poema](/componer-versos) o recorré los [154 poemas clásicos escandidos](/metrica/).
 - Explorá el [mapa de las 22 formas poéticas en español](/formas-poeticas) disponibles en el Escandidor.
 - Si querés enviar obra a certámenes, revisá la guía de [concursos de poesía y plicas](/concursos-de-poesia).`,
   },
@@ -512,5 +514,5 @@ export function renderEditorialPageHtml(page, navPages = []) {
 <script type="application/ld+json">${JSON.stringify(schema)}</script></head>
 <body class="landing-page${resourceMap ? ' resource-map' : ''}"><a class="skip" href="#contenido">Saltar al contenido</a><header class="publication-header"><nav class="publication-nav" aria-label="Navegación principal"><a class="publication-brand" href="/">Mesa de Poesía<span aria-hidden="true">.</span></a><div class="publication-links"><a href="/">Inicio</a><a href="/taller/">Taller</a>${navLinks}<button type="button" class="theme-toggle" data-theme-toggle aria-label="Cambiar a modo oscuro" aria-pressed="false">Modo oscuro</button></div></nav><div class="edition-line"><span>Un taller de poesía en español</span><span>Aprender · Medir · Revisar · Presentar</span></div></header>
 <main id="contenido" class="container guide"><article>${page.eyebrow ? `<p class="label">${escapeHtml(page.eyebrow)}</p>` : ''}<h1>${escapeHtml(page.heading)}</h1>${bodyHtml}</article></main>
-<footer class="container footer"><a href="/">Mesa de Poesía</a><nav aria-label="Enlaces del pie"><a href="/taller/">Abrir mi mesa</a>${navLinks}<a href="/apoyar">Donaciones</a><a href="/privacidad">Privacidad</a><a href="/agradecimientos">Atribuciones</a></nav></footer></body></html>\n`;
+<footer class="container footer"><a href="/">Mesa de Poesía</a><nav aria-label="Enlaces del pie"><a href="/taller/">Abrir mi mesa</a><a href="/separar-en-silabas-metricas">Sílabas métricas</a><a href="/separar-en-silabas">Separar en sílabas</a><a href="/componer-versos">Componer versos</a><a href="/metrica/">Poemas escandidos</a>${navLinks}<a href="/apoyar">Donaciones</a><a href="/privacidad">Privacidad</a><a href="/agradecimientos">Atribuciones</a><a href="https://mimesa.dev/">miMesa.dev</a></nav></footer></body></html>\n`;
 }

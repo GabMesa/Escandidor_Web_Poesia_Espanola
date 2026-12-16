@@ -1,3 +1,4 @@
+import { realSupporters } from '../../../_lib/kofi.js';
 import { jsonResponse, requireAdmin } from '../../../_lib/helpers.js';
 
 export async function onRequestGet({ request, env }) {
@@ -16,7 +17,7 @@ export async function onRequestGet({ request, env }) {
          FROM (SELECT currency, SUM(amount_minor) AS earned_minor FROM kofi_payments
            WHERE supporter_id = s.id GROUP BY currency ORDER BY currency) totals) AS revenue_json,
         MAX(p.paid_at) AS last_paid_at
-       FROM supporters s
+       FROM ${realSupporters} s
        LEFT JOIN users u ON u.id = s.user_id
        LEFT JOIN kofi_payments p ON p.supporter_id = s.id
       WHERE (? = '' OR u.username LIKE ? OR u.email LIKE ? OR s.provider LIKE ? OR s.display_name LIKE ?)

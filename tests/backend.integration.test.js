@@ -1,4 +1,5 @@
 import test from 'node:test';
+import { KOFI_SAMPLE_HASH } from '../functions/_lib/kofi.js';
 import assert from 'node:assert/strict';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -493,6 +494,12 @@ test('persists every poem version and user configuration in D1', { timeout: 45_0
     assert.equal(adminPoems.payload.poems.length, 2);
     assert.equal(adminPoems.payload.poems[0].owner.username, 'primera');
 
+    const ownId = adminUsers.payload.users.find(user => user.username === 'primera').id;
+    const disableSelf = await jsonRequest(baseUrl, `/api/admin/users/${ownId}`, {
+      method: 'PATCH', cookie: firstCookie, body: { status: 'disabled' },
+    });
+    assert.equal(disableSelf.response.status, 400);
+
     const secondUser = adminUsers.payload.users.find((user) => user.username === 'segunda');
     const markedAsPaying = await jsonRequest(baseUrl, `/api/admin/users/${secondUser.id}`, {
       method: 'PATCH', cookie: firstCookie,
@@ -514,6 +521,26 @@ test('persists every poem version and user configuration in D1', { timeout: 45_0
 
     const payingStats = await jsonRequest(baseUrl, '/api/admin/stats', { cookie: firstCookie });
     assert.equal(payingStats.payload.stats.payingUserCount, 1);
+
+    runWrangler([
+      'd1', 'execute', 'escandidor-db', '--local', '--persist-to', persistence,
+      '--command', `INSERT INTO supporters (user_id,provider,provider_supporter_id)
+        SELECT id,'kofi','external' FROM users WHERE username='segunda';
+        INSERT INTO supporters (provider,provider_supporter_id) VALUES ('kofi','${KOFI_SAMPLE_HASH}');
+        INSERT INTO kofi_payments (transaction_id,supporter_id,payment_type,amount_minor,currency)
+        SELECT provider_supporter_id,id,'Donation',300,'USD' FROM supporters WHERE provider='kofi';`,
+    ]);
+    const revenueStats = await jsonRequest(baseUrl, '/api/admin/stats', { cookie: firstCookie });
+    assert.deepEqual(revenueStats.payload.stats.revenue, [{ currency: 'USD', earnedMinor: 300, nextMonthMinor: 0 }]);
+    const donations = await jsonRequest(baseUrl, '/api/supporters/acknowledgements');
+    assert.equal(donations.payload.donors.length, 1);
+    const clearManual = await jsonRequest(baseUrl, `/api/admin/users/${secondUser.id}`, {
+      method: 'PATCH', cookie: firstCookie, body: { paying: false },
+    });
+    assert.equal(clearManual.response.status, 200);
+    const externalOnly = await jsonRequest(baseUrl, '/api/admin/users?q=segunda', { cookie: firstCookie });
+    assert.equal(externalOnly.payload.users[0].paying, true);
+    assert.equal(externalOnly.payload.users[0].manualSupport, false);
 
     // Editorial Markdown pages CMS: draft vs published, SSR rendering & dynamic sitemap.xml
     assert.equal((await jsonRequest(baseUrl, '/api/admin/pages')).response.status, 401);

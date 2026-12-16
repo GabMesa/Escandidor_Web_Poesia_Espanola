@@ -1,41 +1,33 @@
 <!doctype html>
-<html lang="es">
+<html lang="es" class="workbench-shell" data-default-paper="lino">
   <head>
     <script src="theme-init.js"></script>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="robots" content="noindex, nofollow, noarchive" />
-    <title>Administración · Escandidor</title>
+    <title>Administración · Mesa de Poesía</title>
     <link rel="icon" href="favicon.ico" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&amp;family=Cormorant+Garamond:wght@600;700&amp;display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="styles.css" />
     <link rel="stylesheet" href="guides.css" />
+    <link rel="stylesheet" href="identity.css" />
+    <link rel="stylesheet" href="workbench.css" />
+    <link rel="stylesheet" href="papers.css" />
     <link rel="stylesheet" href="admin.css" />
-      <link rel="stylesheet" href="identity.css" />
     <script src="theme.js" defer></script>
-  <meta name="theme-color" content="#E6E4D9" />
-</head>
+    <meta name="theme-color" content="#f1ede4" />
+  </head>
   <body class="admin-page">
-<header class="publication-header">
-  <nav class="publication-nav" aria-label="Navegación principal">
-    <a class="publication-brand" href="/">Mesa de Poesía<span aria-hidden="true">.</span></a>
-    <div class="publication-links"><a href="/">Inicio</a><a href="/taller/">Taller</a><a href="/apoyar" class="nav-support">Apoyar el proyecto ↗</a><button type="button" class="theme-toggle" data-theme-toggle aria-label="Cambiar a modo oscuro" aria-pressed="false">Modo oscuro</button></div>
-  </nav>
-
-  <div class="edition-line"><span>Un taller de poesía en español</span><span>Métrica · Ritmo · Rima</span></div>
-</header>
+    <header class="topbar">
+      <a class="brand" href="/">Mesa <em>de</em> Poesía<span>.</span></a>
+      <div class="paper-options">
+        <label class="paper-choice">Papel<select id="adminPaper" aria-label="Papel"></select></label>
+        <button type="button" class="theme-toggle" data-theme-toggle aria-label="Cambiar tema"></button>
+      </div>
+      <span id="adminIdentity"></span>
+    </header>
     <main class="admin-shell">
       <header class="admin-header">
-        <div>
-          <p class="eyebrow">Escandidor</p>
-          <h1>Administración</h1>
-        </div>
-        <div class="admin-header-actions">
-          <span id="adminIdentity" class="admin-identity"></span>
-          <a href="/taller/" class="admin-back-link">Volver al taller</a>
-        </div>
+        <h1>Administración</h1>
+        <a href="/taller/" class="admin-back-link">← Volver al taller</a>
       </header>
 
       <p id="adminStatus" class="admin-status" role="status">Comprobando permisos…</p>
@@ -45,7 +37,7 @@
           <div><strong id="userCount">0</strong><span>Usuarios</span></div>
           <div><strong id="poemCount">0</strong><span>Poemas</span></div>
           <div><strong id="adminCount">0</strong><span>Administradores</span></div>
-          <div><strong id="payingUserCount">0</strong><span>Usuarios de pago</span></div>
+          <div><strong id="payingUserCount">0</strong><span>Con aportes</span></div>
           <div><strong id="earnedTotal">0</strong><span>Ingresos recibidos</span></div>
           <div><strong id="nextMonthTotal">0</strong><span>Previsión próximo mes</span></div>
         </div>
@@ -53,7 +45,7 @@
         <div class="admin-toolbar">
           <div class="admin-tabs" role="tablist" aria-label="Secciones de administración">
             <button id="usersTab" class="admin-tab is-active" type="button" role="tab" aria-selected="true">Usuarios</button>
-            <button id="supportersTab" class="admin-tab" type="button" role="tab" aria-selected="false">Supporters</button>
+            <button id="supportersTab" class="admin-tab" type="button" role="tab" aria-selected="false">Aportes</button>
             <button id="poemsTab" class="admin-tab" type="button" role="tab" aria-selected="false">Poemas</button>
             <button id="pagesTab" class="admin-tab" type="button" role="tab" aria-selected="false">Páginas</button>
           </div>
@@ -61,13 +53,13 @@
             <span class="sr-only">Buscar</span>
             <input id="adminSearch" type="search" placeholder="Buscar usuarios…" autocomplete="off" />
           </label>
-          <button id="refreshAdmin" type="button" class="secondary">Actualizar</button>
+          <button id="refreshAdmin" type="button" class="secondary">↻ Actualizar</button>
         </div>
 
         <section id="usersPanel" class="admin-panel" role="tabpanel" aria-labelledby="usersTab">
           <div class="admin-table-wrap">
             <table>
-              <thead><tr><th>Usuario</th><th>Correo</th><th>Discord</th><th>Poemas</th><th>Rol</th><th>Estado</th><th>Pago</th><th>Mensaje</th><th>Acciones</th></tr></thead>
+              <thead><tr><th>Cuenta</th><th>Discord</th><th>Poemas</th><th>Rol</th><th>Estado</th><th>Aporte</th><th>Acciones</th></tr></thead>
               <tbody id="usersTableBody"></tbody>
             </table>
           </div>
@@ -174,6 +166,21 @@
         </section>
       </section>
     </main>
+    <dialog id="editUser" aria-labelledby="editTitle">
+      <form id="userForm">
+        <h2 id="editTitle"></h2>
+        <label>Rol<select name="role"><option value="user">Usuario</option><option value="admin">Administrador</option></select></label>
+        <label>Estado<select name="status"><option value="active">Activo</option><option value="disabled">Deshabilitado</option></select></label>
+        <label class="admin-check"><input name="paying" type="checkbox"> Registrar aporte manual</label>
+        <label>Mensaje del aporte manual<input name="greeting" maxlength="180" placeholder="Gracias por tu apoyo"></label>
+        <p id="editError" role="alert"></p>
+        <div class="admin-row-actions">
+          <button type="button" class="admin-delete" id="deleteUser">Eliminar</button>
+          <button type="button" class="secondary" id="cancelEdit">Cancelar</button>
+          <button type="submit">Guardar</button>
+        </div>
+      </form>
+    </dialog>
     <script type="module" src="admin.js"></script>
   </body>
 </html>

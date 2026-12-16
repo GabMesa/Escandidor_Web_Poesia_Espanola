@@ -14,6 +14,9 @@ export async function onRequestPatch({ request, env, params }) {
   const userId = body.userId === undefined
     ? supporter.user_id
     : body.userId === null || body.userId === '' ? null : Number(body.userId);
+  if (supporter.provider === 'admin' && userId !== supporter.user_id) {
+    return errorResponse('Un aporte manual pertenece a su cuenta original.', 400);
+  }
   if (userId !== null) {
     const user = await env.escandidor_db.prepare('SELECT id FROM users WHERE id = ?').bind(userId).first();
     if (!user) return errorResponse('Usuario no encontrado.', 404);

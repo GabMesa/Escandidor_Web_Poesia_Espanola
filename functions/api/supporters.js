@@ -1,3 +1,4 @@
+import { realSupporters } from '../_lib/kofi.js';
 import { errorResponse, getSessionUser, jsonResponse } from '../_lib/helpers.js';
 
 export async function onRequestGet({ request, env }) {
@@ -6,7 +7,7 @@ export async function onRequestGet({ request, env }) {
   }
 
   const row = await env.escandidor_db
-    .prepare("SELECT COUNT(*) AS count FROM supporters WHERE provider = 'kofi'")
+    .prepare(`SELECT COUNT(*) AS count FROM ${realSupporters} WHERE provider = 'kofi'`)
     .first();
   const supporterCount = Number(row?.count || 0);
   const historicalCount = Number(env.KOFI_HISTORICAL_SUPPORTER_COUNT || 0);
@@ -18,7 +19,7 @@ export async function onRequestGet({ request, env }) {
   const supporter = user ? await env.escandidor_db
     .prepare(
       `SELECT support_type, status, personalized_message
-       FROM supporters WHERE user_id = ?
+       FROM ${realSupporters} WHERE user_id = ?
        ORDER BY CASE status WHEN 'active' THEN 0 WHEN 'supporter' THEN 1 ELSE 2 END, updated_at DESC
        LIMIT 1`
     )

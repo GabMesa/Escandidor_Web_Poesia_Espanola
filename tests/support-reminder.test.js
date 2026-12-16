@@ -126,3 +126,16 @@ test('rejects a Ko-fi webhook with the wrong verification token', async () => {
 
   assert.equal(response.status, 401);
 });
+test('acknowledges the Ko-fi sample without registering a supporter or a payment', async () => {
+  const database = createKofiDatabase();
+  const response = await onRequestPost({
+    request: kofiRequest({
+      verification_token: 'secret', kofi_transaction_id: 'sample',
+      email: 'Jo.Example@example.com', type: 'Donation', amount: '3.00', currency: 'USD',
+    }),
+    env: { KOFI_VERIFICATION_TOKEN: 'secret', escandidor_db: database },
+  });
+  assert.equal(response.status, 200);
+  assert.equal(database.supporters.size, 0);
+  assert.equal(database.payments.size, 0);
+});

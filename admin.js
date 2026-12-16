@@ -1,4 +1,20 @@
+import { populatePapers, preferredPaper, paperKey } from './papers.js';
 import { escapeHtml, renderEditorialMarkdown } from './editorial-markdown.js';
+
+const root = document.documentElement;
+const paper = document.getElementById('adminPaper');
+populatePapers(paper);
+function syncPaper() {
+  paper.value = root.dataset.paper = preferredPaper(root.dataset.theme);
+}
+syncPaper();
+new MutationObserver(syncPaper).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
+paper.addEventListener('change', () => {
+  const mode = paper.selectedOptions[0].parentElement.dataset.mode;
+  try { localStorage.setItem(paperKey(mode), paper.value); } catch {}
+  root.dataset.paper = paper.value;
+  if (mode !== root.dataset.theme) document.querySelector('[data-theme-toggle]').click();
+});
 
 const statusNode = document.getElementById('adminStatus');
 const contentNode = document.getElementById('adminContent');
@@ -42,7 +58,17 @@ const deletePageBtn = document.getElementById('deletePageBtn');
 
 let currentView = 'users';
 let searchTimer;
+let pendingRead;
+let statsLoaded = false;
+let pageDirty = false;
+function canLeavePage() {
+  return !pageDirty || confirm('¿Descartar los cambios sin guardar de esta página?');
+}
+window.addEventListener('beforeunload', event => {
+  if (pageDirty) event.preventDefault();
+});
 let adminUsers = [];
+let ownId;
 let editorialPages = [];
 let selectedSlug = '';
 let creatingNewPage = false;
@@ -55,7 +81,7 @@ function formatMoney(amountMinor, currency) {
 function formatRevenue(revenue, field) {
   return revenue.length
     ? revenue.map((item) => formatMoney(item[field], item.currency)).join(' · ')
-    : '0 €';
+    : '—';
 }
 
 async function api(path, options = {}) {
@@ -65,6 +91,12 @@ async function api(path, options = {}) {
     headers: { 'Content-Type': 'application/json', ...options.headers },
   });
   const payload = await response.json().catch(() => ({}));
+  if (response.status === 401 || response.status === 403) {
+    contentNode.classList.add('hidden');
+    dialog.close();
+    identityNode.textContent = '';
+    setStatus(payload.error || 'Volvé a ingresar al taller.', true);
+  }
   if (!response.ok) throw new Error(payload.error || 'No se pudo completar la operación.');
   return payload;
 }
@@ -78,8 +110,9 @@ function emptyRow(columns, message) {
   return `<tr><td class="admin-empty" colspan="${columns}">${escapeHtml(message)}</td></tr>`;
 }
 
-async function loadStats() {
-  const { stats } = await api('/api/admin/stats');
+async function loadStats(signal) {
+  const { stats } = await api('/api/admin/stats', { signal });
+  statsLoaded = true;
   document.getElementById('userCount').textContent = stats.userCount;
   document.getElementById('poemCount').textContent = stats.poemCount;
   document.getElementById('adminCount').textContent = stats.adminCount;
@@ -88,59 +121,47 @@ async function loadStats() {
   document.getElementById('nextMonthTotal').textContent = formatRevenue(stats.revenue, 'nextMonthMinor');
 }
 
-async function loadUsers() {
+async function loadUsers(signal) {
   const query = searchInput.value.trim();
-  const { users } = await api(`/api/admin/users${query ? `?q=${encodeURIComponent(query)}` : ''}`);
+  const { users } = await api(`/api/admin/users${query ? `?q=${encodeURIComponent(query)}` : ''}`, { signal });
   adminUsers = users;
   usersBody.innerHTML = users.length ? users.map((user) => `
     <tr data-user-id="${user.id}">
-      <td><strong>${escapeHtml(user.username)}</strong></td>
-      <td>${escapeHtml(user.email)}</td>
-      <td>${user.discordConnected ? 'Conectado' : 'No'}</td>
+      <td><strong>${escapeHtml(user.username)}</strong><small>${escapeHtml(user.email)}</small></td>
+      <td>${user.discordConnected ? 'Conectado' : '—'}</td>
       <td>${user.poemCount}</td>
-      <td><select data-field="role" aria-label="Rol de ${escapeHtml(user.username)}">
-        <option value="user" ${user.role === 'user' ? 'selected' : ''}>Usuario</option>
-        <option value="admin" ${user.role === 'admin' ? 'selected' : ''}>Administrador</option>
-      </select></td>
-      <td><select data-field="status" aria-label="Estado de ${escapeHtml(user.username)}">
-        <option value="active" ${user.status === 'active' ? 'selected' : ''}>Activo</option>
-        <option value="disabled" ${user.status === 'disabled' ? 'selected' : ''}>Deshabilitado</option>
-      </select></td>
-      <td><label class="admin-check"><input data-field="paying" type="checkbox" ${user.paying ? 'checked' : ''}> Pagador</label></td>
-      <td><input data-field="personalized-message" class="admin-message-input" maxlength="180" value="${escapeHtml(user.personalizedMessage)}" placeholder="Gracias por tu apoyo"></td>
-      <td><div class="admin-row-actions">
-        <button type="button" data-action="save-user">Guardar</button>
-        <button type="button" class="admin-delete" data-action="delete-user">Eliminar</button>
-      </div></td>
-    </tr>`).join('') : emptyRow(9, 'No hay usuarios que coincidan.');
+      <td>${user.role === 'admin' ? 'Administrador' : 'Usuario'}</td>
+      <td><span class="account-state ${user.status === 'active' ? 'active' : ''}">${user.status === 'active' ? 'Activo' : 'Deshabilitado'}</span></td>
+      <td>${user.manualSupport ? 'Manual' : user.paying ? 'Sí' : '—'}</td>
+      <td><button class="secondary" data-action="edit-user" type="button">Editar</button></td>
+    </tr>`).join('') : emptyRow(7, 'No hay usuarios que coincidan.');
 }
 
-async function loadSupporters() {
+async function loadSupporters(signal) {
   const query = searchInput.value.trim();
   const [{ supporters }, { users }] = await Promise.all([
-    api(`/api/admin/supporters${query ? `?q=${encodeURIComponent(query)}` : ''}`),
-    api('/api/admin/users'),
+    api(`/api/admin/supporters${query ? `?q=${encodeURIComponent(query)}` : ''}`, { signal }),
+    api('/api/admin/users', { signal }),
   ]);
-  adminUsers = users;
-  const userOptions = (selectedId) => `<option value="">Sin vincular</option>${adminUsers.map((user) =>
+  const userOptions = (selectedId) => `<option value="">Sin vincular</option>${users.map((user) =>
     `<option value="${user.id}" ${user.id === selectedId ? 'selected' : ''}>${escapeHtml(user.username)}${user.discordConnected ? ' · Discord' : ''}</option>`
   ).join('')}`;
   supportersBody.innerHTML = supporters.length ? supporters.map((supporter) => `
     <tr data-supporter-id="${supporter.id}">
       <td><strong>${escapeHtml(supporter.provider)}</strong>${supporter.displayName ? `<br><small>${escapeHtml(supporter.displayName)}</small>` : ''}</td>
-      <td><select data-field="user-id" aria-label="Usuario vinculado">${userOptions(supporter.user?.id)}</select></td>
-      <td><select data-field="support-type"><option value="one_time" ${supporter.supportType === 'one_time' ? 'selected' : ''}>Puntual</option><option value="membership" ${supporter.supportType === 'membership' ? 'selected' : ''}>Membresía</option></select></td>
-      <td><select data-field="supporter-status"><option value="supporter" ${supporter.status === 'supporter' ? 'selected' : ''}>Supporter</option><option value="active" ${supporter.status === 'active' ? 'selected' : ''}>Activo</option><option value="inactive" ${supporter.status === 'inactive' ? 'selected' : ''}>Inactivo</option><option value="cancelled" ${supporter.status === 'cancelled' ? 'selected' : ''}>Cancelado</option></select></td>
+      <td><select ${supporter.provider === 'admin' ? 'disabled' : ''} data-field="user-id" aria-label="Usuario vinculado">${userOptions(supporter.user?.id)}</select></td>
+      <td><select aria-label="Tipo de aporte" data-field="support-type"><option value="one_time" ${supporter.supportType === 'one_time' ? 'selected' : ''}>Puntual</option><option value="membership" ${supporter.supportType === 'membership' ? 'selected' : ''}>Membresía</option></select></td>
+      <td><select aria-label="Estado del aporte" data-field="supporter-status"><option value="supporter" ${supporter.status === 'supporter' ? 'selected' : ''}>Colaborador</option><option value="active" ${supporter.status === 'active' ? 'selected' : ''}>Activo</option><option value="inactive" ${supporter.status === 'inactive' ? 'selected' : ''}>Inactivo</option><option value="cancelled" ${supporter.status === 'cancelled' ? 'selected' : ''}>Cancelado</option></select></td>
       <td>${supporter.revenue.length ? escapeHtml(formatRevenue(supporter.revenue, 'earnedMinor')) : '—'}</td>
       <td>${supporter.lastPaidAt ? escapeHtml(new Date(supporter.lastPaidAt).toLocaleDateString('es')) : '—'}</td>
-      <td><input data-field="supporter-message" class="admin-message-input" maxlength="180" value="${escapeHtml(supporter.personalizedMessage)}" placeholder="Gracias por sostener Escandidor"></td>
+      <td><input aria-label="Mensaje personalizado" data-field="supporter-message" class="admin-message-input" maxlength="180" value="${escapeHtml(supporter.personalizedMessage)}" placeholder="Gracias por sostener el taller"></td>
       <td><button type="button" data-action="save-supporter">Guardar</button></td>
-    </tr>`).join('') : emptyRow(8, 'No hay supporters que coincidan.');
+    </tr>`).join('') : emptyRow(8, 'No hay aportes que coincidan.');
 }
 
-async function loadPoems() {
+async function loadPoems(signal) {
   const query = searchInput.value.trim();
-  const { poems } = await api(`/api/admin/poems${query ? `?q=${encodeURIComponent(query)}` : ''}`);
+  const { poems } = await api(`/api/admin/poems${query ? `?q=${encodeURIComponent(query)}` : ''}`, { signal });
   poemsBody.innerHTML = poems.length ? poems.map((poem) => `
     <tr data-poem-id="${poem.id}">
       <td><strong>${escapeHtml(poem.title)}</strong></td>
@@ -156,7 +177,7 @@ async function loadPoems() {
 // ---------------------------------------------------------------------
 
 function pageStatusInfo(page) {
-  if (!page || creatingNewPage) return { label: 'Nueva (sin guardar)', cls: '' };
+  if (!page) return { label: 'Nueva (sin guardar)', cls: '' };
   if (page.published && page.hasUnpublishedChanges) return { label: 'Borrador con cambios', cls: 'is-pending' };
   if (page.published) return { label: 'Publicada', cls: 'is-published' };
   return { label: 'Solo borrador', cls: '' };
@@ -167,14 +188,17 @@ function currentPageRecord() {
 }
 
 function renderPagesList() {
-  pagesListNode.innerHTML = editorialPages.map((page) => {
+  const query = searchInput.value.trim().toLowerCase();
+  const matches = editorialPages.filter(page =>
+    [page.slug, page.heading, page.title, page.draftMd].some(value => value?.toLowerCase().includes(query)));
+  pagesListNode.innerHTML = matches.map((page) => {
     const badge = pageStatusInfo(page);
     const active = !creatingNewPage && page.slug === selectedSlug;
     return `<button type="button" class="page-pill ${active ? 'is-active' : ''}" data-select-page="${escapeHtml(page.slug)}" role="tab" aria-selected="${active}">
       <span><strong>${escapeHtml(page.navLabel || page.heading)}</strong> <span class="page-pill-slug">/${escapeHtml(page.slug)}</span></span>
       <span class="page-badge ${badge.cls}">${escapeHtml(badge.label)}</span>
     </button>`;
-  }).join('') || '<span class="muted">Todavía no hay páginas creadas.</span>';
+  }).join('') || '<span class="muted">No hay páginas que coincidan.</span>';
 }
 
 function renderPagePreview() {
@@ -200,6 +224,7 @@ function renderPagePreview() {
 }
 
 function populatePageEditor(page) {
+  pageDirty = false;
   const isNew = !page;
   creatingNewPage = isNew;
   pageSlugInput.readOnly = !isNew;
@@ -226,7 +251,7 @@ function syncEditorChrome() {
   pageUrlDisplay.textContent = `/${liveSlug || 'nueva-pagina'}`;
 
   const localDraftDiffers = record && record.published && pageDraftInput.value !== record.publishedMd;
-  const badge = creatingNewPage
+  const badge = pageDirty ? { label: 'Cambios sin guardar', cls: 'is-pending' } : creatingNewPage
     ? { label: 'Nueva (sin guardar)', cls: '' }
     : record?.published && (record.hasUnpublishedChanges || localDraftDiffers)
       ? { label: 'Borrador con cambios', cls: 'is-pending' }
@@ -254,24 +279,33 @@ function readPageFormPayload(action) {
     eyebrow: pageEyebrowInput.value.trim(),
     description: pageDescriptionInput.value.trim(),
     navLabel: pageNavLabelInput.value.trim() || pageHeadingInput.value.trim(),
-    sortOrder: Number(pageSortOrderInput.value) || 100,
+    sortOrder: Number(pageSortOrderInput.value || 100),
     showInNav: pageShowInNavInput.checked,
     draftMd: pageDraftInput.value,
   };
 }
 
-async function loadPages() {
-  const query = searchInput.value.trim();
-  const { pages } = await api(`/api/admin/pages${query ? `?q=${encodeURIComponent(query)}` : ''}`);
+async function loadPages(signal) {
+  const { pages } = await api('/api/admin/pages', { signal });
+  pageDirty = false;
   editorialPages = pages || [];
-  if (!creatingNewPage) {
-    if (!selectedSlug || !editorialPages.some((p) => p.slug === selectedSlug)) {
-      selectedSlug = editorialPages[0]?.slug || '';
-    }
-    populatePageEditor(editorialPages.find((p) => p.slug === selectedSlug) || null);
-  } else {
-    renderPagesList();
+  if (!selectedSlug || !editorialPages.some((p) => p.slug === selectedSlug)) {
+    selectedSlug = editorialPages[0]?.slug || '';
   }
+  populatePageEditor(editorialPages.find((p) => p.slug === selectedSlug) || null);
+}
+
+// Keep the selected record and form stable until the write and its reload finish.
+function onAdminAction(node, handler) {
+  node.addEventListener('click', async event => {
+    if (contentNode.inert || !event.target.closest('button')) return;
+    contentNode.inert = true;
+    try {
+      await handler(event);
+    } finally {
+      contentNode.inert = false;
+    }
+  });
 }
 
 async function saveOrPublishPage(publish) {
@@ -301,7 +335,13 @@ async function saveOrPublishPage(publish) {
   }
 }
 
-async function refresh() {
+async function refresh(withStats = true) {
+  clearTimeout(searchTimer);
+  pendingRead?.abort();
+  pendingRead = new AbortController();
+  const { signal } = pendingRead;
+  const panel = document.getElementById(currentView + 'Panel');
+  panel.inert = true;
   setStatus('Actualizando…');
   try {
     const loadCurrentView = currentView === 'users'
@@ -311,14 +351,29 @@ async function refresh() {
         : currentView === 'poems'
           ? loadPoems
           : loadPages;
-    await Promise.all([loadStats(), loadCurrentView()]);
+    await Promise.all([withStats && loadStats(signal), loadCurrentView(signal)]);
+    if (signal.aborted) return;
+    const headers = panel.querySelectorAll('th');
+    for (const row of panel.querySelectorAll('tbody tr')) {
+      for (const cell of row.cells) {
+        if (cell.cellIndex && cell.cellIndex < headers.length - 1) {
+          cell.dataset.label = headers[cell.cellIndex].textContent;
+        }
+      }
+    }
     setStatus('Datos actualizados.');
   } catch (error) {
-    setStatus(error.message, true);
+    if (!signal.aborted) setStatus(error.message, true);
+  } finally {
+    if (!signal.aborted) panel.inert = false;
   }
 }
 
 function selectView(view) {
+  if (view === currentView || !canLeavePage()) return;
+  pageDirty = creatingNewPage = false;
+  previewMode = 'draft';
+  searchInput.value = '';
   currentView = view;
   usersPanel.classList.toggle('hidden', view !== 'users');
   supportersPanel.classList.toggle('hidden', view !== 'supporters');
@@ -333,7 +388,7 @@ function selectView(view) {
   searchInput.placeholder = view === 'users'
     ? 'Buscar usuarios…'
     : view === 'supporters'
-      ? 'Buscar supporters…'
+      ? 'Buscar aportes…'
       : view === 'poems'
         ? 'Buscar poemas o propietarios…'
         : 'Filtrar páginas por URL, título o texto…';
@@ -344,15 +399,17 @@ usersTab.addEventListener('click', () => selectView('users'));
 supportersTab.addEventListener('click', () => selectView('supporters'));
 poemsTab.addEventListener('click', () => selectView('poems'));
 pagesTab.addEventListener('click', () => selectView('pages'));
-document.getElementById('refreshAdmin').addEventListener('click', refresh);
+document.getElementById('refreshAdmin').addEventListener('click', () => { if (canLeavePage()) refresh(); });
 searchInput.addEventListener('input', () => {
   clearTimeout(searchTimer);
-  searchTimer = setTimeout(refresh, 250);
+  if (currentView === 'pages') return renderPagesList();
+  pendingRead?.abort();
+  searchTimer = setTimeout(() => refresh(!statsLoaded), 250);
 });
 
 pagesListNode.addEventListener('click', (event) => {
   const button = event.target.closest('[data-select-page]');
-  if (!button) return;
+  if (!button || !canLeavePage()) return;
   creatingNewPage = false;
   selectedSlug = button.dataset.selectPage;
   previewMode = 'draft';
@@ -360,13 +417,14 @@ pagesListNode.addEventListener('click', (event) => {
 });
 
 document.getElementById('newPageBtn').addEventListener('click', () => {
+  if (!canLeavePage()) return;
   previewMode = 'draft';
   populatePageEditor(null);
   pageSlugInput.focus();
 });
 
-document.getElementById('resetPagesBtn').addEventListener('click', async () => {
-  if (!confirm('¿Restaurar el contenido inicial de /recursos, /formas-poeticas y /concursos-de-poesia?')) return;
+onAdminAction(document.getElementById('resetPagesBtn'), async () => {
+  if (!canLeavePage() || !confirm('¿Restaurar el contenido inicial de /recursos, /formas-poeticas y /concursos-de-poesia?')) return;
   try {
     await api('/api/admin/pages/reset', { method: 'POST', body: '{}' });
     creatingNewPage = false;
@@ -386,17 +444,18 @@ previewPublishedBtn.addEventListener('click', () => {
   renderPagePreview();
 });
 
-for (const input of [pageSlugInput, pageHeadingInput, pageEyebrowInput, pageDraftInput]) {
+for (const input of pagesPanel.querySelectorAll('input, textarea')) {
   input.addEventListener('input', () => {
+    pageDirty = true;
     syncEditorChrome();
     if (previewMode === 'draft') renderPagePreview();
   });
 }
 
-saveDraftBtn.addEventListener('click', () => saveOrPublishPage(false));
-publishPageBtn.addEventListener('click', () => saveOrPublishPage(true));
+onAdminAction(saveDraftBtn, () => saveOrPublishPage(false));
+onAdminAction(publishPageBtn, () => saveOrPublishPage(true));
 
-discardDraftBtn.addEventListener('click', async () => {
+onAdminAction(discardDraftBtn, async () => {
   const record = currentPageRecord();
   if (!record || !confirm(`¿Descartar el borrador de "/${record.slug}" y volver a la versión publicada?`)) return;
   try {
@@ -411,9 +470,9 @@ discardDraftBtn.addEventListener('click', async () => {
   }
 });
 
-unpublishPageBtn.addEventListener('click', async () => {
+onAdminAction(unpublishPageBtn, async () => {
   const record = currentPageRecord();
-  if (!record || !confirm(`¿Despublicar "/${record.slug}"? Dejará de ser visible al público pero conservarás tu borrador.`)) return;
+  if (!record || !canLeavePage() || !confirm(`¿Despublicar "/${record.slug}"? Dejará de ser visible al público pero conservarás tu borrador.`)) return;
   try {
     await api(`/api/admin/pages/${encodeURIComponent(record.slug)}`, {
       method: 'PATCH',
@@ -426,7 +485,7 @@ unpublishPageBtn.addEventListener('click', async () => {
   }
 });
 
-deletePageBtn.addEventListener('click', async () => {
+onAdminAction(deletePageBtn, async () => {
   const record = currentPageRecord();
   if (!record || !confirm(`¿Eliminar definitivamente la página "/${record.slug}"?`)) return;
   try {
@@ -439,33 +498,57 @@ deletePageBtn.addEventListener('click', async () => {
   }
 });
 
-usersBody.addEventListener('click', async (event) => {
-  const button = event.target.closest('button[data-action]');
-  const row = button?.closest('tr[data-user-id]');
-  if (!button || !row) return;
-  const userId = row.dataset.userId;
+const dialog = document.getElementById('editUser');
+const form = document.getElementById('userForm');
+const fields = form.elements;
+const editError = document.getElementById('editError');
+const deleteUser = document.getElementById('deleteUser');
+let editingUser;
+usersBody.addEventListener('click', (event) => {
+  const row = event.target.closest('[data-action="edit-user"]')?.closest('tr');
+  if (!row) return;
+  editingUser = adminUsers.find(user => String(user.id) === row.dataset.userId);
+  document.getElementById('editTitle').textContent = editingUser.username;
+  editError.textContent = '';
+  fields.namedItem('role').value = editingUser.role;
+  fields.status.value = editingUser.status;
+  fields.paying.checked = editingUser.manualSupport;
+  fields.greeting.value = editingUser.personalizedMessage;
+  fields.greeting.disabled = !fields.paying.checked;
+  fields.namedItem('role').disabled = fields.status.disabled = deleteUser.hidden = editingUser.id === ownId;
+  dialog.showModal();
+});
+fields.paying.onchange = () => { fields.greeting.disabled = !fields.paying.checked; };
+document.getElementById('cancelEdit').onclick = () => dialog.close();
+form.onsubmit = event => {
+  event.preventDefault();
+  const changes = { role: fields.namedItem('role').value, status: fields.status.value };
+  if (fields.paying.checked !== editingUser.manualSupport ||
+      (fields.paying.checked && fields.greeting.value !== editingUser.personalizedMessage)) {
+    changes.paying = fields.paying.checked;
+    changes.personalizedMessage = fields.greeting.value;
+  }
+  updateUser({ method: 'PATCH', body: JSON.stringify(changes) });
+};
+deleteUser.onclick = () => {
+  if (confirm(`¿Eliminar a ${editingUser.username} y todos sus poemas? Esta acción es definitiva.`)) {
+    updateUser({ method: 'DELETE' });
+  }
+};
+async function updateUser(options) {
+  form.inert = true;
   try {
-    if (button.dataset.action === 'save-user') {
-      await api(`/api/admin/users/${userId}`, {
-        method: 'PATCH',
-        body: JSON.stringify({
-          role: row.querySelector('[data-field="role"]').value,
-          status: row.querySelector('[data-field="status"]').value,
-          paying: row.querySelector('[data-field="paying"]').checked,
-          personalizedMessage: row.querySelector('[data-field="personalized-message"]').value,
-        }),
-      });
-    } else if (button.dataset.action === 'delete-user') {
-      if (!confirm('¿Eliminar este usuario y todos sus poemas?')) return;
-      await api(`/api/admin/users/${userId}`, { method: 'DELETE' });
-    }
+    await api(`/api/admin/users/${editingUser.id}`, options);
+    dialog.close();
     await refresh();
   } catch (error) {
-    setStatus(error.message, true);
+    editError.textContent = error.message;
+  } finally {
+    form.inert = false;
   }
-});
+}
 
-supportersBody.addEventListener('click', async (event) => {
+onAdminAction(supportersBody, async (event) => {
   const button = event.target.closest('button[data-action="save-supporter"]');
   const row = button?.closest('tr[data-supporter-id]');
   if (!button || !row) return;
@@ -485,10 +568,10 @@ supportersBody.addEventListener('click', async (event) => {
   }
 });
 
-poemsBody.addEventListener('click', async (event) => {
+onAdminAction(poemsBody, async (event) => {
   const button = event.target.closest('button[data-action="delete-poem"]');
   const row = button?.closest('tr[data-poem-id]');
-  if (!button || !row || !confirm('¿Eliminar este poema y todas sus versiones?')) return;
+  if (!button || !row || !confirm(`¿Eliminar «${row.querySelector('strong').textContent}» y todas sus versiones?`)) return;
   try {
     await api(`/api/admin/poems/${row.dataset.poemId}`, { method: 'DELETE' });
     await refresh();
@@ -498,8 +581,9 @@ poemsBody.addEventListener('click', async (event) => {
 });
 
 api('/api/auth/me').then(({ user }) => {
-  if (!user) throw new Error('Debes iniciar sesión para entrar en administración.');
+  if (!user) throw new Error('Ingresá al taller para acceder a Administración.');
   if (user.role !== 'admin') throw new Error('Tu cuenta no tiene permisos de administrador.');
+  ownId = user.id;
   identityNode.textContent = user.username;
   contentNode.classList.remove('hidden');
   return refresh();

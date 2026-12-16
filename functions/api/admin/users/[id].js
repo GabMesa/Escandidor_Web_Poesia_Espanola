@@ -20,6 +20,10 @@ export async function onRequestPatch(context) {
     return errorResponse('No puedes quitarte a ti mismo el rol de administrador.', 400);
   }
 
+  if (target.id === adminUser.id && body.status === 'disabled') {
+    return errorResponse('No podés desactivar tu propia cuenta.', 400);
+  }
+
   const role = body.role === 'admin' || body.role === 'user' ? body.role : target.role;
   const status = body.status === 'active' || body.status === 'disabled' ? body.status : target.status;
 
@@ -43,14 +47,14 @@ export async function onRequestPatch(context) {
            VALUES (?, 'admin', ?, 'membership', 'active', ?)
            ON CONFLICT(provider, provider_supporter_id) DO UPDATE SET
              user_id = excluded.user_id, status = 'active',
-             personalized_message = COALESCE(excluded.personalized_message, supporters.personalized_message),
+             personalized_message = excluded.personalized_message,
              updated_at = datetime('now')`
         )
         .bind(target.id, `user:${target.id}`, String(body.personalizedMessage || '').trim().slice(0, 180) || null)
         .run();
     } else {
       await env.escandidor_db
-        .prepare("UPDATE supporters SET status = 'inactive', updated_at = datetime('now') WHERE user_id = ?")
+        .prepare("UPDATE supporters SET status = 'inactive', updated_at = datetime('now') WHERE user_id = ? AND provider = 'admin' AND status IN ('active', 'supporter')")
         .bind(target.id)
         .run();
     }

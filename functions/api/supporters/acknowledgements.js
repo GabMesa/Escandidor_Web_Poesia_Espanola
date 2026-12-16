@@ -1,3 +1,4 @@
+import { realSupporters } from '../../_lib/kofi.js';
 import { errorResponse, jsonResponse } from '../../_lib/helpers.js';
 
 export async function onRequestGet({ env }) {
@@ -8,7 +9,7 @@ export async function onRequestGet({ env }) {
   const { results } = await env.escandidor_db
     .prepare(
       `SELECT display_name
-       FROM supporters
+       FROM ${realSupporters}
        WHERE provider = 'kofi'
        ORDER BY created_at ASC, id ASC`
     )

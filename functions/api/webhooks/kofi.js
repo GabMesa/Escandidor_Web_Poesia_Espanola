@@ -1,3 +1,4 @@
+import { KOFI_SAMPLE_HASH } from '../../_lib/kofi.js';
 import { errorResponse, hashIdentity, jsonResponse } from '../../_lib/helpers.js';
 
 export async function onRequestPost({ request, env }) {
@@ -25,6 +26,7 @@ export async function onRequestPost({ request, env }) {
   if (!transactionId || !email) return errorResponse('Evento incompleto.');
 
   const supporterHash = await hashIdentity(email);
+  if (supporterHash === KOFI_SAMPLE_HASH) return jsonResponse({ ok: true });
   const matchingUser = await env.escandidor_db
     .prepare('SELECT id FROM users WHERE lower(email) = ?')
     .bind(email)

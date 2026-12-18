@@ -238,9 +238,17 @@ window.addEventListener('escandidor:versions-compressed', (event) => {
   }
 });
 
+// A bulk delete emits one event per poem. Fetch the server's trash IDs once
+// after the batch, before the library can offer to restore any of its rows.
+let trashRefresh;
 window.addEventListener('escandidor:poem-deleted', (event) => {
   cloudSync.deleteSavedVersions(event.detail);
+  trashRefresh ??= Promise.resolve().then(() => {
+    trashRefresh = null;
+    return cloudSync.refreshTrash();
+  });
 });
+applicationState.runtime.waitForTrash = () => trashRefresh ?? cloudSync.whenIdle();
 
 window.addEventListener('escandidor:trash-auto-cleanup', event => cloudSync.setTrashAutoCleanup(event.detail.autoCleanup));
 

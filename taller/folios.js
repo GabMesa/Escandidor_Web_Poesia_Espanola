@@ -31,7 +31,7 @@ const menuPaths={
 };
 const menuIcon=name=>`<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${menuPaths[name]}"/></svg>`;
 
-export function createFolios({state,persist,render,showDialog,toast,chosen,selectVersion}){
+export function createFolios({state,persist,render,showDialog,toast,chosen,selectVersion,confirmTrash}){
   const ui=state.library;
   let groups=[],current,opened=false,page='',editing,gesture;
   const createCover={id:'create',name:'Crear folio',kind:'spiral',variant:0,rows:[]};
@@ -237,14 +237,13 @@ export function createFolios({state,persist,render,showDialog,toast,chosen,selec
         folders:()=>folioList(tagCatalog(state.data,groups.find(f=>f.id==='all').rows),[],prefs()).filter(f=>f.tag),
         detach:tag=>detachSheet(poem,tag),
         showDialog,folioThumbnail,save:(desk,values,copy)=>placeSheet(desk,values,copy),
-        refresh:render,discard:()=>{
-          if(source.tag)return action('remove-here',source.id);
-          render();
+        views:()=>groups,
+        refresh:render,discard:hasOrigin=>{
+          if(hasOrigin)return action('remove-here',source.id);
+          // The last membership may have just been removed. Target the original
+          // poem by ID even when the reader has already returned to its index.
           document.querySelector('#modal').close();
-          if(source.id==='none'&&state.data.localTags[poem.id]?.length){
-            toast('La hoja ya está guardada en sus folios.');return;
-          }
-          document.querySelector('.sheet-actions [data-lib=sheet-delete]')?.click();
+          confirmTrash(poem);
         }});
     }
     const targets=groups.filter(f=>f.tag&&!poem.tags.includes(f.tag));
@@ -570,7 +569,8 @@ export function createFolios({state,persist,render,showDialog,toast,chosen,selec
       }
       remember();
       if(switching){
-        await paper.parentElement.animate(motionPreference.matches?[{opacity:.7},{opacity:1}]:[{opacity:.7,translate:(dir*12)+'px 0'},{opacity:1,translate:'0 0'}],{duration:210,easing:'ease-out'}).finished.catch(()=>{});
+        // The new index is interactive as soon as it has rendered.
+        paper.parentElement.animate(motionPreference.matches?[{opacity:.7},{opacity:1}]:[{opacity:.7,translate:(dir*12)+'px 0'},{opacity:1,translate:'0 0'}],{duration:210,easing:'ease-out'});
         return;
       }
       if(opening)window.scrollTo({top:0,behavior:'instant'});

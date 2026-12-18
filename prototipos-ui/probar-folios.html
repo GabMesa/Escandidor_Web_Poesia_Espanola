@@ -37,5 +37,8 @@ db.setItem(key,JSON.stringify({...data,schemaVersion:2,poems}));await db.flush()
  localStorage.setItem('mesa.demo.folios','1');location.replace(destination);
  }catch(e){status.textContent=e.message;start.disabled=false}
 };
-if(location.port==='8796')start.click();
+if(['localhost','127.0.0.1'].includes(location.hostname)){
+ const session=await fetch('/api/auth/me',{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null);
+ if(session?.demo===true&&!session.user&&!start.disabled)start.click();
+}
 </script></html>

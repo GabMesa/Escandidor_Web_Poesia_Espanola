@@ -18,7 +18,7 @@ const bin=`<svg viewBox="0 0 100 90" aria-hidden="true">
   <g class="lid"><path stroke="#9c5e49" stroke-width="5" fill="none" d="M40 20V11h20v9"/><rect x="19" y="18" width="62" height="10" rx="4" fill="#e4a183"/></g>
 </svg>`;
 
-export function openSheetTransfer({poem,text,color,source,folders,detach,showDialog,folioThumbnail,save,refresh,discard}){
+export function openSheetTransfer({poem,text,color,source,folders,views,detach,showDialog,folioThumbnail,save,refresh,discard}){
   const memberships=new Set(poem.tags);
   const hasOrigin=()=>source.tag&&memberships.has(source.tag);
   const cover=f=>{
@@ -69,7 +69,7 @@ export function openSheetTransfer({poem,text,color,source,folders,detach,showDia
   const origin=desk.querySelector('.transfer-origin');
   function showOrigin(pulled){
     const currentView=hasOrigin()||source.id==='all'||(source.id==='none'&&!memberships.size);
-    const folio=pulled||(currentView?source:null);
+    const folio=pulled||(currentView?source:views().find(f=>f.id===(memberships.size?'all':'none')));
     const label=pulled?'Quitar de':copies?'Copia desde':hasOrigin()?'Desde':'Vista';
     const name=folio?.name||(memberships.size?'Todos los poemas':'Sin folio');
     origin.innerHTML=`${folio?folioThumbnail(folio):''}<span>${label}</span><strong title="${h(name)}">${h(name)}</strong>`;
@@ -160,6 +160,11 @@ export function openSheetTransfer({poem,text,color,source,folders,detach,showDia
     create.hidden=true;name.value='';
     updateStack('Copia en «'+saved+'».');
   }
+  function openCreate(){
+    create.hidden=false;
+    name.focus();
+    name.scrollIntoView({block:'nearest'});
+  }
   create.onsubmit=e=>{e.preventDefault();if(!busy&&name.value.trim())commit()};
   function mark(target){
     if(target===hover)return;
@@ -197,9 +202,7 @@ export function openSheetTransfer({poem,text,color,source,folders,detach,showDia
     if(!alive())return;
 
     if(action==='trash'&&!copies){
-      if(source.tag&&!hasOrigin()){
-        dialog.close();
-      }else discard();
+      discard(hasOrigin());
       target.classList.remove('working');busy=false;return;
     }
     if(action==='folder'){
@@ -211,7 +214,7 @@ export function openSheetTransfer({poem,text,color,source,folders,detach,showDia
         pocket?.animate(motion.matches?fadeIn:[{transform:'rotateY(-58deg)'},{transform:'rotateY(-12deg)',offset:.76},{transform:'rotateY(-17deg)'}],{duration:340,easing:'ease-out'});
       }
     }
-    if(action==='new'){create.hidden=false;name.focus();name.scrollIntoView({block:'nearest'})}
+    if(action==='new')openCreate();
     if(action==='copy'||action==='trash'){
       const printing=action==='copy';
       copies+=printing?1:-1;
@@ -240,7 +243,9 @@ export function openSheetTransfer({poem,text,color,source,folders,detach,showDia
   });
   desk.addEventListener('click',e=>{
     const button=e.target.closest('[data-drop]');
-    if(button&&e.detail===0&&drag==null)drop(button);
+    if(!button||drag!=null||busy)return;
+    if(button.dataset.drop==='new')openCreate();
+    else if(e.detail===0)drop(button);
   });
   // A sheet pulled from a cover belongs to that folio only, even with copies on the desk.
   rack.onpointerdown=e=>{

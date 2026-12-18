@@ -130,6 +130,13 @@ test('persists every poem version and user configuration in D1', { timeout: 45_0
     const appearance={color:'#205EA6',scope:'workshop',newPoems:true,since:'2026-10-15T12:00:00Z'};
     const folios={background:'field',items:[{id:'all',kind:'spiral',variant:1,image:'https://example.org/art.jpg',order:['poem:1']}]};
     const workshopData={...workshop.payload.data,preferences:{...workshop.payload.data.preferences,appearance,folios}};
+    // Valid folio metadata may fit in 200k code units but exceed the UTF-8 budget.
+    const order=Array.from({length:1100},(_,i)=>i+'á'.repeat(100));
+    const large={...workshopData,preferences:{...workshopData.preferences,folios:{...folios,items:[{...folios.items[0],order}]}}};
+    const oversized=await jsonRequest(baseUrl,'/api/workshop',{method:'PUT',cookie:firstCookie,body:{revision:workshop.payload.revision,data:large}});
+    assert.equal(oversized.response.status,400);
+    assert.equal(oversized.payload.error,'Preferencias demasiado grandes.');
+    // The rejected update must not consume the revision.
     const savedAppearance=await jsonRequest(baseUrl,'/api/workshop',{method:'PUT',cookie:firstCookie,body:{revision:workshop.payload.revision,data:workshopData}});
     assert.equal(savedAppearance.response.status,200,JSON.stringify(savedAppearance.payload));
     assert.deepEqual((await jsonRequest(baseUrl,'/api/workshop',{cookie:firstCookie})).payload.data.preferences.appearance,appearance);

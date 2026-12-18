@@ -127,6 +127,9 @@ if (!DEMO_EMBED_MODE && window.parent !== window && new URLSearchParams(location
       } else if (command.action !== 'snapshot') {
         throw Error('Acción de biblioteca desconocida.');
       }
+      if (applicationState.auth.user && ['delete-poems','delete-version','delete-versions'].includes(command.action)) {
+        await applicationState.runtime.waitForTrash();
+      }
       renderSavedVersionList(savedPoemName?.value || '', savedPoemVersion?.value || '');
       respond({ ok: true, importedCount, importResult, ...restoration, loadedPoemKey: state.loadedVersionTitle, loadedVersionId: state.loadedVersionId, settings: {
         autoCompress: state.autoCompressVersions,
@@ -2891,7 +2894,10 @@ function renderPoemTrash() {
 }
 
 async function restorePoemTrashEntry(title, groupIndex, trashId) {
-  if (applicationState.auth.user && trashId) {
+  if (applicationState.auth.user) {
+    if (!Number.isSafeInteger(Number(trashId)) || Number(trashId)<=0) {
+      throw Error('Esta copia todavía no se sincronizó. Actualizá la biblioteca antes de restaurarla.');
+    }
     const {poemId,restoredVersions} = await applicationState.runtime.restoreTrash(Number(trashId));
     return {restoredPoemId:'poem:' + poemId,restoredVersions};
   }

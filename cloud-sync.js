@@ -854,6 +854,18 @@ export function createCloudSync({
       return queue;
     },
 
+    refreshTrash() {
+      if (!user) return Promise.resolve();
+      const ownerId = user.id;
+      return enqueue(async () => {
+        // Keep local copies while a failed or newer deletion is awaiting upload.
+        const pending = () => loadOutbox(ownerId).some(op => op.type === 'delete');
+        if (pending()) return;
+        const result = await api('/api/trash');
+        if (user?.id === ownerId && !pending() && Array.isArray(result.trash)) onTrash(result.trash);
+      });
+    },
+
     loadTrashPolicy() {
       if (!user) return Promise.resolve();
       return enqueue(async () => {

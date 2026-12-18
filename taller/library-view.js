@@ -41,7 +41,8 @@ export function createLibrary({state,allPoems,persist,showDialog,toast,command,o
     if(!persist())prefs.versionChoices=previous;
     ui.versionId='latest';
   }
-  const folios=createFolios({state,persist,render,showDialog,toast,chosen,selectVersion});
+  const folios=createFolios({state,persist,render,showDialog,toast,chosen,selectVersion,
+    confirmTrash:poem=>confirm('delete-poems',[poem])});
   function trashEntries(){
     let native={};try{native=JSON.parse(poemStorage.getItem('escandador.poemMemory.v1')||'{}').trash||{};}catch{}
     return [...(state.data.libraryTrash||[]).map((g,i)=>({...g,demo:true,index:i})),...Object.entries(native).flatMap(([title,groups])=>(groups||[]).map((g,i)=>({...g,title,index:i,demo:false})))];

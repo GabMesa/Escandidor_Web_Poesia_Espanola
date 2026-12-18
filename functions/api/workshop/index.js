@@ -29,13 +29,14 @@ export async function onRequestPut({request,env}){
  if(data.contests.some(c=>c.demo)||contests.some(c=>typeof c.id!=='string'||c.id.length>100||typeof c.name!=='string'||!c.name.trim()||!Array.isArray(c.selections)||!Array.isArray(c.snapshots)||!c.profile)||new Set(contests.map(c=>c.id)).size!==contests.length)return errorResponse('Concursos inválidos.',400);
  const assignments=Object.entries(data.localTags||{}).flatMap(([key,values])=>Array.isArray(values)?[...new Set(values)].map(tag=>({key,tag})):[]);
  if(assignments.length>3000||assignments.some(a=>a.key.length>200||!tags.includes(a.tag)))return errorResponse('Asignaciones inválidas.',400);
- const inputPrefs=data.preferences||{},poemColors=inputPrefs.poemColors||{},defaults=inputPrefs.defaults||{};if(Array.isArray(poemColors)||Object.entries(poemColors).some(([key,color])=>key.length>200||!/^#[\da-f]{6}$/i.test(color)))return errorResponse('Colores de poemas inválidos.',400);const cleanPrefs={poemColors};if(inputPrefs.defaults){if(typeof defaults.defaultFont!=='string'||defaults.defaultFont.length>80||!/^#[\da-f]{6}$/i.test(defaults.defaultColor||''))return errorResponse('Preferencias inválidas.',400);cleanPrefs.defaults={defaultFont:defaults.defaultFont,defaultColor:defaults.defaultColor,autoCompress:defaults.autoCompress!==false};}const prefs=JSON.stringify(cleanPrefs);if(prefs.length>200000)return errorResponse('Preferencias demasiado grandes.',400);
+ const inputPrefs=data.preferences||{},poemColors=inputPrefs.poemColors||{},defaults=inputPrefs.defaults||{};if(Array.isArray(poemColors)||Object.entries(poemColors).some(([key,color])=>key.length>200||!/^#[\da-f]{6}$/i.test(color)))return errorResponse('Colores de poemas inválidos.',400);const cleanPrefs={poemColors};if(inputPrefs.defaults){if(typeof defaults.defaultFont!=='string'||defaults.defaultFont.length>80||!/^#[\da-f]{6}$/i.test(defaults.defaultColor||''))return errorResponse('Preferencias inválidas.',400);cleanPrefs.defaults={defaultFont:defaults.defaultFont,defaultColor:defaults.defaultColor,autoCompress:defaults.autoCompress!==false};}
  if(inputPrefs.appearance){const p=inputPrefs.appearance;if(!/^#[\da-f]{6}$/i.test(p.color||'')||!['poem','workshop','all'].includes(p.scope)||typeof p.newPoems!=='boolean'||(p.since&&!Number.isFinite(Date.parse(p.since))))return errorResponse('Apariencia inválida.',400);cleanPrefs.appearance=visualPreferences(p);}
  if(inputPrefs.folios!==undefined){
    if(!validFolios(inputPrefs.folios))return errorResponse('Folios inválidos.',400);
    cleanPrefs.folios=inputPrefs.folios;
  }
  const storedPrefs=JSON.stringify(cleanPrefs);
+ if(new TextEncoder().encode(storedPrefs).byteLength>200000)return errorResponse('Preferencias demasiado grandes.',400);
  const db=env.escandidor_db,token=crypto.randomUUID();
  if(revision===0)await db.prepare('INSERT OR IGNORE INTO workshop_revisions(user_id) VALUES(?)').bind(user.id).run();
  const gate='EXISTS(SELECT 1 FROM workshop_revisions WHERE user_id=? AND mutation_token=?)';

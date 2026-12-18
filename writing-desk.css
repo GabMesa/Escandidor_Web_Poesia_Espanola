@@ -81,11 +81,11 @@
   & .writing-tools:after{content:"Modo enfoque";color:var(--quiet);font:12px Arial;white-space:nowrap}
   & #poemInput,& #marginCounts{min-height:8.15em;font-size:clamp(15px,4.25cqw,24px)}
   & #marginCounts div::after{top:calc(clamp(15px,4.25cqw,24px) * .9)}
-  & #marginCounts div:last-child i{content:"";width:2px;background:var(--leaf);display:inline-block;vertical-align:-.14em;height:1.08em;margin-right:-2px;animation:ink 1.1s steps(2) infinite}
+  & #marginCounts div:last-child i{content:"";width:2px;background:var(--leaf);display:inline-block;vertical-align:-.14em;height:1.08em;margin-right:-2px;animation:var(--demo-cursor,ink 1.1s steps(2) infinite);animation-play-state:var(--demo-play,running)}
 }
 @keyframes ink{50%{opacity:.2}}
 @keyframes ink-soft{50%{opacity:.65}}
-@media(prefers-reduced-motion:reduce){:root.desk-demo #marginCounts div i{animation:ink-soft 1.8s ease-in-out infinite}}
+@media(prefers-reduced-motion:reduce){:root.desk-demo{--demo-cursor:ink-soft 1.8s ease-in-out infinite}}
 @font-face{font-family:"EB Garamond";src:url(assets/garamond-normal.woff2);font-weight:400 600;font-display:swap}
 :root.in-workshop.desk-demo.focus-writing body .input-panel{
   & #poemTitle{font-family:"EB Garamond",Georgia,serif;letter-spacing:-.035em}

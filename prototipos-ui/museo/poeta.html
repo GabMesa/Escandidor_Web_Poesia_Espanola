@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Un verso lleva a otro · Escandidor</title>
+<style>
+@font-face{font-family:Caveat;src:url(../cinco/caveat.woff2)}
+*{box-sizing:border-box}
+body,h1,p,h2,figure{margin:0}
+body{background:#21251f;font:16px/1.5 Arial,sans-serif;color:#fff8e8}
+a,button{color:inherit;font:inherit;cursor:pointer;text-underline-offset:4px}
+a{text-decoration:none}button{padding:0;border:none;background:none}
+button:focus-visible,a:focus-visible{outline:2px solid currentColor;outline-offset:4px}
+[hidden]{display:none!important}
+#story{height:600svh;--height:100svh;--p:0}
+.stage{position:sticky;top:0;isolation:isolate;overflow:hidden;height:var(--height);background:#3b3b30;display:flex;flex-direction:column}
+.landscape,.shade{position:absolute;inset:0;width:100%;height:100%;z-index:-2}
+.landscape{object-fit:cover;object-position:48% 54%;transform:scale(calc(1.02 + var(--p)*.15));transform-origin:35% 62%}
+.shade{z-index:-1;background:linear-gradient(90deg,#191d1cce,#27261e6b 45%,#42230e14 80%),linear-gradient(#171d2377,transparent 26%,transparent 55%,#131a1cca);background-color:rgb(31 27 22 / calc(var(--p)*.23))}
+header,.bottom,.content,footer{width:min(90%,1440px);margin:auto}
+header,.row,nav,footer{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{margin-block:0;padding:clamp(16px,3vh,38px) 0;border-bottom:1px solid #fff6dc5c}
+.logo{font:normal clamp(20px,2.1vw,34px) Georgia;letter-spacing:-.045em}
+.logo i{font-size:.92em}
+header a,.cta{display:inline-block;padding:11px 20px;border:1px solid #fff8e8a8;border-radius:40px;font-size:14px}
+header a:hover,.cta{background:#fff8e8;color:#232820}
+.content{display:grid;align-items:center;grid-template-columns:41% 55%;gap:4%;flex:1;min-height:0}
+.copy{padding-right:3%}
+.kicker,.eyebrow{font:600 clamp(10px,.86vw,14px)/1.4 Arial;letter-spacing:.17em;text-transform:uppercase}
+.kicker{display:flex;align-items:center;gap:12px;color:#ffe6bc}
+.kicker:before{content:"";width:26px;height:1px;background:currentColor}
+h1{font:normal clamp(46px,6vw,98px)/.99 Georgia;letter-spacing:-.062em;margin:.32em 0}
+h1 em{font-weight:400;color:#ffdfac}
+.copy p{font-size:clamp(16px,1.34vw,22px);line-height:1.55;max-width:33ch;text-wrap:pretty}
+.cta{margin-top:1.25em;font-weight:600}
+.sheet{width:100%;max-width:min(760px,91vh);justify-self:end;background:#fffcf4;color:#222822;border-radius:9px;border:1px solid #f9f2e1;box-shadow:0 32px 75px #170d084d,0 1px 4px #211a1250;container-type:inline-size;transform:rotate(calc(var(--tilt,1) * 1.4deg));position:relative}
+.sheet .row{padding:3.2cqw 5.5cqw;font-size:clamp(11px,2.3cqw,16px);line-height:1.3}
+.topline{border-bottom:1px solid #e0e1d7;color:#60685d}
+.topline strong{color:#23372d;letter-spacing:-.025em}
+.mode{display:flex;align-items:center;gap:7px}
+.mode:before{content:"";width:7px;height:7px;background:#587c56;border-radius:50%}
+.document{padding:6cqw 7cqw 0}
+.docname{font:500 3cqw Georgia;color:#716d61;font-style:italic;display:flex;justify-content:space-between;margin-bottom:3.6cqw}
+.docname small{font:2.2cqw Arial;color:#737568}
+.line{display:flex;align-items:baseline;justify-content:space-between;min-height:7.1cqw;font:4.35cqw/1.6 Georgia;letter-spacing:-.032em;white-space:nowrap}
+.line b{color:#45715b;font:normal 2.75cqw Arial;letter-spacing:0}
+.line b.long{color:#ae4829;background:#ffe3cf;padding:0 .35em;border-radius:4px}
+.caret{display:inline-block;width:2px;background:#22654d;height:1.07em;vertical-align:-.14em;animation:blink 1.25s steps(2,end) infinite}
+@keyframes blink{50%{opacity:.22}}
+mark{background:#f5ceac;color:#743011;border-radius:.1em}
+u{text-decoration:underline #a66a2a;text-underline-offset:.16em;text-decoration-thickness:1.4px}
+.note{margin:3.7cqw 6.8cqw 0;min-height:17.8cqw;padding:2.6cqw 0 3.2cqw;border-top:1px solid #e4ded0;font:2.6cqw/1.4 Arial;color:#525f54}
+.note .scribble{font:5cqw/1.15 Caveat;color:#427053;transform:rotate(-2deg);display:inline-block}
+.note .label{font:600 2.2cqw Arial;text-transform:uppercase;letter-spacing:.1em;margin-bottom:1.5cqw}
+.units{display:flex;align-items:center;gap:.85cqw}
+.units span,.words span{background:#eff0e7;border-radius:.7cqw;padding:.45cqw 1.05cqw;display:inline-block;font:3.05cqw Georgia}
+.units .joined,.words .chosen{color:white;background:#315d47}
+.units span small{display:block;font:1.85cqw Arial;text-align:center;margin-top:.5cqw}
+.words{display:flex;gap:1.5cqw}.words span{padding:.7cqw 1.6cqw}
+.versions{display:grid;grid-template-columns:auto 1fr;gap:.5cqw 2cqw;align-items:center}
+.versions span{font:3cqw Georgia;color:#242c26}
+.versions s{color:#a2532c}
+.pointer{position:absolute;top:var(--y);left:var(--x);font:bold 5.5cqw/1 Arial;pointer-events:none;color:#232923;filter:drop-shadow(1px 1px 0 white) drop-shadow(-1px -1px 0 white);transform:translate(-15%,-22%);z-index:2}
+.bottom{margin-block:0;padding-bottom:clamp(16px,3.5vh,40px)}
+nav{gap:1.5vw}
+nav button{flex:1;text-align:left;color:#fff9edc9;font-size:clamp(12px,1.03vw,16px);padding:9px 0 0;white-space:nowrap}
+nav button:before{content:"";display:block;height:2px;margin-bottom:12px;background:linear-gradient(90deg,#ffdda6 var(--fill,0%),#ffffff50 0)}
+nav button[aria-current=true]{color:#ffdda6;font-weight:600}
+nav button:hover{color:white}
+nav small{font:inherit;font-size:.8em;margin-right:.65em}
+.bottom .row{font-size:13px;margin-top:2.8vh;color:#fffaeddb}
+.bottom a:hover,footer a:hover{text-decoration:underline}
+#ending{background:#f8f3e7;color:#293c32;padding:clamp(52px,9vw,128px) 24px;text-align:center}
+#ending h2{font:normal clamp(44px,6vw,96px)/1.05 Georgia;letter-spacing:-.06em;margin:.4em 0}
+#ending p{max-width:46ch;margin:auto;font-size:clamp(16px,1.35vw,22px)}
+#ending .cta{background:#294937;color:#fff9ed;padding:15px 28px}
+footer{padding:20px 0;font-size:13px;flex-wrap:wrap}
+@media(min-width:681px) and (max-height:700px){.sheet{max-width:65vh}h1{font-size:min(6vw,10vh)}header{padding-block:12px}.bottom .row{margin-top:12px}}
+@media(min-width:681px) and (max-width:950px){.content{grid-template-columns:37% 60%;gap:3%}h1{font-size:5.7vw}.copy p{font-size:15px}.bottom .row{font-size:12px}.copy{padding:0}.kicker{letter-spacing:.09em}nav small{display:none}}
+@media(max-width:680px){
+ header{padding:12px 0}.logo{font-size:20px}header a{padding:8px 13px;font-size:12px}
+ .content{display:flex;flex-direction:column;gap:0;justify-content:center;align-items:center}
+ .copy{width:100%;padding:0 0 3vh}
+ h1{font-size:clamp(31px,8.55vw,46px);margin:.3em 0}
+ h1 br{display:none}.copy p{font-size:clamp(14px,3.75vw,17px);max-width:43ch;line-height:1.4}
+ .kicker{font-size:10px}.sheet{max-width:min(100%,53vh)}.bottom{padding-bottom:16px}
+ .bottom .row{font-size:12px;margin-top:14px}.bottom a{display:none}
+ nav{gap:8px}nav button{font-size:11px;text-align:center}nav small{display:none}nav button:before{margin-bottom:7px}
+ .cta{margin-top:12px;padding:8px 14px;font-size:13px}.shade{background:linear-gradient(#21201cc9,#181e2080 48%,#20251c55 67%,#151a1be8)}
+ .note .label{font-size:2.6cqw}.note{font-size:3cqw}.docname small{font-size:2.7cqw}
+}
+@media(max-height:640px){.bottom .row,.copy .cta{display:none}.copy{padding-bottom:10px}header{padding-block:7px}.bottom{padding-bottom:8px}.kicker{display:none}h1{font-size:min(7vw,7vh)}.copy p{font-size:13px}}
+@media(max-height:460px){.content{display:grid;grid-template-columns:43% 53%;gap:4%}.sheet{max-width:64vh}header{display:none}.copy p{font-size:12px}.copy{padding:0}}
+@media(prefers-reduced-motion:reduce){.sheet,.landscape{transform:none}.caret{animation:none}}
+
+@media(max-width:680px) and (min-height:641px){
+ .document{padding:7cqw 5.5cqw 0}.line{font-size:5.05cqw;min-height:8.6cqw}.line b{font-size:3.4cqw}
+ .docname{font-size:4cqw}.note{min-height:20cqw;margin:4.4cqw 5.5cqw 0}
+ .sheet .row{padding:4cqw 5.5cqw}.versions span{font-size:3.6cqw}.words span{font-size:3.9cqw}
+}
+</style></head>
+<body>
+<main>
+<section id="story" aria-label="Demostración del Escandidor">
+<div class="stage">
+<img class="landscape" src="../../assets/turner-temeraire.jpg" alt="">
+<div class="shade"></div>
+<header><div class="logo">Mesa <i>de</i> Poesía</div><a href="https://poesia.mimesa.dev/taller/?view=editor&amp;focus=1" target="_blank" rel="noopener">Abrir el taller ↗</a></header>
+<div class="content">
+<div class="copy"><div class="kicker"></div><h1></h1><p></p><a class="cta" hidden href="https://poesia.mimesa.dev/taller/?view=editor&amp;focus=1" target="_blank" rel="noopener">Escribir mi poema →</a></div>
+<figure class="sheet" aria-label="Borrador del poema A la deriva">
+<div class="topline row"><strong>Escandidor</strong><span class="mode">Modo enfoque</span></div>
+<div class="document"><div class="docname"><span>A la deriva</span><small>Sílabas</small></div>
+<div id="lines"></div></div>
+<div class="note"></div><span class="pointer" aria-hidden="true" hidden>↖</span>
+</figure>
+</div>
+<div class="bottom"><nav aria-label="Momentos de la escritura"></nav><div class="row"><span id="hint">↓ &nbsp; Bajá para seguir escribiendo</span><a href="https://commons.wikimedia.org/wiki/File:The_Fighting_Temeraire,_JMW_Turner,_National_Gallery.jpg" target="_blank" rel="noopener">El Temerario · J. M. W. Turner ↗</a></div></div>
+</div></section>
+<section id="ending"><span class="eyebrow">Escandidor · Mesa de Poesía</span><h2>Ahora te toca a vos.</h2><p>Escribí en español, revisá la métrica y probá otras rimas. Guardá las versiones que quieras volver a leer.</p><a class="cta" href="https://poesia.mimesa.dev/taller/?view=editor&amp;focus=1" target="_blank" rel="noopener">Empezar en una hoja en blanco →</a></section>
+<footer><button id="again">↑ Volver al primer verso</button><a target="_blank" rel="noopener" href="https://commons.wikimedia.org/wiki/File:The_Fighting_Temeraire,_JMW_Turner,_National_Gallery.jpg">J. M. W. Turner · Dominio público ↗</a></footer>
+</main>
+<script>
+const $=q=>document.querySelector(q);
+const story=$('#story'),stage=$('.stage'),sheet=$('.sheet'),pointer=$('.pointer');
+const root=$('.embedded')||window;
+const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+const copy=[
+ ['Escribir','Escandidor · Taller de poesía','Un verso <br>lleva a <em>otro.</em>','Escribo lo que veo. El Escandidor cuenta las sílabas al margen de cada verso.'],
+ ['Medir','02 / El oído','¿Nueve <br>u <em>ocho?</em>','En «tarde en», las vocales suenan juntas. La sinalefa deja el primer verso en ocho sílabas.'],
+ ['Revisar','03 / El borrador','Dos sílabas <br><em>de más.</em>','El tercer verso se estira hasta diez. Guardo este borrador antes de tocarlo.'],
+ ['Corregir','04 / La edición','¿Y si saco <br><em>«blanco»?</em>','Leo de nuevo. Sin ese adjetivo, el barco sigue ahí y el verso vuelve a tener ocho sílabas.'],
+ ['Rimar','05 / La rima','Me falta <br><em>una palabra.</em>','Busco una rima consonante para «corazón». Pruebo «canción» y leo la estrofa en voz alta.'],
+ ['Guardar','06 / La biblioteca','Dos versiones, <br><em>un poema.</em>','Guardo la segunda versión. Si mañana extraño ese barco blanco, la primera sigue en mi biblioteca.']
+];
+const poems=['Se va la tarde en el río,','se lleva mi corazón.','Queda un barco blanco a la deriva','Queda un barco a la deriva','sin bandera ni canción.'];
+const counts={"S":2,"Se":2,"Se ":2,"Se v":3,"Se va":3,"Se va ":3,"Se va l":4,"Se va la":4,"Se va la ":4,"Se va la t":5,"Se va la ta":5,"Se va la tar":5,"Se va la tard":5,"Se va la tarde":5,"Se va la tarde ":5,"Se va la tarde e":6,"Se va la tarde en":6,"Se va la tarde en ":6,"Se va la tarde en e":7,"Se va la tarde en el":7,"Se va la tarde en el ":7,"Se va la tarde en el r":8,"Se va la tarde en el rí":8,"Se va la tarde en el río":8,"Se va la tarde en el río,":8,"s":2,"se":2,"se ":2,"se l":3,"se ll":3,"se lle":3,"se llev":3,"se lleva":3,"se lleva ":3,"se lleva m":5,"se lleva mi":5,"se lleva mi ":5,"se lleva mi c":6,"se lleva mi co":6,"se lleva mi cor":6,"se lleva mi cora":6,"se lleva mi coraz":7,"se lleva mi corazó":8,"se lleva mi corazón":8,"se lleva mi corazón.":8,"Q":2,"Qu":2,"Que":2,"Qued":2,"Queda":2,"Queda ":2,"Queda u":3,"Queda un":3,"Queda un ":3,"Queda un b":4,"Queda un ba":4,"Queda un bar":4,"Queda un barc":4,"Queda un barco":4,"Queda un barco ":4,"Queda un barco b":6,"Queda un barco bl":6,"Queda un barco bla":6,"Queda un barco blan":6,"Queda un barco blanc":6,"Queda un barco blanco":6,"Queda un barco blanco ":6,"Queda un barco blanco a":7,"Queda un barco blanco a ":7,"Queda un barco blanco a l":8,"Queda un barco blanco a la":8,"Queda un barco blanco a la ":8,"Queda un barco blanco a la d":9,"Queda un barco blanco a la de":9,"Queda un barco blanco a la der":9,"Queda un barco blanco a la deri":9,"Queda un barco blanco a la deriv":10,"Queda un barco blanco a la deriva":10,"Queda un barco a":5,"Queda un barco a ":5,"Queda un barco a l":6,"Queda un barco a la":6,"Queda un barco a la ":6,"Queda un barco a la d":7,"Queda un barco a la de":7,"Queda un barco a la der":7,"Queda un barco a la deri":7,"Queda un barco a la deriv":8,"Queda un barco a la deriva":8,"si":2,"sin":2,"sin ":2,"sin b":3,"sin ba":3,"sin ban":3,"sin band":3,"sin bande":3,"sin bander":4,"sin bandera":4,"sin bandera ":4,"sin bandera n":6,"sin bandera ni":6,"sin bandera ni ":6,"sin bandera ni c":7,"sin bandera ni ca":7,"sin bandera ni can":7,"sin bandera ni canc":7,"sin bandera ni canci":7,"sin bandera ni canció":8,"sin bandera ni canción":8,"sin bandera ni canción.":8};
+const clamp=x=>Math.max(0,Math.min(1,x));
+const between=(p,a,b)=>clamp((p-a)/(b-a));
+const ink=(s,t)=>s.slice(0,Math.round(s.length*clamp(t)));
+const caret='<i class="caret"></i>';
+const lines=$('#lines');
+const buttons=copy.map(([label],i)=>{
+ const b=document.createElement('button');
+ b.innerHTML='<small>0'+(i+1)+'</small>'+label;
+ b.onclick=()=>jump([0,.265,.45,.645,.849,.975][i]);
+ $('nav').append(b);return b;
+});
+function jump(fraction){
+ const offset=root===window?0:root.getBoundingClientRect().top;
+ root.scrollBy({top:story.getBoundingClientRect().top-offset+(story.offsetHeight-stage.offsetHeight)*fraction,behavior:reduced.matches?'instant':'smooth'});
+}
+$('#again').onclick=()=>jump(0);
+const stages=[0,.18,.32,.50,.68,.88,1];
+let last=-1;
+function render(progress){
+ const step=stages.slice(1).filter(p=>progress>=p).length;
+ const i=Math.min(step,5);
+ const p=progress;
+ if(i!==last){
+  const [,heading,title,desc]=copy[i];
+  $('.kicker').textContent=heading;$('h1').innerHTML=title;$('.copy p').textContent=desc;
+  $('.copy .cta').hidden=i!==5;
+  $('.mode').textContent=['Modo enfoque','Escansión','Borrador','Edición','Rimas','Biblioteca'][i];
+  $('#hint').textContent=i===5?'↓   Empezá tu propio poema':i?'↓   Seguí bajando para avanzar':'↓   Bajá para seguir escribiendo';
+  buttons.forEach((b,j)=>b.setAttribute('aria-current',String(i===j)));
+  last=i;
+ }
+ buttons.forEach((b,j)=>b.style.setProperty('--fill',(j===i?Math.max(.08,between(progress,stages[j],stages[j+1])):j<i?1:0)*100+'%'));
+ story.style.setProperty('--p',p);
+ sheet.style.setProperty('--tilt',1-between(p,0,.175));
+ const first=ink(poems[0],(14+(poems[0].length-14)*between(p,0,.07))/poems[0].length);
+ const second=ink(poems[1],between(p,.076,.165));
+ const draft=ink(poems[2],between(p,.323,.422));
+ const changed=p>=.573;
+ const third=changed?poems[3]:draft;
+ const fourth=ink(poems[4],p<.805?15/poems[4].length*between(p,.68,.746):15/poems[4].length+(1-15/poems[4].length)*between(p,.807,.857));
+ const rows=[first,second,third,fourth];
+ const body=rows.map((text,j)=>{
+  let value=text,metric=counts[text]||'';
+  if(i===0&&j===(p<.076?0:1))value+=caret;
+  if(i===1&&j===0)value=text.replace('de en','<mark>de en</mark>');
+  if(j===2){
+   if(i===2&&p<.44)value+=caret;
+   if(i===3&&!changed)value=text.replace('blanco','<mark>blanco</mark>');
+   if(i===3&&changed)value=text.replace('barco ','barco '+caret);
+  }
+  if(i===4&&j===1)value=text.replace('corazón','<u>corazón</u>');
+  if(i===4&&j===3)value=text.replace('canción','<u>canción</u>')+caret;
+  return '<div class="line"><span>'+value+'</span><b class="'+(metric>8?'long':'')+'">'+metric+'</b></div>';
+ }).join('');
+ if(lines.innerHTML!==body)lines.innerHTML=body;
+ let detail='';
+ if(i===0)detail='<span class="scribble">Un barco, la tarde, el río…</span>';
+ if(i===1)detail='<div class="label">Sinalefa · 8 sílabas métricas</div><div class="units">'+['Se','va','la','tar','de‿en','el','rí','o'].map((s,j)=>'<span class="'+(j===4?'joined':'')+'">'+s+'<small>'+(j+1)+'</small></span>').join('')+'</div>';
+ if(i===2)detail=p<.445?'<span class="scribble">¿Y si dejo el barco solo?</span>':'<div class="label">Biblioteca</div>✓ &nbsp; Versión 1 guardada · Primer borrador';
+ if(i===3)detail='<div class="label">Tercer verso</div>'+(changed?'10 → <strong>8 sílabas</strong> &nbsp; · &nbsp; Queda un barco a la deriva':'<mark>blan · co</mark> &nbsp; Dos sílabas');
+ if(i===4)detail=p<.738?'<span class="scribble">¿Qué rima con corazón?</span>':'<div class="label">Rimas consonantes · corazón</div><div class="words"><span>razón</span><span class="'+(p>.786?'chosen':'')+'">canción</span><span>balcón</span><span>rincón</span></div>';
+ if(i===5)detail='<div class="label">A la deriva · '+(p>.926?'2 versiones guardadas':'Guardando versión 2…')+'</div><div class="versions"><b>V. 1</b><span>Queda un barco <s>blanco</s> a la deriva</span><b>V. 2</b><span>Queda un barco a la deriva</span></div>';
+ if($('.note').innerHTML!==detail)$('.note').innerHTML=detail;
+ pointer.hidden=true;
+ if(!reduced.matches){
+  const target=p>=.5&&p<.573?$('.line mark'):p>=.751&&p<.811?$('.words span:nth-child(2)'):null;
+  if(target){
+   const r=target.getBoundingClientRect(),box=sheet.getBoundingClientRect();
+   const f=p<.6?between(p,.50,.542):between(p,.751,.787);
+   const x=r.left-box.left+r.width*.6,y=r.top-box.top+r.height*.66;
+   pointer.style.setProperty('--x',x+(1-f)*box.width*.24+'px');
+   pointer.style.setProperty('--y',y+(1-f)*box.height*.15+'px');
+   pointer.hidden=false;
+  }
+ }
+}
+let queued=false;
+function refresh(){
+ queued=false;
+ const start=root===window?0:root.getBoundingClientRect().top;
+ render(clamp((start-story.getBoundingClientRect().top)/Math.max(1,story.offsetHeight-stage.offsetHeight)));
+}
+function schedule(){if(!queued){queued=true;requestAnimationFrame(refresh)}}
+root.addEventListener('scroll',schedule,{passive:true});
+window.addEventListener('resize',schedule);reduced.addEventListener('change',refresh);
+refresh();
+</script></body></html>
+

@@ -1,40 +1,237 @@
+import {restorePoemLinks} from './folio-model.js';
+import {sharedVersion,chooseSharedVersion} from './poem-format.js';
+import {prepareBook} from './book-plan.js';
+import {enableLibrarySelect} from './library-select.js';
+import {createFolios,folioThumbnail} from './folios.js';
 import { poemStorage } from '../poem-storage.js';
 import {renderVersionSelectOptions} from '../poem-version-selection.js';
 import {sortPoemsByLastUpdate} from '../poem-library-order.js';
 import {showPoemColorPicker} from '../poem-color-picker.js';
-import {escapeHtml as h,latestVersion,countLines,poemBlocks,readEditorLibrary} from './model.js';
+import {escapeHtml as h,latestVersion,countLines,poemBlocks} from './model.js';
 import {buildHistoryMarkdown,sortPoemVersions} from '../poem-exports.js';
 import {compressPoemVersions} from '../poem-compression.js';
 import {downloadFile,safeName,buildDocx,printDocument} from './document-export.js';
-import {tagCatalog,tagMarkup,tagStyle} from './tag-library.js';
+import {tagCatalog} from './tag-library.js';
 import {downloadLibraryPdf} from './library-pdf.js';
 import {createPoemImportDialog} from './poem-import-dialog.js';
 const versionKey=(poemId,versionId)=>JSON.stringify([poemId,String(versionId)]);
 const label=v=>v.label||`Versión ${v.versionNumber||1}`;
 const date=v=>v.savedAt?new Date(v.savedAt).toLocaleDateString('es-UY',{day:'numeric',month:'short'}):'Sin fecha';
 export function createLibrary({state,allPoems,persist,showDialog,toast,command,openEditor,render}){
+  enableLibrarySelect();
   const importer=createPoemImportDialog({allPoems,showDialog,command,render,toast});
-  const tags=values=>values.map(t=>tagMarkup(state.data,t)).join('');
+
   const ui=state.library;
+  if(new URLSearchParams(location.search).get('modo')==='tabla')ui.tab='poems';
   ui.checkedVersions??=[];
   function checkedVersions(){return allPoems().flatMap(poem=>poem.versions.filter(version=>ui.checkedVersions.includes(versionKey(poem.id,version.id))).map(version=>({poem,version})));}
   function selected(){return allPoems().find(p=>p.id===ui.poemId);}
-  function chosen(p){return ui.versionId==='latest'?latestVersion(p):p.versions.find(v=>v.id===ui.versionId)||latestVersion(p);}
+  const activeVersion=p=>sharedVersion(p,state.data.preferences.folios);
+  function chosen(p){
+    // Search may preview an older match without changing the shared selection.
+    if(ui.tab==='poems'&&state.query.trim()&&ui.poemId===p.id&&ui.versionId!=='latest'){
+      return p.versions.find(v=>v.id===ui.versionId)||activeVersion(p);
+    }
+    return activeVersion(p);
+  }
+  function selectVersion(p,id){
+    const prefs=state.data.preferences.folios??={background:'field',items:[]};
+    const previous=prefs.versionChoices;
+    chooseSharedVersion(p,id,prefs);
+    if(!persist())prefs.versionChoices=previous;
+    ui.versionId='latest';
+  }
+  const folios=createFolios({state,persist,render,showDialog,toast,chosen,selectVersion});
   function trashEntries(){
     let native={};try{native=JSON.parse(poemStorage.getItem('escandador.poemMemory.v1')||'{}').trash||{};}catch{}
     return [...(state.data.libraryTrash||[]).map((g,i)=>({...g,demo:true,index:i})),...Object.entries(native).flatMap(([title,groups])=>(groups||[]).map((g,i)=>({...g,title,index:i,demo:false})))];
   }
-  function renderHtml(heading){
+  let tableRows=[],activeFolio;
+  ui.grouped=new URLSearchParams(location.search).get('agrupar')==='folios';
+  const expanded=new Map();
+  const filteredExpansion=new Map();
+  function groupedList(scope){
+    const matches=new Map(tableRows.map(row=>[row.poem.id,row]));
+    const groups=folios.groups().filter(f=>f.id!=='all'&&(scope==='all'||scope===f.id)&&(!state.tags.length||state.tags.includes(f.tag)));
+    const content=groups.map(f=>{
+      const rows=[];
+      f.rows.forEach((p,index)=>{
+        const row=matches.get(p.id);
+        if(row)rows.push({...row,index,section:f.sections[f.sectionOf.get(p.id)]?.name});
+      });
+      if(!rows.length&&(ui.searchTerm||state.tags.length>1))return '';
+      if(ui.sort==='index'){if(ui.desc)rows.reverse()}
+      else rows.sort(compareRows);
+      const open=(ui.searchTerm||scope!=='all'||state.tags.length)?(filteredExpansion.get(f.id)??true):expanded.get(f.id);
+      return `<details class="table-folder" data-group="${h(f.id)}" ${open?'open':''}>
+        <summary>${icon('m8 5 7 7-7 7')}${folioThumbnail(f)}<strong>${h(f.name)}</strong><span>${amount(rows.length,'poema','poemas')}</span></summary>
+        <div class="folder-tools">
+          <button data-lib="folio-group-open" data-value="${h(f.id)}">Ver folio</button>
+          <button data-lib="folio-group-format" data-value="${h(f.id)}">Dar formato</button>
+          <button data-lib="folio-group-order" data-value="${h(f.id)}">Secciones y orden</button>
+          <button data-lib="folio-group-custom" data-value="${h(f.id)}">Portada</button>
+        </div>
+        ${rows.length?renderTable(rows,f):'<p class="empty">Todavía no hay poemas en este folio.</p>'}
+      </details>`;
+    }).join('');
+    return content?`<section class="library-list grouped-list" aria-label="Poemas por folio">${content}</section>`:renderTable([]);
+  }
+  const fields=[['index','Orden del folio'],['title','Título'],['verses','Versos'],['versions','Versiones'],['date','Fecha']];
+  const icon=path=>`<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${path}"/></svg>`;
+  const amount=(n,one,many)=>n+' '+(n===1?one:many);
+  const compareRows=(a,b)=>(ui.desc?-1:1)*(ui.sort==='title'?a.title.localeCompare(b.title,'es',{numeric:true}):a[ui.sort]-b[ui.sort]);
+  function renderTable(rows,group){
+    const heads=fields.map(([key,name])=>`<th scope="col" aria-sort="${ui.sort===key?(ui.desc?'descending':'ascending'):'none'}">
+      <button data-lib="sort" data-field="${key}" title="Ordenar por ${name.toLowerCase()}">${key==='index'?'N.º':key==='title'?'Poema':name}${ui.sort===key?(ui.desc?' ↓':' ↑'):''}</button></th>`).join('');
+    const items=rows.map(({poem:p,index,verses,versions,latest,section})=>{
+      const color=p.displayColor||p.color||ui.settings.colors?.[p.title]||'#205EA6';
+      const highlighted=p.id===ui.poemId&&(!group||group.id===ui.detailFolio);
+      const meta=section||p.tags.join(' · ')||'Sin folio';
+      return `<tr class="library-row ${highlighted?'selected':''}" style="--row-color:${/^#[\da-f]{6}$/i.test(color)?color:'#205EA6'}">
+        <td><label><input type="checkbox" aria-label="Seleccionar ${h(p.title)}" data-check-poem="${h(p.id)}" ${state.checked.includes(p.id)?'checked':''}></label></td>
+        <td>${index+1}</td>
+        <td><button class="library-row-main" data-lib="select" data-id="${h(p.id)}" aria-pressed="${highlighted}">
+          <span class="library-row-title">${h(p.title)}</span>
+          <small class="wide-meta">${h(meta)}</small>
+          <small class="phone-meta">${amount(verses,'verso','versos')} · ${amount(versions,'versión','versiones')}${section?' · '+h(section):''}</small>
+        </button></td>
+        <td>${verses}</td><td>${versions}</td><td>${date(latest)}</td>
+        <td><button data-lib="edit-row" data-id="${h(p.id)}" class="library-row-open" title="Abrir en el taller" aria-label="Abrir ${h(p.title)} en el taller">${icon('M14 5l5 5 M4 20l5-1L21 7a2 2 0 0 0-5-5L4 14z M13 21h8')}</button></td>
+      </tr>`;
+    }).join('');
+    const table=`<table class="poem-table">
+      <thead><tr><th><label><input type="checkbox" aria-label="Seleccionar visibles" data-lib-all ${rows.length&&rows.every(r=>state.checked.includes(r.poem.id))?'checked':''}></label></th>${heads}<th aria-label="Taller"></th></tr></thead><tbody>${items}</tbody></table>`;
+    if(group)return table;
+    return `<section class="library-list" aria-label="Poemas de la biblioteca">${table}
+      ${items?'':`<div class="empty">${allPoems().length?'No hay coincidencias. <button data-lib="reset-search">Ver todos</button>':'Todavía no tenés poemas. <button data-action="new-poem">Crear poema</button>'}</div>`}</section>`;
+  }
+  function tableTools(scope){
+    const count=tableRows.length,marked=state.checked.length;
+    const filter=scope==='none'?'Sin folio':state.tags.length===1?activeFolio.name:state.tags.length?state.tags.length+' folios':'Filtros';
+    return `<div class="table-scope" role="group" aria-label="Agrupar poemas">
+      <button data-lib="grouping" data-mode="all" aria-pressed="${!ui.grouped}">Todos los poemas</button>
+      <button data-lib="grouping" data-mode="folders" aria-pressed="${ui.grouped}">Por folio</button>
+    </div><div class="catalog-search">
+      <label>${icon('M18 10a8 8 0 1 1-16 0 8 8 0 0 1 16 0m-2 6 6 6')}<input id="poem-search" type="search" aria-label="Buscar poemas" placeholder="Buscar título o verso" value="${h(state.query)}"></label>
+      <button data-lib="filters" aria-pressed="${!!state.tags.length||scope==='none'}">${icon('M3 7h8m4 0h6M3 17h3m4 0h11M11 4v6M8 14v6')}<span>${h(filter)}</span></button>
+      <button data-lib="book" ${!marked&&!count?'disabled':''}>Preparar poemario</button>
+    </div>
+    <div class="table-status">
+      ${marked||ui.selecting?`<button data-lib="clear-checks">Cancelar</button>
+      <strong>${amount(marked,'marcado','marcados')}</strong>
+      <button class="primary" data-lib="selection-menu" ${marked?'':'disabled'}>Acciones</button>`:
+      `${ui.grouped?'<button class="create-folder" data-lib="folio-new">＋ Crear folio</button>':`<span>${amount(count,'poema','poemas')}</span>`}
+      <button data-lib="sort-menu">${icon('M5 19V5L2 8m3-3 3 3M12 6h10M12 12h7M12 18h4')}Ordenar</button>
+      <button data-lib="start-checks">Seleccionar</button>`}
+    </div>`;
+  }
+  function tableDetail(p,v){
+    if(!p)return '';
+    const source=tableSource(p);
+    const others=folios.groups().filter(f=>f.tag&&f.id!==source.id&&p.tags.includes(f.tag));
+    return `<section class="library-inspector" aria-label="Poema y versiones">
+      <div class="preview-heading">
+        <button data-lib="back-list">← Tabla</button>
+        <span>${amount(p.versions.length,'versión','versiones')}</span>
+        <button data-lib="poem-menu" aria-label="Opciones del poema">•••</button>
+      </div>
+      <h2>${h(p.title)}</h2>
+      <div class="preview-actions">
+        <select aria-label="Versión del poema" id="library-version">${renderVersionSelectOptions(p.versions,v.id,ver=>label(ver)+' · '+date(ver))}</select>
+        <button class="primary" data-lib="open-version">Ir al taller ↗</button>
+      </div>
+      <div class="poem-tools">
+        <button data-lib="table-move">${icon('M3 9V5h7l2 2h9v13H3v-4 M2 12h12m-4-4 4 4-4 4')}${source.tag?'Mover o copiar':'Agregar a folio'}</button>
+        <button data-lib="sheet-delete">${icon('M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7')}Borrar</button>
+      </div>
+      <div class="library-poem-preview">${poemBlocks(v.poemText).map(b=>b.type==='quote'?`<blockquote>${h(b.lines.join('\n'))}</blockquote>`:`<div class="verse">${h(b.lines[0])||'&nbsp;'}</div>`).join('')}</div>
+      <div class="preview-tags">
+        <span>${source.tag?'En «'+h(source.name)+'»':p.tags.length?'En estos folios':'Sin folio'}</span>
+        <button data-lib="format-version">Dar formato</button>
+      </div>
+      ${others.length?`<div class="related-folders">${source.tag?'<small>También en</small>':''}
+        ${others.map(f=>`<button data-lib="locate-poem" data-value="${h(f.id)}">${folioThumbnail(f)}${h(f.name)}</button>`).join('')}
+      </div>`:''}
+      ${p.tags.length>1?'<p class="shared-note">El texto y la versión se comparten en todos los folios.</p>':''}
+      <details class="catalog-history"><summary>Historial de versiones · ${p.versions.length}</summary>
+        <label class="check"><input type="checkbox" data-check-all-versions ${p.versions.every(v=>ui.checkedVersions.includes(versionKey(p.id,v.id)))?'checked':''}>Marcar todas las de este poema</label>
+        ${ui.checkedVersions.length?`<div class="actions"><span>${ui.checkedVersions.length} en la biblioteca</span>
+          <button data-lib="export-versions">Descargar marcadas</button><button data-lib="delete-versions">Borrar marcadas</button></div>`:''}
+        ${sortPoemVersions(p.versions).reverse().map(ver=>`<div class="library-version-row">
+          <input type="checkbox" data-check-version="${h(versionKey(p.id,ver.id))}" aria-label="Seleccionar ${h(label(ver))}" ${ui.checkedVersions.includes(versionKey(p.id,ver.id))?'checked':''}>
+          <button data-lib="show-version" data-version="${h(ver.id)}" aria-pressed="${ver.id===v.id}"><strong>${h(label(ver))}</strong>
+          <span>${date(ver)} · ${ver.kind==='autosave'?'Borrador':'Guardada'}${v.id===ver.id?' · En pantalla':''}</span></button>
+          <button data-lib="version-menu" data-version="${h(ver.id)}" aria-label="Opciones de ${h(label(ver))}">•••</button>
+        </div>`).join('')}
+        <div class="actions"><button data-lib="export-poem">Descargar historial</button><button data-lib="compress-one">Comprimir</button></div>
+      </details></section>`;
+  }
+  function renderHtml(){
+    if(ui.tab==='poems'&&ui.revealGroup&&ui.grouped){
+      state.query='';state.tags=[];ui.tableFolio=null;
+      expanded.set(ui.revealGroup,true);
+    }
     const poems=sortPoemsByLastUpdate(allPoems()),allTags=tagCatalog(state.data,poems),q=state.query.trim().toLocaleLowerCase('es');
+    folios.refresh(allTags,poems);
     const validVersionKeys=new Set(poems.flatMap(p=>p.versions.map(v=>versionKey(p.id,v.id))));ui.checkedVersions=ui.checkedVersions.filter(key=>validVersionKeys.has(key));
-    const filtered=poems.filter(p=>(!q||(p.title+' '+p.versions.map(v=>label(v)+' '+v.poemText).join(' ')).toLocaleLowerCase('es').includes(q))&&(!state.tags.length||(state.tagMode==='all'?state.tags.every(t=>p.tags.includes(t)):state.tags.some(t=>p.tags.includes(t)))));
+    ui.sort??='index';
+    const filterKey=JSON.stringify([state.tags,state.tagMode,state.query,ui.tableFolio,ui.sort,ui.desc]);
+    if(filterKey!==ui.filterKey){filteredExpansion.clear();ui.tableScroll=0;ui.tableLeft=0;ui.filterKey=filterKey}
+    const scope=state.tags.length===1?'tag:'+state.tags[0]:(!state.tags.length&&ui.tableFolio==='none'?'none':'all');
+    activeFolio=folios.groups().find(f=>f.id===scope)||folios.groups().find(f=>f.id==='all');
+    const matches=(p,v)=>(p.title+' '+label(v)+' '+v.poemText).toLocaleLowerCase('es').includes(q);
+    const filtered=activeFolio.rows.filter(p=>(!q||p.versions.some(v=>matches(p,v)))&&(!state.tags.length||(state.tagMode==='all'?state.tags.every(t=>p.tags.includes(t)):state.tags.some(t=>p.tags.includes(t)))));
+    if(ui.tab==='poems'){
+      const order=new Map(activeFolio.rows.map((p,i)=>[p.id,i]));
+      const rows=filtered.map(poem=>{
+        const latest=activeVersion(poem);
+        const section=activeFolio.sections[activeFolio.sectionOf.get(poem.id)]?.name;
+        return {poem,index:order.get(poem.id),section,title:poem.title,verses:countLines(latest.poemText).verses,
+          versions:poem.versions.length,date:Date.parse(latest.savedAt)||0,latest};
+      });
+      rows.sort(compareRows);
+      tableRows=rows;
+    }
     state.checked=state.checked.filter(id=>poems.some(p=>p.id===id));
-    if(!filtered.some(p=>p.id===ui.poemId)){ui.poemId=filtered[0]?.id||'';ui.versionId='latest';}
-    const p=selected(),v=p&&chosen(p),trash=trashEntries(),s=ui.settings;
-    return heading('BIBLIOTECA DEL TALLER','Tus poemas, con toda su historia.','Organizá etiquetas, revisá versiones y prepará archivos desde un solo lugar.',`<button data-lib="import">Importar Markdown</button><button data-lib="settings">Preferencias</button><button class="primary" data-action="new-poem">+ Nuevo poema</button>`)+
-    `<div class="library-overview"><span><strong>${poems.length}</strong> poemas</span><span><strong>${poems.reduce((n,p)=>n+p.versions.length,0)}</strong> versiones</span><span><strong>${allTags.length}</strong> etiquetas</span><button data-lib="tab" data-tab="trash" class="${ui.tab==='trash'?'active':''}">Papelera · ${trash.length}</button><button data-lib="tab" data-tab="poems" class="${ui.tab==='poems'?'active':''}">Mis poemas</button></div>`+
-    (ui.tab==='trash'?renderTrash(trash):
-    `<div class="toolbar library-toolbar"><input id="poem-search" type="search" aria-label="Buscar poemas" placeholder="Buscar poemas, versiones o palabras…" value="${h(state.query)}"><select id="tag-mode" aria-label="Modo de filtro"><option value="all" ${state.tagMode==='all'?'selected':''}>Todas las etiquetas</option><option value="any" ${state.tagMode==='any'?'selected':''}>Cualquiera de las etiquetas</option></select><button data-action="manage-tags">Crear / gestionar etiquetas</button></div><div class="filters"><button class="chip ${!state.tags.length?'active':''}" data-action="clear-tags">Todos</button>${allTags.map(t=>`<button class="chip ${state.tags.includes(t)?'active':''}" data-action="filter-tag" data-tag="${h(t)}" style="${tagStyle(state.data,t)}" aria-pressed="${state.tags.includes(t)}">${h(t)} · ${poems.filter(p=>p.tags.includes(t)).length}</button>`).join('')}</div><div class="library-bulk"><label class="check"><input type="checkbox" data-lib-all ${filtered.length&&filtered.every(p=>state.checked.includes(p.id))?'checked':''}>Seleccionar visibles</label><span>${state.checked.length?state.checked.length+' seleccionados':filtered.length+' poemas'}</span><div class="actions"><button data-action="bulk-tags" ${state.checked.length?'':'disabled'}>Etiquetar</button><button data-lib="export-selection" ${state.checked.length?'':'disabled'}>Descargar</button><button data-lib="compress-selection" ${state.checked.length?'':'disabled'}>Comprimir</button><button data-lib="delete-selection" ${state.checked.length?'':'disabled'}>A papelera</button></div></div><div class="library-split"><section class="library-list" aria-label="Poemas de la biblioteca">${filtered.map(p=>{const latest=latestVersion(p),color=p.displayColor||p.color||s.colors?.[p.title]||'#205EA6';return `<article class="poem-card library-row ${p.id===ui.poemId?'selected':''}" style="--row-color:${/^#[\da-f]{6}$/i.test(color)?color:'#205EA6'}"><input type="checkbox" aria-label="Seleccionar ${h(p.title)}" data-check-poem="${h(p.id)}" ${state.checked.includes(p.id)?'checked':''}><button class="library-row-main" data-lib="select" data-id="${h(p.id)}" aria-pressed="${p.id===ui.poemId}"><span class="library-row-title"><span class="poem-color-dot" aria-hidden="true"></span>${h(p.title)}</span><span class="tag-row">${tags(p.tags)}</span><span class="library-row-meta">${p.versions.length} versiones · ${countLines(latest.poemText).verses} versos · ${date(latest)} ${p.demo?'· Ejemplo':''}</span></button><button data-action="edit-poem" data-id="${h(p.id)}" class="library-row-open" title="Abrir ${h(p.title)} en Escandidor" aria-label="Abrir ${h(p.title)} en Escandidor">↗</button></article>`;}).join('')||'<div class="empty">No hay poemas que coincidan con estos filtros.</div>'}</section><section class="library-inspector" aria-label="Poema y versiones">${p?`<div class="library-inspector-head"><div><p class="eyebrow">${p.local?'POEMA GUARDADO':'POEMA DE EJEMPLO'}</p><h2>${h(p.title)}</h2></div><div class="actions"><button data-lib="rename-poem">Renombrar</button><button data-lib="delete-one" aria-label="Enviar poema a la papelera">Borrar poema</button></div></div><div class="library-inspector-tags"><span class="tag-row">${tags(p.tags)}</span><button data-action="edit-tags" data-id="${h(p.id)}" class="quiet small">Agregar etiquetas</button><button data-lib="appearance" class="quiet small">Color y fuente</button></div><div class="library-preview-bar"><label>Versión a revisar<select id="library-version"><option value="latest" ${ui.versionId==='latest'?'selected':''}>Última versión · automática</option>${renderVersionSelectOptions(p.versions,ui.versionId,v=>`${label(v)} · ${date(v)}`)}</select></label><button class="primary" data-lib="open-version">Abrir en Escandidor ↗</button></div><div class="library-poem-preview">${poemBlocks(v.poemText).map(b=>b.type==='quote'?`<blockquote>${h(b.lines.join('\n'))}</blockquote>`:`<div class="verse">${h(b.lines[0])||'&nbsp;'}</div>`).join('')}</div><div class="library-downloads"><span>${countLines(v.poemText).verses} versos · ${countLines(v.poemText).quotes} líneas de cita</span><div class="actions"><button data-lib="download-version" data-format="md">MD</button><button data-lib="download-version" data-format="docx">DOCX</button><button data-lib="download-version" data-format="pdf">PDF</button></div></div><div class="library-version-heading"><h3>Historial de versiones</h3><div class="actions"><button data-lib="export-poem">Descargar historial</button><button data-lib="compress-one">Comprimir</button></div></div><p class="hint">Revisar o renombrar una versión no cambia el texto. Para escribir, abrila en Escandidor.</p><div class="library-version-selection"><label class="check"><input type="checkbox" data-check-all-versions ${p.versions.every(v=>ui.checkedVersions.includes(versionKey(p.id,v.id)))?'checked':''}>Seleccionar todas las versiones de este poema</label><span class="small muted">${ui.checkedVersions.length} versiones marcadas en la biblioteca</span><div class="actions"><button data-lib="export-versions" ${ui.checkedVersions.length?'':'disabled'}>Descargar marcadas</button><button data-lib="delete-versions" ${ui.checkedVersions.length?'':'disabled'}>Borrar marcadas</button></div></div><div class="library-versions">${sortPoemVersions(p.versions).reverse().map(ver=>`<div class="library-version-row"><input type="checkbox" data-check-version="${h(versionKey(p.id,ver.id))}" aria-label="Seleccionar ${h(label(ver))}" ${ui.checkedVersions.includes(versionKey(p.id,ver.id))?'checked':''}><div><strong>${h(label(ver))}</strong><span>${date(ver)} · ${ver.kind==='autosave'?'Borrador automático':'Guardada'} ${latestVersion(p).id===ver.id?'· Última':''}</span></div><div class="actions"><button data-lib="show-version" data-version="${h(ver.id)}">Ver</button><button data-lib="open-row-version" data-version="${h(ver.id)}">Abrir</button><button data-lib="download-row-version" data-version="${h(ver.id)}" data-format="md">MD</button><button data-lib="download-row-version" data-version="${h(ver.id)}" data-format="pdf">PDF</button><button data-lib="rename-version" data-version="${h(ver.id)}">Renombrar</button><button data-lib="delete-version" data-version="${h(ver.id)}" aria-label="Enviar ${h(label(ver))} a la papelera">×</button></div></div>`).join('')}</div>`:'<div class="empty">Seleccioná un poema para revisar su historia.</div>'}</section></div>`);
+    if(ui.tab!=='folios'&&!filtered.some(p=>p.id===ui.poemId)){ui.detailFolio=null;ui.detail=false;ui.poemId=filtered[0]?.id||'';ui.versionId='latest';}
+    const p=selected();
+    if(ui.tab==='poems'&&p&&q&&(ui.searchTerm!==q||ui.searchPoem!==p.id)){
+      const active=activeVersion(p);
+      const match=matches(p,active)?active:sortPoemVersions(p.versions).reverse().find(v=>matches(p,v));
+      ui.versionId=match?.id||'latest';
+    }else if(ui.searchTerm&&!q)ui.versionId='latest';
+    ui.searchTerm=q;ui.searchPoem=p?.id;
+    const v=p&&chosen(p),trash=trashEntries();
+    const views=[
+      ['folios','Folios','M3 4h6l2 3h10v13H3z M3 10h18'],
+      ['poems','Tabla','M3 4h18v16H3z M3 9h18 M3 14h18 M9 9v11'],
+      ['format','Formato','M4 8V4h16v4 M12 4v16 M8 20h8']
+    ];
+    return `<header class="catalog-head">
+      <h1>Biblioteca</h1>
+      <nav aria-label="Vistas de biblioteca">${views.map(([id,name,path])=>`<button data-lib="tab" data-tab="${id}" aria-pressed="${ui.tab===id}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${path}"/></svg>${name}</button>`).join('')}</nav>
+      <details class="catalog-menu"><summary>＋ Nuevo</summary><div>
+        <button data-action="new-poem">Nuevo poema</button>
+        <button data-lib="folio-new">Nuevo folio</button>
+        <button data-lib="import">Importar Markdown</button>
+      </div></details>
+      <details class="catalog-menu"><summary aria-label="Opciones de biblioteca">${icon('M4 12h.1M12 12h.1M20 12h.1')}</summary><div>
+        ${ui.tab==='poems'?'<button data-lib="book" class="phone-book">Preparar poemario</button>':''}
+        <button data-action="manage-tags">Gestionar folios</button>
+        <button data-lib="settings">Preferencias</button>
+        <button data-lib="tab" data-tab="trash">Papelera · ${trash.length}</button>
+        <button class="catalog-links" data-lib="resources">Comunidad y recursos</button>
+      </div></details>
+    </header>`+
+    (ui.tab==='format'?`<div class="format-picker"><h2>Dar formato</h2><p>Elegí un poema para ajustar el título, el texto y la página.</p>
+      <input id="poem-search" type="search" placeholder="Buscar un poema…" aria-label="Buscar un poema" value="${h(state.query)}">
+      ${poems.filter(p=>p.title.toLocaleLowerCase('es').includes(q)).map(p=>`<button data-lib="format-poem" data-id="${h(p.id)}"><strong>${h(p.title)}</strong><small>${countLines(activeVersion(p).poemText).verses} versos</small>›</button>`).join('')||'<p>No hay poemas para mostrar.</p>'}
+    </div>`:
+ui.tab==='folios'?folios.html():ui.tab==='trash'?renderTrash(trash):
+    `<div class="catalog-table ${ui.detail&&p?'reading-detail':''} ${ui.selecting||state.checked.length?'selecting':''}">
+      ${tableTools(scope)}
+      <div class="library-split">${ui.grouped?groupedList(scope):renderTable(tableRows)}${ui.grouped&&!ui.detailFolio?'':tableDetail(p,v)}</div>
+    </div>`);
   }
   function renderTrash(entries){return `<section class="panel library-trash"><div class="row"><div><h2>Papelera</h2><p class="muted small">Recuperá poemas y versiones eliminados.</p></div><button data-lib="empty-trash" ${entries.length?'':'disabled'}>Vaciar papelera</button></div><label class="check"><input id="library-cleanup" type="checkbox" ${ui.settings.autoCleanup!==false?'checked':''}>Limpieza automática después de 30 días</label><p class="hint">${Math.ceil((ui.settings.trashUsedBytes||0)/1024)} / 512 KB de archivos locales. Límite: 10 copias. Las copias de ejemplo están separadas.</p>${entries.map((g,i)=>`<div class="library-trash-row"><div><h3>${h(g.title)}</h3><p class="small muted">${g.versions.length} versiones · ${new Date(g.deletedAt).toLocaleDateString('es-UY')}${g.demo?' · Ejemplo':''}</p></div><button data-lib="restore" data-index="${i}">Restaurar</button></div>`).join('')||'<div class="empty">La papelera está vacía.</div>'}</section>`;}
   function samplePoem(p){return state.data.poems.find(d=>d.id===p.id&&!d.linkedLocalId);}
@@ -59,19 +256,174 @@ export function createLibrary({state,allPoems,persist,showDialog,toast,command,o
     }
     persist();render();
   }
-  function confirm(action,poems,extra={},permanent=false){ui.confirmation={action,poems:poems.map(p=>p.id),extra};showDialog(permanent?'Vaciar papelera':'Enviar a la papelera',`<p>${permanent?'Se eliminarán definitivamente las copias de la papelera.':`Se guardará una copia recuperable de ${extra.entries?extra.entries.length+' versiones':extra.versionId?'esta versión':poems.length+' poemas'}. Las entregas ya registradas conservarán su texto.`}</p><div class="form-foot"><button data-action="close">Cancelar</button><button class="primary" data-lib="confirm-delete">${permanent?'Vaciar definitivamente':'Enviar a la papelera'}</button></div>`);}
+  function confirm(action,poems,extra={},permanent=false){ui.confirmation={action,poems:poems.map(p=>p.id),extra};showDialog(permanent?'¿Vaciar la papelera?':'Enviar a la papelera',`<p>${permanent?`Vas a eliminar definitivamente ${amount(trashEntries().length,'elemento','elementos')} de la papelera. Esta acción no se puede deshacer.`:`Se guardará una copia recuperable de ${extra.entries?extra.entries.length+' versiones':extra.versionId?'esta versión':poems.length===1?'«'+h(poems[0].title)+'» con todas sus versiones':poems.length+' poemas'}. Las entregas ya registradas conservarán su texto.`}</p><div class="form-foot"><button data-action="close">Cancelar</button><button class="primary" data-lib="confirm-delete">${permanent?'Vaciar definitivamente':'Enviar a la papelera'}</button></div>`);}
   async function exportEntries(entries,format){
     if(format==='pdf'){await downloadLibraryPdf(entries);return;}
     if(format==='md'){downloadFile(safeName(entries.length===1?entries[0].poem.title:'seleccion')+'.md',buildHistoryMarkdown(entries.map(e=>({poemKey:e.poem.id,title:e.poem.title,version:e.version}))),'text/markdown;charset=utf-8');return;}
     const c={name:'Biblioteca · Mesa de Poesía',profile:{font:'Times New Roman',size:12,lineSpacing:1.5,paper:'A4',margin:2.5,cover:false,newPage:true,numbered:true,quoteItalic:true,pseudonym:'',workTitle:entries.length===1?entries[0].poem.title:'Selección de poemas'}};
     if(format==='docx')downloadFile(safeName(c.profile.workTitle)+'.docx',buildDocx(c,entries));else printDocument(c,entries);
   }
+  function tableSource(p){
+    const groups=folios.groups();
+    if(activeFolio.id!=='all')return activeFolio;
+    return (ui.grouped&&groups.find(f=>f.id===ui.detailFolio&&(!state.tags.length||state.tags.includes(f.tag))&&f.rows.some(row=>row.id===p.id)))||activeFolio;
+  }
   async function click(button){
     const action=button.dataset.lib,p=selected(),picked=allPoems().filter(p=>state.checked.includes(p.id));
     try{
-      if(action==='tab'){ui.tab=button.dataset.tab;render();return;}
-      if(action==='select'){ui.poemId=button.dataset.id;ui.versionId='latest';render();return;}
-      if(action==='show-version'){ui.versionId=button.dataset.version;render();return;}
+      if(action==='grouping'){
+        ui.grouped=button.dataset.mode==='folders';ui.detail=false;ui.detailFolio=null;ui.tableScroll=0;
+        render();return;
+      }
+      if(action.startsWith('folio-'))return await folios.action(action.slice(6),button.dataset.value);
+      if(action==='sheet-history'&&p){
+        const selectedId=chosen(p).id;
+        const versions=sortPoemVersions(p.versions).reverse();
+        showDialog('Historial',`<div class="sheet-history"><h3>${h(p.title)}</h3>
+          ${versions.map((v,i)=>`<button data-lib="folio-version" data-value="${h(v.id)}" aria-pressed="${v.id===selectedId}">
+            <strong>${h(label(v))}</strong><small>${date(v)}${i===0?' · Última':''}${v.id===selectedId?' · En pantalla':''}</small>
+            <span>${h(v.poemText.slice(0,240))}</span></button>`).join('')}
+          <p class="hint">La versión elegida se usa en todos los folios. El historial se conserva.</p></div>`);
+        return;
+      }
+      if(action==='locate-poem'&&p){
+        ui.grouped=true;ui.detailFolio=button.dataset.value;ui.revealGroup=ui.detailFolio;
+        ui.detail=true;render();return;
+      }
+      if(action==='table-move'&&p){
+        folios.moveSheet(p,tableSource(p));return;
+      }
+      if(action==='sheet-delete'&&p){
+        const f=ui.tab==='poems'?tableSource(p):folios.current();
+        const table=ui.tab==='poems';
+        const removable=f.tag?[f]:folios.groups().filter(group=>group.tag&&p.tags.includes(group.tag));
+        showDialog(table?'Borrar poema':removable.length?'Quitar hoja':'Enviar a la papelera',`<div class="sheet-delete"><h3>${h(p.title)}</h3>
+          ${removable.length?`<p>Al quitar la hoja, el poema se conserva en la biblioteca.</p>
+          ${removable.map(group=>`<button data-lib="folio-remove-here" data-value="${h(group.id)}">Quitar solo de «${h(group.name)}»</button>`).join('')}`:
+          `<p>Podés recuperar el poema y sus versiones desde la papelera.</p>`}
+          ${table&&removable.length?'<button class="trash-everywhere" data-lib="delete-one">Borrar de todos los folios y la biblioteca</button>':
+            !removable.length?`<button data-lib="sheet-trash" data-id="${h(p.id)}">Enviar a la papelera</button>`:''}
+          <button data-action="close">Cancelar</button></div>`);
+        return;
+      }
+      if(action==='sheet-trash'&&p&&p.id===button.dataset.id){
+        button.disabled=true;
+        try{await mutate('delete-poems',[p],{confirmed:true});document.querySelector('#modal').close();toast('Poema enviado a la papelera.')}
+        finally{button.disabled=false}
+        return;
+      }
+      const close=()=>document.querySelector('#modal').close();
+      if(button.closest('.table-actions'))close();
+      if(action==='reset-search'){
+        state.query='';state.tags=[];ui.tableFolio=null;render();return;
+      }
+      if(action==='filters'){
+        showDialog('Filtrar por folio',`<form id="library-filters"><div class="table-actions">
+          <button type="button" data-lib="scope" data-value="all">Todos los poemas</button>
+          <button type="button" data-lib="scope" data-value="none">Sin folio</button></div>
+          <div class="filter-list">${folios.groups().filter(f=>f.tag).map(f=>`<label><input type="checkbox" name="folio" value="${h(f.tag)}" ${state.tags.includes(f.tag)?'checked':''}>${h(f.name)}<small>${f.rows.length}</small></label>`).join('')}</div>
+          ${folios.groups().some(f=>f.tag)?`<label class="filter-mode">Al elegir varios folios<select name="mode">
+            <option value="all" ${state.tagMode==='all'?'selected':''}>En todos los elegidos</option>
+            <option value="any" ${state.tagMode==='any'?'selected':''}>En cualquiera de ellos</option>
+          </select></label><div class="form-foot"><button type="submit" class="primary">Aplicar filtro</button></div>`:''}</form>`);
+        return;
+      }
+      if(action==='scope'){state.tags=[];ui.tableFolio=button.dataset.value;render();return;}
+      if(action==='sort-menu'){
+        showDialog('Ordenar poemas',`<div class="table-actions">${fields.map(([key,name])=>`<button data-lib="sort" data-field="${key}">${name}${ui.sort===key?(ui.desc?' ↓':' ↑'):''}</button>`).join('')}</div>`);
+        return;
+      }
+      if(action==='sort'){
+        const key=button.dataset.field;
+        ui.desc=ui.sort===key?!ui.desc:key==='date';
+        ui.sort=key;render();return;
+      }
+      if(action==='version-menu'&&p){
+        const ver=p.versions.find(v=>v.id===button.dataset.version);
+        if(!ver)return;
+        const id=h(ver.id);
+        showDialog(label(ver),`<div class="table-actions">
+          <button data-lib="open-row-version" data-version="${id}">Abrir en el taller</button>
+          <button data-lib="rename-version" data-version="${id}">Renombrar versión</button>
+          <button data-lib="download-row-version" data-version="${id}" data-format="md">Descargar Markdown</button>
+          <button data-lib="download-row-version" data-version="${id}" data-format="pdf">Descargar PDF</button>
+          <button data-lib="delete-version" data-version="${id}">Enviar versión a la papelera</button>
+        </div>`);return;
+      }
+      if(action==='poem-menu'&&p){
+        showDialog(p.title,`<div class="table-actions">
+          <button data-lib="rename-poem">Renombrar</button>
+          <button data-lib="appearance">Color y fuente</button>
+          <button data-lib="download-version" data-format="docx">Descargar Word</button>
+          <button data-lib="download-version" data-format="pdf">Descargar PDF</button>
+          <button data-lib="download-version" data-format="md">Descargar Markdown</button>
+          </div>`);
+        return;
+      }
+      if(action==='start-checks'){ui.selecting=true;render();return;}
+      if(action==='selection-menu'){
+        const hidden=picked.length-tableRows.filter(r=>state.checked.includes(r.poem.id)).length;
+        showDialog(amount(picked.length,'poema','poemas'),`${hidden?'<p>La selección incluye '+hidden+' fuera del filtro actual.</p>':''}<div class="table-actions">
+          <button data-lib="book">Preparar poemario</button><button data-action="bulk-tags">Asignar folios</button>
+          <button data-lib="export-selection">Descargar</button><button data-lib="compress-selection">Comprimir versiones</button>
+          <button data-lib="delete-selection">Enviar a la papelera</button></div>`);return;
+      }
+      if(action==='back-list'){
+        const keyboard=button.matches(':focus-visible');
+        ui.detail=false;render();window.scrollTo({top:ui.listY||0,behavior:'instant'});
+        if(keyboard)document.querySelector('.library-row.selected .library-row-main')?.focus({preventScroll:true});return;
+      }
+      if(action==='prepare-folio'){
+        const folio=folios.current();
+        prepareBook({poems:folio.rows,folio,state,showDialog,persist,render});return;
+      }
+      if(action==='book'){
+        const rows=state.checked.length?tableRows.filter(r=>state.checked.includes(r.poem.id)):tableRows;
+        if(state.checked.length>rows.length){
+          toast('Hay poemas marcados fuera del filtro. Limpiá los filtros o la selección para continuar.');return;
+        }
+        prepareBook({poems:rows.map(r=>r.poem),folio:activeFolio,state,showDialog,persist,render});return;
+      }
+      if(action==='clear-checks'){ui.selecting=false;state.checked=[];render();return;}
+      if(action==='resources'){
+        showDialog('Comunidad y recursos',document.querySelector('.sidebar-resources').innerHTML.replace(/<summary[\s\S]*?<\/summary>/,''));
+        return;
+      }
+      if(action==='format-poem'||action==='format-version'){
+        const target=action==='format-poem'?allPoems().find(row=>row.id===button.dataset.id):p;
+        const group=action==='format-poem'?folios.groups().find(f=>f.id==='all'):tableSource(p);
+        openEditor(target,action==='format-poem'?activeVersion(target).id:chosen(target).id,
+          folios.layoutTarget(group,target.id));
+        return;
+      }
+      if(action==='tab'&&(ui.tab==='format'||button.dataset.tab==='format'))state.query='';
+      if(action==='tab'){ui.detail=false;ui.selecting=false;folios.close();ui.tab=button.dataset.tab;render();return;}
+      if(action==='select'){
+        const keyboard=button.matches(':focus-visible');
+        if((ui.selecting||state.checked.length)&&matchMedia('(max-width:760px)').matches){
+          button.closest('tr').querySelector('input').click();return;
+        }
+        ui.detailFolio=button.closest('.table-folder')?.dataset.group;
+        ui.listY=window.scrollY;ui.detail=true;
+        ui.poemId=button.dataset.id;ui.versionId='latest';ui.searchPoem=null;render();
+        if(matchMedia('(max-width:1100px)').matches){
+          window.scrollTo({top:0,behavior:'instant'});
+          if(keyboard)document.querySelector('[data-lib=back-list]')?.focus({preventScroll:true});
+        }
+        return;
+      }
+      if(action==='show-version'){
+        selectVersion(p,button.dataset.version);render();
+        const preview=document.querySelector('.library-inspector');
+        if(preview){preview.scrollTop=0;if(matchMedia('(max-width:1100px)').matches)window.scrollTo({top:0,behavior:'instant'})}
+        return;
+      }
+      if(action==='open-zen'){openEditor(p,chosen(p).id,folios.design());return;}
+      if(action==='edit-row'){
+        const row=allPoems().find(item=>item.id===button.dataset.id);
+        if(row)openEditor(row,activeVersion(row).id);
+        return;
+      }
       if(action==='open-version'){openEditor(p,chosen(p).id);return;}
       if(action==='import'){document.querySelector('#library-import-file').click();return;}
       if(action==='download-version'){await exportEntries([{poem:p,version:chosen(p)}],button.dataset.format);return;}
@@ -79,7 +431,7 @@ export function createLibrary({state,allPoems,persist,showDialog,toast,command,o
       if(action==='download-row-version'){await exportEntries([{poem:p,version:p.versions.find(v=>v.id===button.dataset.version)}],button.dataset.format);return;}
       if(action==='export-versions'){ui.exportVersionKeys=[...ui.checkedVersions];showDialog('Descargar versiones seleccionadas',`<form id="library-versions-export-form"><label>Formato<select name="format"><option value="md">Markdown</option><option value="docx">DOCX</option><option value="pdf">PDF</option></select></label><p class="hint">${checkedVersions().length} versiones. Se incluyen únicamente las versiones marcadas.</p><div class="form-foot"><button type="button" data-action="close">Cancelar</button><button type="submit" class="primary">Descargar</button></div></form>`);return;}
       if(action==='delete-versions'){const entries=checkedVersions(),poems=[...new Map(entries.map(e=>[e.poem.id,e.poem])).values()];confirm('delete-versions',poems,{entries:entries.map(e=>({poemId:e.poem.id,versionId:e.version.id}))});return;}
-      if(action==='export-selection'||action==='export-poem'){const exporting=action==='export-poem'?[p]:picked;ui.exportPoemIds=exporting.map(p=>p.id);showDialog('Descargar poemas',`<form id="library-export-form"><label>Versiones<select name="scope"><option value="latest">Última versión de cada poema</option><option value="all">Todo el historial</option></select></label><label style="margin-top:15px">Formato<select name="format"><option value="md">Markdown</option><option value="docx">DOCX</option><option value="pdf">PDF</option></select></label><div class="form-foot"><span class="small muted">${exporting.length} poemas seleccionados</span><button type="submit" class="primary">Descargar</button></div></form>`);return;}
+      if(action==='export-selection'||action==='export-poem'){const exporting=action==='export-poem'?[p]:picked;ui.exportPoemIds=exporting.map(p=>p.id);showDialog('Descargar poemas',`<form id="library-export-form"><label>Versiones<select name="scope"><option value="latest">Versión elegida de cada poema</option><option value="all">Todo el historial</option></select></label><label style="margin-top:15px">Formato<select name="format"><option value="md">Markdown</option><option value="docx">DOCX</option><option value="pdf">PDF</option></select></label><div class="form-foot"><span class="small muted">${exporting.length} poemas seleccionados</span><button type="submit" class="primary">Descargar</button></div></form>`);return;}
       if(action==='rename-poem'||action==='rename-version'){const v=action==='rename-version'?p.versions.find(v=>v.id===button.dataset.version):null;ui.rename={action,poemId:p.id,versionId:v?.id};showDialog(v?'Nombre de la versión':'Título del poema',`<form id="library-rename-form"><label>${v?'Nombre':'Título'}<input name="value" required maxlength="80" value="${h(v?label(v):p.title)}"></label><div class="form-foot"><span class="small muted">Se conserva el contenido y la identidad.</span><button type="submit" class="primary">Guardar nombre</button></div></form>`);return;}
       if(action==='pick-color'){const input=document.querySelector('#library-appearance-form [name=color]');showPoemColorPicker({current:input.value,onAccept:color=>{input.value=color;}});return;}
       if(action==='appearance'||action==='settings'){const defaults=action==='settings';ui.appearance=defaults?'default':p.id;showDialog(defaults?'Preferencias de Biblioteca':'Apariencia del poema',`<form id="library-appearance-form">${defaults?'<button type="button" data-lib="appearance-preferences">Color y apariencia de toda la app →</button>':''}<div class="form-grid"><label>Color<button type="button" data-lib="pick-color">Elegir color</button><input name="color" type="hidden" value="${h(defaults?ui.settings.defaultColor||'#205EA6':p.color||ui.settings.colors?.[p.title]||'#205EA6')}"></label><label>Fuente<select name="font">${(ui.settings.fonts||[{value:'atkinson',label:'Atkinson Hyperlegible'},{value:'alegreya',label:'Alegreya'},{value:'open-dyslexic',label:'OpenDyslexic'}]).map(f=>`<option value="${h(f.value)}" ${(defaults?ui.settings.defaultFont:p.font||latestVersion(p).settings?.poemFont)===f.value?'selected':''}>${h(f.label)}</option>`).join('')}</select></label>${defaults?`<label class="check full"><input name="autoCompress" type="checkbox" ${ui.settings.autoCompress!==false?'checked':''}>Comprimir versiones automáticamente al guardar</label><button type="button" data-lib="sync" class="full">Comparar y sincronizar con la base local</button>`:''}</div><p class="hint">${defaults?'Los valores se aplican a los poemas nuevos.':'La fuente se guarda desde Escandidor como una versión del poema. El color es una preferencia de Biblioteca.'}</p><div class="form-foot"><button type="button" data-action="close">Cancelar</button><button type="button" data-lib="reset-color">${defaults?'Restablecer color por defecto':'Usar color por defecto'}</button><button type="submit" class="primary">Guardar preferencias</button></div></form>`);return;}
@@ -92,34 +444,78 @@ export function createLibrary({state,allPoems,persist,showDialog,toast,command,o
       if(action==='restore'){const g=trashEntries()[Number(button.dataset.index)];if(!g)return;
         if(g.demo){let p=state.data.poems.find(p=>p.id===g.poemId);if(!p){p={id:g.poemId,title:g.title,tags:g.tags||[],color:g.color,font:g.font,demo:true,versions:[]};state.data.poems.push(p);}const ids=new Set(p.versions.map(v=>v.id));p.versions.push(...g.versions.filter(v=>!ids.has(v.id)));state.data.libraryTrash.splice(g.index,1);}
         else {
-          await command({action:'restore',title:g.title,groupIndex:g.index,trashId:g.id});
+          const {restoredPoemId,restoredVersions}=await command({action:'restore',title:g.title,groupIndex:g.index,trashId:g.id});
           const versionIds=new Set(g.versions.map(v=>String(v.id)));
-          const actual=readEditorLibrary(poemStorage).find(p=>p.title===g.title&&p.versions.some(v=>versionIds.has(v.id)));
-          const recovery=(state.data.libraryRecovery||[]).find(r=>r.title===g.title&&r.versionIds.some(id=>versionIds.has(id)));
-          if(actual&&recovery){const linked=state.data.poems.find(p=>p.id===recovery.poemId);if(linked)linked.linkedLocalId=actual.id;
-            else {state.data.localTags[actual.id]=recovery.tags;for(const c of state.data.contests)for(const selection of c.selections)if(selection.poemId===recovery.poemId)selection.poemId=actual.id;}
-            state.data.libraryRecovery=state.data.libraryRecovery.filter(r=>r!==recovery);
-          }
-        }persist();render();toast('Copia restaurada.');return;}
+          const cloudId=g.poemId||g.versions[0]?.sourcePoemId;
+          const source=cloudId?'poem:'+cloudId:g.poemKey?'local:'+g.poemKey:null;
+          const recovery=(state.data.libraryRecovery||[]).find(r=>r.poemId===source||
+            (r.title===g.title&&r.versionIds.some(id=>versionIds.has(id))));
+          const actual=allPoems().find(p=>p.id===restoredPoemId||'local:'+p.sourceKey===restoredPoemId);
+          if(!actual)throw Error('No se pudo comprobar la restauración. Actualizá la biblioteca.');
+          restorePoemLinks(state.data,recovery?.poemId||source,actual.id,recovery?.tags,restoredVersions);
+          if(recovery)state.data.libraryRecovery=state.data.libraryRecovery.filter(r=>r!==recovery);
+        }if(persist()){render();toast('Copia restaurada.');}return;}
     }catch(error){toast(error.message);}
   }
   async function change(target){
     if(target.hasAttribute('data-check-version')){const key=target.dataset.checkVersion;ui.checkedVersions=target.checked?[...new Set([...ui.checkedVersions,key])]:ui.checkedVersions.filter(k=>k!==key);render();return true;}
     if(target.hasAttribute('data-check-all-versions')){const p=selected(),keys=p.versions.map(v=>versionKey(p.id,v.id));ui.checkedVersions=target.checked?[...new Set([...ui.checkedVersions,...keys])]:ui.checkedVersions.filter(k=>!keys.includes(k));render();return true;}
-    if(target.id==='library-version'){ui.versionId=target.value;render();return true;}
-    if(target.hasAttribute('data-lib-all')){const ids=[...document.querySelectorAll('[data-check-poem]')].map(e=>e.dataset.checkPoem);state.checked=target.checked?[...new Set([...state.checked,...ids])]:state.checked.filter(id=>!ids.includes(id));render();return true;}
+    if(target.id==='library-version'){selectVersion(selected(),target.value);target.blur();render();return true;}
+    if(target.hasAttribute('data-lib-all')){const ids=[...target.closest('table').querySelectorAll('[data-check-poem]')].map(e=>e.dataset.checkPoem);state.checked=target.checked?[...new Set([...state.checked,...ids])]:state.checked.filter(id=>!ids.includes(id));render();return true;}
     if(target.id==='library-cleanup'){try{await command({action:'cleanup',value:target.checked});render();}catch(e){toast(e.message);}return true;}
     if(target.id==='library-import-file'){const file=target.files[0];if(!file)return true;try{await importer.open(file);}catch(e){toast(e.message);}finally{target.value='';}return true;}return false;
   }
   async function submit(form){
     if(!form.id.startsWith('library-'))return false;const data=new FormData(form);
     try{
+      if(form.id==='library-filters'){
+        state.tags=data.getAll('folio');state.tagMode=data.get('mode')||'all';ui.tableFolio=null;
+        document.querySelector('#modal').close();render();return true;
+      }
+      if(form.id==='library-layout-form'||form.id==='library-folio-form'||form.id==='library-move-form'){folios.submit(form);return true;}
       if(form.id==='library-rename-form'){const pending=ui.rename,p=allPoems().find(p=>p.id===pending.poemId),value=String(data.get('value')).trim();if(!value||value.toLocaleLowerCase('es')==='sin título')throw Error('Escribí un nombre válido.');await mutate(pending.action,[p],{value,versionId:pending.versionId});}
-      if(form.id==='library-export-form'){const entries=allPoems().filter(p=>(ui.exportPoemIds||state.checked).includes(p.id)).flatMap(p=>(data.get('scope')==='all'?p.versions:[latestVersion(p)]).map(version=>({poem:p,version})));await exportEntries(entries,data.get('format'));}
+      if(form.id==='library-export-form'){const entries=allPoems().filter(p=>(ui.exportPoemIds||state.checked).includes(p.id)).flatMap(p=>(data.get('scope')==='all'?p.versions:[activeVersion(p)]).map(version=>({poem:p,version})));await exportEntries(entries,data.get('format'));}
       if(form.id==='library-versions-export-form'){const keys=ui.exportVersionKeys||[],entries=allPoems().flatMap(poem=>poem.versions.filter(v=>keys.includes(versionKey(poem.id,v.id))).map(version=>({poem,version})));await exportEntries(entries,data.get('format'));}
       if(form.id==='library-appearance-form'){const value=data.get('color'),font=data.get('font');if(ui.appearance==='default'){await command({action:'default-color',value});await command({action:'default-font',value:font});await command({action:'auto-compress',value:data.has('autoCompress')});}else{const p=allPoems().find(p=>p.id===ui.appearance);await mutate('color',[p],{value});await mutate('font',[p],{value:font});}}
       document.querySelector('#modal').close();render();toast('Biblioteca actualizada.');
     }catch(e){toast(e.message);}return true;
   }
-  return {renderHtml,click,change,submit,importFile:importer.open};
+  document.addEventListener('click',event=>{
+    for(const menu of document.querySelectorAll('.catalog-menu[open]')){
+      if(!menu.contains(event.target)||event.target.closest('button'))menu.open=false;
+    }
+  });
+  document.addEventListener('keydown',event=>{
+    if(event.key==='Escape')for(const menu of document.querySelectorAll('.catalog-menu[open]')){
+      menu.open=false;menu.querySelector('summary').focus();
+    }
+  });
+  function mount(){
+    const history=document.querySelector('.catalog-history');
+    if(history){
+      history.open=ui.historyId===ui.poemId;
+      history.ontoggle=()=>{if(history.isConnected)ui.historyId=history.open?ui.poemId:null};
+    }
+    folios.mount();
+    const list=document.querySelector('.library-list');
+    if(list){
+      for(const folder of list.querySelectorAll('.table-folder')){
+        folder.ontoggle=()=>{if(folder.isConnected)(ui.searchTerm||state.tags.length||ui.tableFolio==='none'?filteredExpansion:expanded).set(folder.dataset.group,folder.open)};
+      }
+      for(const master of list.querySelectorAll('[data-lib-all]')){
+        const boxes=master.closest('table').querySelectorAll('[data-check-poem]');
+        const checked=Array.from(boxes).filter(box=>box.checked).length;
+        master.indeterminate=checked>0&&checked<boxes.length;
+      }
+      list.scrollTop=ui.tableScroll||0;
+      list.scrollLeft=ui.tableLeft||0;
+      if(ui.revealGroup){
+        const target=Array.from(list.querySelectorAll('.table-folder')).find(el=>el.dataset.group===ui.revealGroup);
+        target?.querySelector('summary').scrollIntoView({block:'nearest'});
+        ui.revealGroup=null;
+      }
+      list.onscroll=()=>{if(list.isConnected){ui.tableScroll=list.scrollTop;ui.tableLeft=list.scrollLeft}};
+    }
+  }
+  return {mount,renderHtml,click,change,submit,importFile:importer.open};
 }

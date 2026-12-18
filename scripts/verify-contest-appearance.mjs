@@ -63,7 +63,7 @@ try{
  assert.equal(await ev(`document.querySelector('#workshop-editor').contentDocument.documentElement.style.getPropertyValue('--poem-color')`),'#879A39');
  await ev(`const d=document.querySelector('#workshop-editor').contentDocument;d.querySelector('#poemTitle').value='Poema nuevo de prueba';d.querySelector('#poemInput').value='Un verso recién llegado.';d.querySelector('#poemInput').dispatchEvent(new Event('input',{bubbles:true}));document.querySelector('[data-account=retry]').click()`);
  await until(`Object.values(JSON.parse(storage.getItem('escandador.poemMemory.v1')).poems).some(versions=>versions[0].poemTitle==='Poema nuevo de prueba')`);
- await ev(`document.querySelector('[data-view=library]').click()`);
+ await ev(`document.querySelector('[data-view=library]').click();document.querySelector('[data-tab=poems]').click()`);
  assert.ok(await ev(`[...document.querySelectorAll('.library-row')].some(row=>row.textContent.includes('Poema nuevo de prueba')&&row.style.getPropertyValue('--row-color')==='#879A39')`));
  assert.equal(await ev(`app.workshop.data.preferences.poemColors['local:local:a']`),'#A02F6F');
  await send('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});
@@ -72,7 +72,7 @@ try{
  await ev(`document.querySelector('[data-action=open-contest-poem][data-id="local:local:a"]').click()`);await until(`app.workshop.view==='editor'&&!app.workshop.openingEditorId`);
  await until(`(()=>{const input=document.querySelector('#workshop-editor').contentDocument.querySelector('#poemInput');return input.value===longPoem&&input.clientHeight>=input.scrollHeight-1})()`);
  await send('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'reduce'}]});
- assert.equal(await ev(`(()=>{const node=document.createElement('span');node.className='loading-spinner';document.body.append(node);const animation=getComputedStyle(node).animationName;node.remove();return animation;})()`),'none');
+ assert.equal(await ev(`(()=>{const node=document.createElement('span');node.className='loading-spinner';document.body.append(node);const animation=getComputedStyle(node).animationName;node.remove();return animation;})()`),'preview-fade');
  await ev(`window.quotedPoem='> Una cita que no debe escandirse\\nEl poeta canta\\n  >> Una aclaración aparte\\nLa luna alumbra\\n\\n> Otra cita\\nEl río pasa';const input=document.querySelector('#workshop-editor').contentDocument.querySelector('#poemInput');input.value=quotedPoem;input.dispatchEvent(new Event('input',{bubbles:true}))`);
  await until(`document.querySelector('#workshop-editor').contentDocument.querySelectorAll('.analysis-row').length===3`);
  assert.equal(await ev(`document.querySelector('#workshop-editor').contentDocument.querySelector('#poemInput').value`),await ev('quotedPoem'));

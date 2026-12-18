@@ -1,3 +1,4 @@
+import {validFolios} from '../../../taller/folio-model.js';
 import {jsonResponse,errorResponse,requireUser} from '../../_lib/helpers.js';
 import {visualPreferences} from '../../../visual-preferences.js';
 const reply=(data,status=200)=>jsonResponse(data,{status,headers:{'Cache-Control':'no-store','Vary':'Cookie'}});
@@ -30,6 +31,10 @@ export async function onRequestPut({request,env}){
  if(assignments.length>3000||assignments.some(a=>a.key.length>200||!tags.includes(a.tag)))return errorResponse('Asignaciones inválidas.',400);
  const inputPrefs=data.preferences||{},poemColors=inputPrefs.poemColors||{},defaults=inputPrefs.defaults||{};if(Array.isArray(poemColors)||Object.entries(poemColors).some(([key,color])=>key.length>200||!/^#[\da-f]{6}$/i.test(color)))return errorResponse('Colores de poemas inválidos.',400);const cleanPrefs={poemColors};if(inputPrefs.defaults){if(typeof defaults.defaultFont!=='string'||defaults.defaultFont.length>80||!/^#[\da-f]{6}$/i.test(defaults.defaultColor||''))return errorResponse('Preferencias inválidas.',400);cleanPrefs.defaults={defaultFont:defaults.defaultFont,defaultColor:defaults.defaultColor,autoCompress:defaults.autoCompress!==false};}const prefs=JSON.stringify(cleanPrefs);if(prefs.length>200000)return errorResponse('Preferencias demasiado grandes.',400);
  if(inputPrefs.appearance){const p=inputPrefs.appearance;if(!/^#[\da-f]{6}$/i.test(p.color||'')||!['poem','workshop','all'].includes(p.scope)||typeof p.newPoems!=='boolean'||(p.since&&!Number.isFinite(Date.parse(p.since))))return errorResponse('Apariencia inválida.',400);cleanPrefs.appearance=visualPreferences(p);}
+ if(inputPrefs.folios!==undefined){
+   if(!validFolios(inputPrefs.folios))return errorResponse('Folios inválidos.',400);
+   cleanPrefs.folios=inputPrefs.folios;
+ }
  const storedPrefs=JSON.stringify(cleanPrefs);
  const db=env.escandidor_db,token=crypto.randomUUID();
  if(revision===0)await db.prepare('INSERT OR IGNORE INTO workshop_revisions(user_id) VALUES(?)').bind(user.id).run();

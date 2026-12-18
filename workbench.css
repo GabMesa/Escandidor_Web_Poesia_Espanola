@@ -148,7 +148,7 @@
 
 /* Focus has no counters or tool panels. The only command returns to the saved layout. */
 :root.workbench-shell.focus-writing body:has(#editor-host:not([hidden])){
-  & .topbar,& .sidebar,& .workshop-footer,& #writing-bar>:not([data-tool=exit]){display:none!important}
+  & .topbar,& .sidebar,& .workshop-footer,& .editor-workspace-heading,& #writing-bar>:not([data-tool=exit]){display:none!important}
   & #writing-bar{justify-content:flex-end;padding:12px 16px;background:var(--bg);box-shadow:none;border:0}
   & #writing-bar [data-tool=exit]{display:inline-flex;background:transparent;border:0;font-size:13px;color:var(--muted);flex:0 0 auto}
   & .workspace{max-width:1000px;padding:0 16px;margin:auto}
@@ -488,3 +488,14 @@
   background:transparent!important
 }
 :root.workbench.classic-analysis{background:transparent!important}
+
+:root.workbench.metric-demo[data-theme] body {
+  --surface:var(--bench-sheet); --bg:var(--bench-page); --text:var(--bench-ink);
+  --accent:var(--bench-accent); --line:var(--bench-rule); --muted:var(--bench-dim);
+}
+:root.workbench.metric-demo body #poemInput { min-height:210px; padding:16px 5%; }
+:root.workbench.metric-demo body .workspace { grid-template-columns:repeat(2,minmax(0,1fr)); }
+@media(max-width:760px){
+  :root.workbench.metric-demo body .workspace { grid-template-columns:minmax(0,1fr); }
+  :root.workbench.metric-demo body #poemInput { min-height:145px; font-size:17px; }
+}

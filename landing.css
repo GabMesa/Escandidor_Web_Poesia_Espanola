@@ -142,6 +142,7 @@ a:hover { text-decoration: underline; text-underline-offset: 5px; }
   .home .reading-list,.home .faq { grid-template-columns: 1fr; gap: 20px; padding-block: 42px; }
   .home .features { gap: 30px; padding-bottom: 44px; }
 }
+@keyframes landscape-fade { from { opacity:.72 } to { opacity:1 } }
 @keyframes unfold {
   from { clip-path: inset(0 18%); }
   to { clip-path: inset(0); }
@@ -168,7 +169,7 @@ a:hover { text-decoration: underline; text-underline-offset: 5px; }
   .home .publication-links { justify-content: flex-start; gap: 14px; }
 }
 @media(prefers-reduced-motion:reduce) {
-  .home:not([data-motion="on"]) :is(.canvas-window,.canvas-window img,.scansion blockquote > *) { animation: none; }
+  .home[data-motion="on"] :is(.canvas-window,.canvas-window img,.scansion blockquote > *) { animation-name: landscape-fade; }
 }
 @media(prefers-reduced-motion:reduce) { html:has(.home) { scroll-behavior: auto; } }
 

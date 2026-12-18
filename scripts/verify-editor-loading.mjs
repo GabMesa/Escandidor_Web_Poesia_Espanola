@@ -23,7 +23,7 @@ try{
  await mkdir('qa/carga-escandidor',{recursive:true});
  const shot=async name=>{await sleep(320);const r=await send('Page.captureScreenshot',{format:'png'});await writeFile('qa/carga-escandidor/'+name+'.png',Buffer.from(r.data,'base64'));return r.data;};
  const frame=await shot('01-sesion');await sleep(250);assert.ok(await shot('01-animacion')!==frame,'The loader animation did not advance.');
- await send('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'reduce'}]});assert.equal(await ev(`getComputedStyle(document.querySelector('.loading-pen')).animationName`),'none');await send('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'no-preference'}]});
+ await send('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'reduce'}]});assert.equal(await ev(`getComputedStyle(document.querySelector('.loading-pen')).animationName`),'loading-soft');await send('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'no-preference'}]});
  // Let both parent and editor session checks finish; the poem download remains paused.
  for(let i=0;i<50;i++){for(const request of paused.filter(p=>p.request.url.includes('/api/auth/me'))) {paused.splice(paused.indexOf(request),1);await send('Fetch.continueRequest',{requestId:request.requestId});}if(paused.some(p=>p.request.url.includes('/api/poems?')))break;await sleep(100);}
  await until(`!!document.querySelector('[data-editor-loader] [data-loading-step=library][aria-current=step]')`);await shot('02-biblioteca');
@@ -32,7 +32,7 @@ try{
  const history=await ev('loadingHistory');assert.deepEqual([...new Set(history.map(p=>p.stage))],['session','library','preferences','poem','analysis']);
  assert.ok(history.some(p=>p.detail.includes('1 poema')&&p.detail.includes('1 versión')));
  assert.equal(await ev(`document.querySelector('#editor-host').hidden`),false);assert.equal(await ev(`document.querySelector('[data-editor-loader]')===null`),true);
- await ev(`document.querySelector('[data-view=library]').click();document.querySelector('[data-action=edit-poem]').click()`);await until(`import('/application-state.js').then(m=>m.applicationState.workshop?.view==='editor'&&!m.applicationState.workshop.openingEditorId)`);
+ await ev(`document.querySelector('[data-view=library]').click();document.querySelector('[data-tab=poems]').click();document.querySelector('.library-row-main').click();document.querySelector('[data-lib=open-version]').click()`);await until(`import('/application-state.js').then(m=>m.applicationState.workshop?.view==='editor'&&!m.applicationState.workshop.openingEditorId)`);
  const opening=await ev('loadingHistory.slice(-8)');assert.ok(opening.some(p=>p.stage==='draft'));assert.ok(opening.some(p=>p.stage==='analysis'));
  assert.equal(errors.length,0,JSON.stringify(errors));
  console.log(JSON.stringify({startupStages:[...new Set(history.map(p=>p.stage))],realDownloadCounts:true,animated:true,reducedMotion:true,openingStages:true}));

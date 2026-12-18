@@ -1,0 +1,41 @@
+﻿<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Probar folios · Mesa de Poesía</title>
+<style>body{margin:0;background:#f2eee6;color:#223b38;font:16px/1.55 system-ui}main{max-width:570px;margin:7% auto;padding:24px}img{width:100%;height:190px;border-radius:10px;object-fit:cover}h1{font:42px Georgia;margin:18px 0}button{font:inherit;background:#235965;color:white;padding:12px 20px;cursor:pointer;border:0;border-radius:8px}a{color:#235965}button:disabled{opacity:.55}</style>
+<main><img src="/assets/zimmermann-pradera.jpg" alt=""><h1>Una biblioteca para probar</h1><p>Creá ocho poemas de ejemplo con dos versiones cada uno y cuatro folios en este navegador. Se guardarán como poemas locales. Si querés que desaparezcan al cerrar la ventana, usá una ventana privada.</p>
+<button id="start">Abrir biblioteca de ejemplo</button><p id="status" role="status"></p><a href="/taller/?view=library">Ir a mi biblioteca sin añadir ejemplos →</a></main>
+<script type="module">
+const variant=new URLSearchParams(location.search).get('v');
+const destination=variant==='grupos'?'/taller/?view=library&modo=tabla&agrupar=folios':variant==='tabla'?'/taller/?view=library&modo=tabla':variant==='6'?'/taller/?view=library&folio=all&hoja=1':/^[1-5]$/.test(variant)?'/prototipos-ui/hojas.html?v='+variant:'/taller/?view=library';
+const start=document.querySelector('#start'),status=document.querySelector('#status');
+start.onclick=async()=>{
+ start.disabled=true;
+ try{
+ if(!['localhost','127.0.0.1'].includes(location.hostname))throw Error('Esta prueba solo está disponible en el taller local.');
+ const me=await fetch('/api/auth/me',{cache:'no-store'});
+ if(!me.ok||(await me.json()).user)throw Error('Para probar los ejemplos, abrí este enlace en una ventana privada sin iniciar sesión.');
+ const {poemStorage:db}=await import('/poem-storage.js');
+ const key='escandador.poemMemory.v1',data=JSON.parse(db.getItem(key)||'{}');
+ if(localStorage.getItem('mesa.demo.folios')==='1'){location.replace(destination);return}
+ if(Object.keys(data.poems||{}).length||Object.keys(data.trash||{}).length||localStorage.getItem('escandador.workshop.v1:guest')||!['anonymous',null].includes(db.getItem('escandador.poemMemory.activeOwner.v1')))throw Error('Ya hay datos en este navegador. Para conservarlos por separado, abrí este enlace en una ventana privada nueva.');
+ const tags=['costa','nocturnos','primer libro','viajes'],localTags={},poems={};[
+['La orilla','El río dobla el cielo\ny lo guarda en un bote.\nUn remo, al retirarse,\nle devuelve la noche.',0,1,2],
+['Bajamar','Donde se fue el agua\nquedó temblando el sol.\nLa arena todavía\nrecuerda su rumor.',0,2],
+['Rambla sur','Cruzo la calle despacio.\nEl viento cruza primero.\nAl otro lado me espera\ncon mi bufanda en el suelo.',0,3],
+['Tren de madrugada','Un vidrio nos separa\nde la noche del campo.\nLa luna corre al lado\nsin perder un minuto.',1,2,3],
+['El patio','La sombra del limonero\nsigue creciendo de noche.\nQué larga se hizo la casa\ndesde que nadie la corre.',1,2],
+['El último ómnibus','Nadie toca el timbre.\nEl chofer conoce la parada\nde cada uno de nosotros.\n\nA veces pienso que nos lleva\ncomo quien devuelve los libros\na su lugar en la biblioteca.',1,3],
+['Casa en alquiler','Dejaron en la puerta\nla marca de dos alturas.\n\nEntre el lápiz y la fecha\ncreció una familia entera.',2],
+['Dos ventanas','En la casa de enfrente\ntambién llueve hacia adentro.']
+].forEach(([name,poemText,...ts],i)=>{const id='local:'+crypto.randomUUID();localTags['local:'+id]=ts.map(j=>tags[j]);poems[id]=[1,2].map(n=>({id:'sample-'+i+'-'+n,poemTitle:name,poemText:n===2?poemText:poemText.split('\n').slice(0,2).join('\n'),savedAt:new Date(Date.now()-i*86400000+n*500).toISOString(),versionNumber:n,label:n===1?'Primer apunte':'Revisión'}))});
+db.setItem(key,JSON.stringify({...data,schemaVersion:2,poems}));await db.flush();localStorage.setItem('escandador.workshop.v1:guest',JSON.stringify({schemaVersion:1,poems:[],contests:[],tagCatalog:tags,localTags,preferences:{folios:{background:'field',items:[
+ {id:'all',kind:'spiral',variant:0,image:'river',order:[]},
+ {id:'tag:primer libro',kind:'rings',variant:1,image:'trees',order:[],sections:[
+   {name:'La costa',ids:Object.keys(localTags).slice(0,2)},
+   {name:'La casa',ids:Object.keys(localTags).filter((_,i)=>[3,4,6].includes(i))}
+ ]},
+ {id:'tag:nocturnos',kind:'stitched',variant:1,image:'trees',order:[]}
+]}},tagColors:{}}));
+ localStorage.setItem('mesa.demo.folios','1');location.replace(destination);
+ }catch(e){status.textContent=e.message;start.disabled=false}
+};
+if(location.port==='8796')start.click();
+</script></html>

@@ -411,23 +411,28 @@ export function createCloudSync({
     else if (operation.type === 'compress') await syncCompression(operation.detail);
   }
 
-  function enqueue(work) {
+  function enqueue(work, propagate = false) {
     const ownerId = user?.id ?? null;
-    queue = queue.then(async () => {
-      if (!ownerId || user?.id !== ownerId) return;
+    const operation = queue.then(async () => {
+      if (!ownerId || user?.id !== ownerId) {
+        if (propagate) throw Error('La sesión cambió. Volvé a intentarlo.');
+        return;
+      }
       onStatus('syncing', 'Guardando en nube…');
       await storage.flush?.();
-      await work();
+      const result = await work();
       await storage.flush?.();
       const pending = loadOutbox(ownerId).length;
       if (!pending) state.error = null;
       onStatus(state.error ? 'error' : pending ? 'syncing' : 'ready', state.error?.message || (pending ? 'Guardando en nube…' : 'Guardado en nube'));
-    }).catch((error) => {
+      return result;
+    });
+    queue = operation.catch((error) => {
       state.error = error;
       onStatus('error', error.message || 'Error de nube');
     });
     state.queue = queue;
-    return queue;
+    return propagate ? operation : queue;
   }
 
   return {
@@ -867,14 +872,14 @@ export function createCloudSync({
 
     emptyTrash() {
       if (!user) return Promise.resolve();
-      return enqueue(() => api('/api/trash', { method: 'DELETE' }));
+      return enqueue(() => api('/api/trash', { method: 'DELETE' }), true);
     },
 
     restoreTrashEntry(trashId) {
       if (!user || !Number.isInteger(Number(trashId))) return Promise.resolve();
       return enqueue(() => api('/api/trash', {
         method: 'POST', body: JSON.stringify({ trashId: Number(trashId) }),
-      }));
+      }), true);
     },
 
     whenIdle() {

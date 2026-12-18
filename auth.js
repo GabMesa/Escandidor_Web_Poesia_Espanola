@@ -244,14 +244,14 @@ window.addEventListener('escandidor:poem-deleted', (event) => {
 
 window.addEventListener('escandidor:trash-auto-cleanup', event => cloudSync.setTrashAutoCleanup(event.detail.autoCleanup));
 
-window.addEventListener('escandidor:trash-emptied', () => {
-  cloudSync.emptyTrash();
-});
-
-window.addEventListener('escandidor:trash-restored', async (event) => {
-  await cloudSync.restoreTrashEntry(event.detail?.trashId);
-  await cloudSync.loadFromServer();
-});
+applicationState.runtime.emptyTrash = () => cloudSync.emptyTrash();
+applicationState.runtime.restoreTrash = async trashId => {
+  const result = await cloudSync.restoreTrashEntry(trashId);
+  if (!result?.poemId) throw Error('No se pudo restaurar el poema.');
+  await cloudSync.loadFromServer({force:true});
+  if (applicationState.sync.error) throw applicationState.sync.error;
+  return result;
+};
 
 loadDataFromServer?.addEventListener('click', async () => {
   loadDataFromServer.disabled = true;

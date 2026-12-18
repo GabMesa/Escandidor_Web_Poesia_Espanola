@@ -58,6 +58,22 @@ try {
       const structured=await evaluate(`JSON.parse(document.querySelector('script[type="application/ld+json"]').textContent)`);
       assert.equal(structured['@graph'][2].name,'Mesa de Poesía');
       await evaluate('document.fonts.ready');
+      assert.equal(await evaluate(`document.querySelector('.home-workshop').getAttribute('href')`),'/taller/?view=editor');
+      assert.ok(await evaluate(`['.publication-brand','.home-workshop'].every(selector=>{
+        const box=document.querySelector(selector).getBoundingClientRect();
+        return box.width>0&&box.left>=0&&box.right<=innerWidth;
+      })`));
+      assert.ok(await evaluate(`(()=>{
+        const toggle=document.querySelector('#motion-toggle'),menu=document.querySelector('.home-menu');
+        if(menu.offsetWidth)menu.click();
+        const positions=()=>Array.from(document.querySelectorAll('.publication-nav a, .publication-nav button'),el=>el.getBoundingClientRect().x).join(',');
+        const before=positions(),initial=toggle.getAttribute('aria-checked');
+        toggle.click();
+        const stable=before===positions()&&initial!==toggle.getAttribute('aria-checked');
+        toggle.click();
+        if(menu.offsetWidth)menu.click();
+        return stable;
+      })()`),'La navegación se desplaza al activar la animación');
       await until('document.querySelector(".meadow-art")?.naturalWidth>0');
       const metrics=await send('Page.getLayoutMetrics');
       const image=await send('Page.captureScreenshot',{format:'png',captureBeyondViewport:true,clip:{x:0,y:0,width,height:Math.ceil(metrics.cssContentSize.height),scale:1}});
@@ -76,6 +92,9 @@ try {
   await until('!document.querySelector(".meadow-go").hidden');
   await evaluate('document.querySelector(".meadow-go").click()');
   await until(`location.pathname==='/taller/'&&!!document.querySelector('#editor-host')&&!document.querySelector('#editor-host').hidden`);
+  await until('!!document.querySelector("[data-tool=focus]")');
+  assert.equal(await evaluate('document.documentElement.classList.contains("focus-writing")'),false);
+  await evaluate('document.querySelector("[data-tool=focus]").click()');
   await until('document.documentElement.classList.contains("focus-writing") && !!document.querySelector("[data-tool=exit]")');
   await evaluate(`(()=>{
     const doc=document.querySelector('#workshop-editor').contentDocument;

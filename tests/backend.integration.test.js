@@ -128,10 +128,12 @@ test('persists every poem version and user configuration in D1', { timeout: 45_0
     const emptyRevision=await syncRevision();assert.equal(await syncRevision(),emptyRevision);
     const workshop=await jsonRequest(baseUrl,'/api/workshop',{cookie:firstCookie});
     const appearance={color:'#205EA6',scope:'workshop',newPoems:true,since:'2026-10-15T12:00:00Z'};
-    const workshopData={...workshop.payload.data,preferences:{...workshop.payload.data.preferences,appearance}};
+    const folios={background:'field',items:[{id:'all',kind:'spiral',variant:1,image:'https://example.org/art.jpg',order:['poem:1']}]};
+    const workshopData={...workshop.payload.data,preferences:{...workshop.payload.data.preferences,appearance,folios}};
     const savedAppearance=await jsonRequest(baseUrl,'/api/workshop',{method:'PUT',cookie:firstCookie,body:{revision:workshop.payload.revision,data:workshopData}});
     assert.equal(savedAppearance.response.status,200,JSON.stringify(savedAppearance.payload));
     assert.deepEqual((await jsonRequest(baseUrl,'/api/workshop',{cookie:firstCookie})).payload.data.preferences.appearance,appearance);
+    assert.deepEqual((await jsonRequest(baseUrl,'/api/workshop',{cookie:firstCookie})).payload.data.preferences.folios,folios);
     // Audit actual SQLite mutations: changing preferences must leave contests,
     // tags and assignments intact, and stale writers must change nothing.
     const taggedData={...workshopData,tagCatalog:['río','campo'],tagColors:{'río':'#205EA6','campo':'#879A39'},localTags:{'poem:qa':['río','campo']},contests:[{id:'write-qa',name:'Concurso',selections:[],snapshots:[],profile:{}}]};
@@ -457,6 +459,9 @@ test('persists every poem version and user configuration in D1', { timeout: 45_0
     const listAfterRestore = await jsonRequest(baseUrl, '/api/poems', { cookie: firstCookie });
     const poemAfterRestore = listAfterRestore.payload.poems.find((poem) => poem.id === poemId);
     assert.equal(poemAfterRestore.versions.at(-1).content, 'Segundo texto');
+    assert.deepEqual(restoredRevision.payload.restoredVersions, [
+      { from: deletedRevision.versions[0].version, to: poemAfterRestore.versions.at(-1).version },
+    ]);
     const trashAfterRestore = await jsonRequest(baseUrl, '/api/trash', { cookie: firstCookie });
     assert.equal(trashAfterRestore.payload.trash.length, 1);
 
@@ -547,7 +552,7 @@ test('persists every poem version and user configuration in D1', { timeout: 45_0
     assert.equal((await jsonRequest(baseUrl, '/api/admin/pages', { cookie: secondCookie })).response.status, 403);
     const listedPages = await jsonRequest(baseUrl, '/api/admin/pages', { cookie: firstCookie });
     assert.equal(listedPages.response.status, 200);
-    assert.deepEqual(listedPages.payload.pages.map((p) => p.slug), ['recursos', 'formas-poeticas', 'concursos-de-poesia']);
+    assert.deepEqual(listedPages.payload.pages.map((p) => p.slug), ['recursos', 'formas-poeticas']);
 
     // Create a draft-only page: must NOT be public or in sitemap yet
     const createdPage = await jsonRequest(baseUrl, '/api/admin/pages', {

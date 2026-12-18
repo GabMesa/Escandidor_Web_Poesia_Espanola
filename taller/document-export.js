@@ -71,7 +71,8 @@ blockquote,.poem-quote{margin:0.6em 0 1em 1.2cm;${p.quoteItalic?'font-style:ital
           showPseudonym:showInlinePseudonym?p.pseudonym:'',
           forPrint:true
         });
-        return `<section class="poem${item.format.columns>1?` has-columns cols-${item.format.columns}`:''}${item.format.fitOnePage?' fit-one-page':''}" style="${rendered.sectionStyle}">${rendered.headerHtml}${rendered.bodyHtml}</section>`;
+        const heading=item.entry.sectionHeading?`<h2 style="font-size:1.25em;margin:0 0 18pt;break-after:avoid">${xml(item.entry.sectionHeading)}</h2>`:'';
+        return `${heading}<section class="poem${item.format.columns>1?` has-columns cols-${item.format.columns}`:''}${item.format.fitOnePage?' fit-one-page':''}" style="${rendered.sectionStyle}">${rendered.headerHtml}${rendered.bodyHtml}</section>`;
       }).join('');
       const bodyHtml=page.isSideBySide
         ?`<div class="sheet-multi-cols" style="--sheet-cols:${page.items.length}">${poemsHtml}</div>`
@@ -175,6 +176,9 @@ export function buildDocx(contest,entries,plica=false,author={}) {
       let pendingBreak=pageBreak;
       const takeBreak=()=>{const b=pendingBreak;pendingBreak=false;return b;};
 
+      if(item.entry.sectionHeading){
+        out+=paragraph(item.entry.sectionHeading,{font:f.font,size:Math.round(size*1.25),bold:true,keep:true,pageBreak:takeBreak(),after:360});
+      }
       if(f.showTitle){
         const titleText=f.titleStyle==='uppercase'?item.entry.poem.title.toLocaleUpperCase('es'):item.entry.poem.title;
         out+=paragraph(titleText,{

@@ -37,13 +37,17 @@
 <a class="skip" href="#contenido">Saltar al contenido</a>
 <header class="publication-header">
   <nav class="publication-nav" aria-label="Navegación principal">
-    <a class="publication-brand" href="/">Mesa de Poesía<span aria-hidden="true">.</span></a>
-    <div class="publication-links">
-      <a href="/recursos">Recursos</a><a href="/formas-poeticas">Formas poéticas</a><a href="/concursos-de-poesia">Concursos</a>
+    <a class="publication-brand" href="/">Mesa <em>de</em> Poesía<span aria-hidden="true">.</span></a>
+    <a class="home-workshop" href="/taller/?view=editor">Ir al taller <span aria-hidden="true">↗</span></a>
+    <button class="home-menu" type="button" aria-label="Menú" aria-expanded="false" aria-controls="home-links">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M3 8h18M3 16h18"/></svg>
+    </button>
+    <div class="publication-links" id="home-links">
+      <a href="/separar-en-silabas">Sílabas</a><a href="/recursos">Recursos</a>
       <a href="/apoyar" class="nav-support">Apoyar ↗</a>
+      <button type="button" id="motion-toggle" role="switch" aria-checked="false" hidden>Animar al bajar<span aria-hidden="true"></span></button>
+      <button type="button" class="theme-toggle" data-theme-toggle aria-label="Cambiar a modo oscuro" aria-pressed="false">Modo oscuro</button>
     </div>
-    <button type="button" id="motion-toggle" hidden>Animar al bajar</button>
-    <button type="button" class="theme-toggle" data-theme-toggle aria-label="Cambiar a modo oscuro" aria-pressed="false">Modo oscuro</button>
   </nav>
 </header>
 <main id="contenido">
@@ -105,7 +109,7 @@
           <a class="meadow-author" href="/metrica/versos-sencillos-v-marti">José Martí · Versos sencillos, V ↗</a>
           <p id="meadow-note" aria-live="polite">Escribí en modo enfoque. Cuando salís, el Escandidor te muestra la medida y la rima de cada verso.</p>
           <button id="meadow-try" type="button" hidden></button>
-          <a class="meadow-go" href="/taller/?view=editor&amp;focus=1">Empezar a escribir &nbsp; →</a>
+          <a class="meadow-go" href="/taller/?view=editor">Empezar a escribir &nbsp; →</a>
           <div class="meadow-colors" role="group" aria-label="Color del poema"><button type="button" id="meadow-palette">Color del poema ＋</button></div>
         </div>
         <div class="meadow-window" inert>
@@ -136,7 +140,7 @@
     <div class="tools-heading"><h2 id="tools-title">Más herramientas de la Mesa</h2></div>
     <div class="features workshop-features">
       <article><p class="label">01</p><h3>De la voz a la página</h3><p>Dictá un verso, extraé el texto de una foto o importá un archivo Markdown. En modo enfoque elegí entre 25 fuentes y ajustá el tamaño de letra.</p><a href="/taller/?view=editor">Abrir el editor →</a></article>
-      <article><p class="label">02</p><h3>El oficio de medir</h3><p>Probá una de las 22 formas poéticas o elegí tu propio patrón. Revisá acentos, sinalefas y sinéresis. Marcá una cesura para medir cada hemistiquio.</p><a href="/formas-poeticas">Explorar las formas →</a></article>
+      <article><p class="label">02</p><h3>El oficio de medir</h3><p>Probá una de las 22 formas poéticas o elegí tu propio patrón. Revisá acentos, sinalefas y sinéresis. Marcá una cesura para medir cada hemistiquio.</p><a href="/taller/?view=editor">Escandir un poema →</a></article>
       <article><p class="label">03</p><h3>La palabra justa</h3><p>Seleccioná una palabra para consultar su definición y buscar rimas. Compará consonancias, asonancias y palabras finales repetidas.</p><a href="/taller/">Consultar en el taller →</a></article>
       <article><p class="label">04</p><h3>Tu biblioteca</h3><p>Ordená los poemas por color y etiqueta. Buscá una frase entre versiones, restaurá un borrador o exportá el historial y su evolución en video.</p><a href="/taller/?view=library">Ver la biblioteca →</a></article>
       <article><p class="label">05</p><h3>Una entrega a medida</h3><p>Traé las bases desde Escritores.org o cargalas a mano. Revisá los límites de versos, elegí las versiones y prepará la obra, la portada y la plica.</p><a href="/taller/?view=contests">Preparar un concurso →</a></article>
@@ -154,7 +158,6 @@
     <nav class="more-reading" aria-label="Explorar la colección">
       <a href="/separar-en-silabas-metricas">Separar versos en sílabas métricas</a>
       <a href="/separar-en-silabas">Separar palabras en sílabas</a>
-      <a href="/componer-versos">Cómo componer versos</a>
       <a href="/recursos">Mapa de recursos</a>
       <a href="/metrica/">Poemas clásicos escandidos</a>
     </nav>
@@ -172,6 +175,6 @@
   </section>
   <section class="container support"><div><h2>Ayudá a mantener la mesa abierta.</h2><p>Tu aportación voluntaria sostiene el servicio y el desarrollo de las herramientas que acompañan tu escritura.</p></div><a class="cta" href="/apoyar">Apoyar el proyecto ↗</a></section>
 </main>
-<footer class="container footer"><span>Mesa de Poesía · Un lugar para trabajar tus poemas.</span><nav aria-label="Enlaces del pie"><a href="/taller/">Abrir mi mesa</a><a href="/separar-en-silabas-metricas">Sílabas métricas</a><a href="/separar-en-silabas">Separar en sílabas</a><a href="/componer-versos">Componer versos</a><a href="/metrica/">Poemas escandidos</a><a href="/recursos">Recursos</a><a href="/formas-poeticas">Formas poéticas</a><a href="/concursos-de-poesia">Concursos</a><a href="/apoyar">Donaciones</a><a href="/privacidad">Privacidad</a><a href="/agradecimientos">Atribuciones y agradecimientos</a><a href="https://mimesa.dev/">miMesa.dev</a></nav></footer>
+<footer class="container footer"><span>Mesa de Poesía · Un lugar para trabajar tus poemas.</span><nav aria-label="Enlaces del pie"><a href="/taller/">Abrir mi mesa</a><a href="/separar-en-silabas-metricas">Sílabas métricas</a><a href="/separar-en-silabas">Separar en sílabas</a><a href="/metrica/">Poemas escandidos</a><a href="/recursos">Recursos</a><a href="/apoyar">Donaciones</a><a href="/privacidad">Privacidad</a><a href="/agradecimientos">Atribuciones y agradecimientos</a><a href="https://mimesa.dev/">miMesa.dev</a></nav></footer>
 </body>
 </html>

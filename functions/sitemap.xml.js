@@ -11,7 +11,6 @@ const STATIC_ENTRIES = [
     loc: `https://poesia.mimesa.dev/metrica/${slug}`,
     lastmod: CLASSIC_POEM_LASTMOD,
   })),
-  { loc: 'https://poesia.mimesa.dev/componer-versos', lastmod: '2026-11-22' },
   { loc: 'https://poesia.mimesa.dev/apoyar', lastmod: '2026-11-22' },
   { loc: 'https://poesia.mimesa.dev/agradecimientos', lastmod: '2026-11-22' },
   { loc: 'https://poesia.mimesa.dev/privacidad', lastmod: '2026-11-22' },

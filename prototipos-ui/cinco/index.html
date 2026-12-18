@@ -1,0 +1,1231 @@
+﻿<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cinco propuestas · Mesa de Poesía</title>
+<style>
+@font-face{font-family:Bodoni;src:url(bodonimoda.woff2)}
+@font-face{font-family:Caveat;src:url(caveat.woff2)}
+@font-face{font-family:Anton;src:url(anton.woff2)}
+*{box-sizing:border-box}
+body{margin:0;color:var(--foreground,CanvasText);font:14px system-ui,sans-serif}
+main{max-width:1150px;margin:auto}
+button,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;padding:0}
+button:focus-visible,textarea:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+nav{display:flex;flex-wrap:wrap;gap:5px;margin:0 0 12px}
+nav button{font-size:12px;border:1px solid var(--border,#8886);padding:8px 10px;border-radius:6px}
+nav [aria-pressed=true]{color:var(--primary-foreground,white);background:var(--primary,#283346)}
+article{margin-bottom:16px}
+article[hidden]{display:none}
+h2{margin:0 0 6px;font-size:14px}
+h2 button{display:flex;align-items:center;gap:8px;width:100%;text-align:left}
+h2 small{font-size:11px;margin-left:auto;font-weight:400}
+.pair{display:grid;gap:12px}
+.all .pair{grid-template-columns:1fr 1fr;gap:8px}
+.frame{container-type:inline-size;min-width:0}
+.screen{position:relative;overflow:hidden;height:60cqw;font:1.65cqw/1.5 Arial,sans-serif;background:var(--paper);color:var(--ink);padding:0 5cqw;isolation:isolate}
+.all .frame{cursor:zoom-in}
+.all .screen{pointer-events:none}
+.screen *{margin:0}
+.screen header,.row,.bottom{display:flex;justify-content:space-between;align-items:center;gap:2cqw}
+.screen header{height:8cqw}
+.screen button:hover{text-decoration:underline;text-underline-offset:.3em}
+.screen .go{display:inline-flex;gap:3cqw;align-items:center;padding:1.35cqw 2.3cqw;background:var(--ink);color:var(--paper);font:600 1.65cqw/1.2 Arial,sans-serif}
+.screen .go:hover{filter:brightness(1.15);text-decoration:none}
+.brand{font:bold 2.65cqw Georgia,serif;letter-spacing:-.12cqw}
+.kicker{font:600 1.35cqw/1.5 Arial,sans-serif;letter-spacing:.16em;text-transform:uppercase}
+.screen h1,.screen h3{font-weight:400;line-height:1.04;letter-spacing:-.055em}
+.bottom{position:absolute;left:5cqw;right:5cqw;bottom:0;height:6cqw;font-size:1.45cqw}
+.sheet textarea{display:block;resize:none;background:transparent;border:none;width:100%;height:22cqw;padding:0;font:2.5cqw/1.8 Georgia,serif;overflow:auto}
+.sheet textarea:focus{outline:1px dashed currentColor;outline-offset:.6cqw}
+.sheet h3{font:4cqw/1.2 Georgia,serif;letter-spacing:-.04em;margin-bottom:2cqw}
+.meter{font-variant-numeric:tabular-nums}
+.meter div{display:flex;align-items:center;justify-content:space-between;gap:1cqw;padding:1cqw 0;border-bottom:1px solid color-mix(in srgb,currentColor 20%,transparent)}
+.meter b{font-size:2.1cqw}
+.meter span{flex:1}
+.meter i{font-style:normal;opacity:.75}
+.meter{max-height:22cqw;overflow:auto}
+.screen .hide{visibility:hidden}
+.screen .focus{font-weight:600}
+.screen .reset{font-size:1.45cqw}
+.screen img{display:block;object-fit:cover}
+.editorial{--paper:#fbf8ef;--ink:#241f1d;--red:#9d332b}
+.editorial .screen{font-family:Georgia,serif}
+.editorial header{border-bottom:.32cqw double; font-style:italic}
+.editorial .brand{font:2.8cqw Bodoni,Georgia,serif}
+.editorial .kicker{color:var(--red)}
+.editorial .spread{display:grid;grid-template-columns:1.1fr 1fr;align-items:center;gap:4cqw;height:45cqw}
+.editorial h1{font:7.65cqw/.99 Bodoni,Georgia,serif;letter-spacing:-.065em;margin:1.5cqw 0 2cqw}
+.editorial em{color:var(--red)}
+.editorial .intro{font-size:2.1cqw;line-height:1.45;margin-bottom:2.4cqw}
+.editorial img{width:100%;height:33cqw}
+.editorial figcaption{margin-top:.9cqw;font:italic 1.38cqw Georgia;text-align:right}
+.editorial .go{background:var(--red)}
+.editorial .bottom{border-top:1px solid}
+.editorial .sheet{padding-left:4cqw;width:57cqw}
+.editorial .sheet h3{font:5cqw/1.15 Bodoni,Georgia,serif;margin:1.6cqw 0 2.2cqw}
+.editorial aside{border-left:1px solid #4334;padding:2cqw 0 2cqw 3cqw;width:29cqw}
+.editorial .meter{margin-top:1.2cqw}
+.editorial .meter b{color:var(--red);font-family:Bodoni,serif}
+.editorial .folio{display:flex;align-items:center;height:45cqw}
+.minimal{--paper:#fdfdfd;--ink:#212325}
+.minimal .screen{box-shadow:inset 0 0 0 1px #8883}
+.minimal .brand{font:600 1.95cqw Arial;letter-spacing:-.04em}
+.minimal header,.minimal .bottom{color:#666b70}
+.minimal .mark{display:inline-block;vertical-align:middle;width:1.35cqw;height:1.35cqw;border-radius:50%;background:#245ae1;margin-right:.7cqw}
+.minimal .center{position:absolute;left:20cqw;top:17cqw}
+.minimal h1{font:500 6.35cqw/1.13 Arial;letter-spacing:-.065em}
+.minimal .cursor{border-right:.3cqw solid #245ae1;padding-right:.4cqw}
+.minimal .intro{margin:2cqw 0 3cqw;color:#626469;font-size:2cqw}
+.minimal .go{color:#2051ce;background:none;padding:0;font-size:1.95cqw}
+.minimal .sheet{position:absolute;left:24cqw;top:15cqw;width:53cqw}
+.minimal .sheet h3{font:600 3.6cqw/1.2 Arial;letter-spacing:-.04em}
+.minimal .sheet textarea{font:2.28cqw/2.15 'Courier New',monospace}
+.minimal .meter{position:absolute;top:21.3cqw;left:78cqw;color:#245ae1}
+.minimal .meter div{height:4.9cqw;border:0;padding:0}
+.minimal .meter b{font:1.7cqw 'Courier New'}
+.minimal .meter span,.minimal .meter i{display:none}
+.minimal .bottom{justify-content:center;gap:4cqw}
+.craft{--ink:#383427;--paper:#ede3cb;--rust:#aa4629}
+.craft .screen{background-color:#e2d3af;background-image:repeating-linear-gradient(100deg,#fff1 0 1px,transparent 1px 5px),linear-gradient(120deg,#f3e9d7,#cbb68e)}
+.craft header{height:8cqw}
+.craft .brand{font:3.7cqw Caveat,cursive}
+.craft .book{position:absolute;inset:10cqw 8cqw 6cqw;display:grid;grid-template-columns:1fr 1fr;transform:rotate(-1.4deg);box-shadow:0 .4cqw #b1a58f,0 .7cqw #f8efd8,0 1cqw #8e7b5d,0 1.6cqw #644b37,0 2.3cqw 3cqw #4e392959;border-radius:1cqw;background:#fffaf0}
+.craft .book>div{position:relative;padding:4cqw;min-width:0}
+.craft .book>div:first-child{background:linear-gradient(90deg,transparent 85%,#94734323 97%,#503c2b44)}
+.craft .book>div+div{background:linear-gradient(90deg,#53351833,transparent 10%),repeating-linear-gradient(transparent 0 calc(4cqw - 1px),#63869b35 calc(4cqw - 1px) 4cqw)}
+.craft h1{font:7.1cqw/.88 Caveat,Georgia,serif;margin:3cqw 0 2cqw;transform:rotate(-3deg)}
+.craft .intro{font:1.9cqw/1.45 Georgia;margin:2cqw 0}
+.craft .go{background:var(--rust);border-radius:.45cqw;color:white}
+.craft .photo{transform:rotate(5deg);padding:1cqw 1cqw 3.6cqw;background:#fff;box-shadow:0 .6cqw 1.3cqw #53351830;margin:2cqw auto;width:30cqw}
+.craft .photo:before{content:'';position:absolute;top:-1.3cqw;left:9cqw;background:#c9b38099;width:12cqw;height:3cqw;transform:rotate(-11deg)}
+.craft img{width:100%;height:20cqw}
+.craft .note{font:3.25cqw/1 Caveat;color:var(--rust);text-align:center;transform:rotate(-4deg)}
+.craft .desk .book{inset:9cqw 4cqw 5cqw;transform:none}
+.craft .sheet h3{font:4.4cqw/1.1 Caveat;color:var(--rust);margin-bottom:4cqw}
+.craft .sheet textarea{font:2.25cqw/1.9 Georgia}
+.craft .meter{margin-top:2cqw;color:#344e5c;font:2.6cqw Caveat}
+.craft .meter div{height:4cqw;border:0}
+.craft .meter b{color:var(--rust);font-size:3cqw}
+.craft .book .reset{margin-top:2cqw}
+.studio{--paper:#111218;--ink:#f5f5fa;--lilac:#bab1ff}
+.studio .screen{background:radial-gradient(ellipse at 55% 110%,#413572,transparent 64%),var(--paper)}
+.studio .brand{font:600 2.15cqw Arial;letter-spacing:-.05em}
+.studio .brand::before{content:'✦';margin-right:1cqw;color:var(--lilac)}
+.studio header{border-bottom:1px solid #ffffff20}
+.studio .headline{text-align:center;margin-top:4.6cqw}
+.studio h1{font:600 5.55cqw/1.05 Arial;letter-spacing:-.055em}
+.studio h1 span{color:var(--lilac)}
+.studio .intro{color:#c5c4d0;margin:1.5cqw 0 2.3cqw;font-size:1.9cqw}
+.studio .go{border-radius:.85cqw;background:var(--lilac)}
+.studio .preview{margin:4cqw auto 0;width:74cqw;border:1px solid #ffffff28;border-radius:1.3cqw;padding:2.2cqw 3cqw;background:#1c1c27;box-shadow:0 0 5cqw #9f8aff20}
+.studio .preview p{font:2.65cqw Georgia;margin:1cqw 0 1.5cqw}
+.studio .preview small,.studio .kicker{color:var(--lilac)}
+.studio .beats{display:flex;gap:.9cqw}
+.studio .beats span{flex:1;text-align:center;padding:.8cqw .3cqw;border-radius:.6cqw;color:#cdcfda;background:#303142}
+.studio .beats .hit{background:#57468b;color:white}
+.studio .desk{background:#15161d;padding:0}
+.studio .desk header{padding:0 3cqw}
+.studio .layout{display:grid;grid-template-columns:20cqw 1fr 25cqw;height:52cqw}
+.studio aside{padding:3cqw 2cqw;background:#1c1d26;font-size:1.55cqw}
+.studio .item{display:block;margin-top:1.6cqw;padding:1cqw;border-radius:.6cqw;color:#c1c2d1}
+.studio .item.on{background:#37334f;color:#e1dfff}
+.studio .sheet{padding:6cqw 4cqw}
+.studio .sheet textarea{font:2.3cqw/1.85 Arial}
+.studio .sheet h3{font:600 3.2cqw/1.3 Arial}
+.studio .meter{margin:2cqw 0 4cqw}
+.studio .meter b{color:var(--lilac)}
+.studio .reset{margin-top:4cqw;color:var(--lilac)}
+.poster{--paper:#ffe5ee;--ink:#201c20;--pink:#f44c84}
+.poster header{border-bottom:.35cqw solid}
+.poster .brand{font:2.55cqw Anton,Impact,sans-serif;text-transform:uppercase;letter-spacing:0}
+.poster .kicker{font-family:'Courier New';font-weight:bold}
+.poster h1{font:14.5cqw/.99 Anton,Impact,sans-serif;letter-spacing:-.045em;text-transform:uppercase;margin-top:3.6cqw}
+.poster h1 span{color:#d4255f}
+.poster .stamp{justify-content:center;gap:1cqw;position:absolute;right:7cqw;top:13cqw;border:0;border-radius:50%;background:var(--ink);color:#fff;width:22cqw;height:22cqw;font:2.5cqw/1.1 Anton;transform:rotate(12deg)}
+.poster .stamp b{font:4cqw Arial;display:block}
+.poster .intro{font:2.4cqw/1.3 'Courier New';margin:2.8cqw 0}
+.poster .bottom{border-top:.35cqw solid;font:bold 1.4cqw 'Courier New'}
+.poster .desk{background:#fff6f8}
+.poster .sheet{padding-top:4cqw;width:55cqw}
+.poster .sheet h3{font:5.5cqw/1 Anton;text-transform:uppercase;letter-spacing:-.03em;margin-bottom:4cqw}
+.poster .sheet textarea{font:2.45cqw/1.9 'Courier New'}
+.poster aside{position:absolute;top:11cqw;right:5cqw;width:30cqw;padding:2cqw;background:var(--pink);transform:rotate(2deg);border:.25cqw solid;box-shadow:.75cqw .75cqw var(--ink)}
+.poster .meter div{border-color:#201c2080;font:1.7cqw 'Courier New';height:5cqw}
+.poster .meter b{font:3cqw Anton}
+.poster .meter{margin-top:2cqw}
+.poster .reset{font-weight:bold;margin-top:2cqw}
+footer{font-size:11px;opacity:.8;line-height:1.6}
+footer a{color:inherit}
+@media(max-width:550px){.all .pair{grid-template-columns:1fr}.all article{margin-bottom:20px}h2{font-size:13px}}
+</style>
+</head>
+<body><main class="all">
+<nav aria-label="Elegir propuesta"></nav>
+<div id="gallery"></div>
+<footer>Elegí una propuesta para ampliarla y editar los versos. El texto de prueba se comparte entre diseños y se descarta al cerrar. El conteo es orientativo.<br>
+<a href="https://commons.wikimedia.org/wiki/File:The_Fighting_Temeraire,_JMW_Turner,_National_Gallery.jpg">J. M. W. Turner · The Fighting Temeraire</a> · Dominio público · Tipografías de <a href="https://fonts.google.com/">Google Fonts</a> con licencia SIL OFL.</footer>
+</main>
+<script>
+/* Snapshot de analyzer.js, motor del proyecto para la demo sin servidor. */
+const STRONG_VOWELS = new Set(['a', 'e', 'o']);
+const WEAK_VOWELS = new Set(['i', 'u']);
+const ACCENTED_VOWELS = new Set(['á', 'é', 'í', 'ó', 'ú']);
+const ALLOWED_ONSET_CLUSTERS = new Set([
+  'bl',
+  'br',
+  'cl',
+  'cr',
+  'dr',
+  'fl',
+  'fr',
+  'gl',
+  'gr',
+  'pl',
+  'pr',
+  'tr'
+]);
+
+const UNSTRESSED_MONOSYLLABLES = new Set([
+  'el',
+  'la',
+  'los',
+  'las',
+  'de',
+  'a',
+  'en',
+  'con',
+  'sin',
+  'por',
+  'al',
+  'del',
+  'y',
+  'e',
+  'o',
+  'u',
+  'ni',
+  'si',
+  'mas',
+  'tan',
+  'aun',
+  'que',
+  'se',
+  'me',
+  'te',
+  'nos',
+  'os',
+  'mi',
+  'tu',
+  'su',
+  'lo',
+  'le',
+  'les'
+]);
+
+const UNSTRESSED_PREPOSITIONS = new Set([
+  'ante',
+  'bajo',
+  'contra',
+  'desde',
+  'entre',
+  'hacia',
+  'hasta',
+  'para',
+  'sobre'
+]);
+
+function isLetter(ch) {
+  return /[a-záéíóúüäëïöñ]/i.test(ch);
+}
+
+function normalizeBasicVowel(ch) {
+  return String(ch ?? '')
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '');
+}
+
+function isEorI(ch) {
+  const normalized = normalizeBasicVowel(ch);
+  return normalized === 'e' || normalized === 'i';
+}
+
+function isVowelLike(ch, index, word) {
+  const lower = ch.toLowerCase();
+
+  if ('aeiouáéíóúüäëïö'.includes(lower)) {
+    if (lower === 'u' && isSilentU(word, index)) {
+      return false;
+    }
+    return true;
+  }
+
+  if (lower === 'y') {
+    return index === word.length - 1;
+  }
+
+  return false;
+}
+
+function isSilentU(word, index) {
+  const current = word[index]?.toLowerCase();
+  if (current !== 'u') {
+    return false;
+  }
+
+  const previous = word[index - 1]?.toLowerCase();
+  const next = word[index + 1];
+  return (previous === 'g' || previous === 'q') && isEorI(next);
+}
+
+function hasWrittenAccent(ch) {
+  return ACCENTED_VOWELS.has(String(ch ?? '').normalize('NFC').toLowerCase());
+}
+
+function isStrong(ch) {
+  return STRONG_VOWELS.has(normalizeBasicVowel(ch));
+}
+
+function isWeak(ch) {
+  return WEAK_VOWELS.has(normalizeBasicVowel(ch)) || ch.toLowerCase() === 'y';
+}
+
+function isAccentedWeak(ch) {
+  return ['í', 'ú'].includes(ch.toLowerCase());
+}
+
+function sanitizeWord(word) {
+  return word
+    .normalize('NFC')
+    .replace(/^[^\p{L}]+|[^\p{L}]+$/gu, '')
+    .toLowerCase();
+}
+
+function extractVowelsForSinalefa(text, options = {}) {
+  const normalized = sanitizeWord(String(text ?? ''));
+
+  return [...normalized].filter((ch, index) => {
+    if (ch === 'y' && options.rioplatenseY && index === 0 && normalized.length > 1) {
+      return false;
+    }
+
+    return isVowelLike(ch, index, normalized);
+  });
+}
+
+function extractLeadingVowelsForSinalefa(text, options = {}) {
+  const normalized = sanitizeWord(String(text ?? ''));
+  const vowels = [];
+  for (let index = 0; index < normalized.length; index += 1) {
+    const ch = normalized[index];
+    if (ch === 'h') continue;
+    if (!isVowelLike(ch, index, normalized)) break;
+    if (!(ch === 'y' && options.rioplatenseY && index === 0 && normalized.length > 1)) vowels.push(ch);
+  }
+  return vowels;
+}
+
+function getVowelOpenness(ch) {
+  const normalized = normalizeBasicVowel(ch);
+  if (normalized === 'a') {
+    return 3;
+  }
+  if (normalized === 'e' || normalized === 'o') {
+    return 2;
+  }
+  if (normalized === 'i' || normalized === 'u' || normalized === 'y') {
+    return 1;
+  }
+  return 0;
+}
+
+function isUnstressedVowel(ch) {
+  return getVowelOpenness(ch) > 0 && !hasWrittenAccent(ch);
+}
+
+function isTriphthongVowelSequence(vowels) {
+  if (vowels.length !== 3) return false;
+  const [first, middle, third] = vowels;
+  const middleOpenness = getVowelOpenness(middle);
+  return isUnstressedVowel(first) && isUnstressedVowel(third) &&
+    middleOpenness > getVowelOpenness(first) && middleOpenness > getVowelOpenness(third);
+}
+
+function findSinalefaTriphthongs(lineAnalysis, activeBoundaries, options = {}) {
+  const triphthongs = [];
+  const trailingVowels = (word) => {
+    const original = sanitizeWord(word?.original ?? '');
+    const syllable = sanitizeWord(word?.syllables?.at(-1) ?? '');
+    const offset = original.length - syllable.length;
+    return [...syllable].filter((ch, index) => isVowelLike(ch, offset + index, original));
+  };
+
+  for (let index = 0; index < activeBoundaries.length; index += 1) {
+    if (!activeBoundaries[index]?.active) {
+      continue;
+    }
+
+    const words = lineAnalysis.analyses.slice(index, index + 2);
+    const vowels = [
+      ...trailingVowels(words[0]),
+      // A written hiatus stays separate unless the user chooses syneresis.
+      ...extractLeadingVowelsForSinalefa(words[1]?.syllables?.[0], options)
+    ];
+
+    if (vowels.length === 3) {
+      triphthongs.push({
+        start: index,
+        end: index,
+        words,
+        vowels,
+        valid: isTriphthongVowelSequence(vowels)
+      });
+    }
+  }
+
+  for (let index = 0; index < activeBoundaries.length - 1; index += 1) {
+    if (!activeBoundaries[index]?.active || !activeBoundaries[index + 1]?.active) {
+      continue;
+    }
+
+    const words = lineAnalysis.analyses.slice(index, index + 3);
+    // Both boundaries share a syllable only when the middle word is monosyllabic.
+    if (words[1]?.syllableCount !== 1) continue;
+    const vowels = [
+      ...trailingVowels(words[0]),
+      ...extractVowelsForSinalefa(words[1]?.original, options),
+      ...extractVowelsForSinalefa(words[2]?.syllables?.[0], options)
+    ];
+
+    if (vowels.length === 3) {
+      triphthongs.push({
+        start: index,
+        end: index + 1,
+        words,
+        vowels,
+        valid: isTriphthongVowelSequence(vowels)
+      });
+    }
+  }
+
+  return triphthongs;
+}
+
+function findAutomaticTriphthongBreaks(lineAnalysis, activeBoundaries, options = {}) {
+  return findSinalefaTriphthongs(lineAnalysis, activeBoundaries, options)
+    .filter((triphthong) => !triphthong.valid)
+    .map((triphthong) => triphthong.end);
+}
+
+function sanitizeWordPreserveCase(word) {
+  return String(word ?? '')
+    .normalize('NFC')
+    .replace(/^[^\p{L}]+|[^\p{L}]+$/gu, '');
+}
+
+function mapSyllablesToOriginalCase(inputWord, normalizedSyllables) {
+  const source = sanitizeWordPreserveCase(inputWord);
+  if (!source || !normalizedSyllables.length) {
+    return normalizedSyllables;
+  }
+
+  const mapped = [];
+  let cursor = 0;
+
+  for (const syllable of normalizedSyllables) {
+    const size = syllable.length;
+    mapped.push(source.slice(cursor, cursor + size));
+    cursor += size;
+  }
+
+  return mapped;
+}
+
+function isWordToken(token) {
+  return /[\p{L}]/u.test(token);
+}
+
+function tokenizeConsonantUnits(text, nextVowelChar) {
+  const units = [];
+
+  for (let index = 0; index < text.length; ) {
+    const pair = text.slice(index, index + 2).toLowerCase();
+
+    if (pair === 'ch' || pair === 'll' || pair === 'rr') {
+      units.push({ text: text.slice(index, index + 2), rawLength: 2 });
+      index += 2;
+      continue;
+    }
+
+    if ((pair === 'qu' || pair === 'gu') && isEorI(nextVowelChar)) {
+      units.push({ text: text.slice(index, index + 2), rawLength: 2 });
+      index += 2;
+      continue;
+    }
+
+    units.push({ text: text[index], rawLength: 1 });
+    index += 1;
+  }
+
+  return units;
+}
+
+function longestOnsetSuffixLength(text, nextVowelChar) {
+  const units = tokenizeConsonantUnits(text, nextVowelChar);
+  if (units.length === 0) {
+    return 0;
+  }
+
+  if (units.length >= 2) {
+    const lastTwo = units.slice(-2).map((unit) => unit.text.toLowerCase()).join('');
+    if (ALLOWED_ONSET_CLUSTERS.has(lastTwo)) {
+      return units.slice(-2).reduce((total, unit) => total + unit.rawLength, 0);
+    }
+  }
+
+  return units[units.length - 1].rawLength;
+}
+
+function getVowelPositions(word) {
+  const positions = [];
+
+  for (let index = 0; index < word.length; index += 1) {
+    if (isVowelLike(word[index], index, word)) {
+      positions.push(index);
+    }
+  }
+
+  return positions;
+}
+
+function canFormDiphthong(word, firstIndex, secondIndex) {
+  const first = word[firstIndex];
+  const second = word[secondIndex];
+
+  const hasPoeticDiaeresis = (index) => {
+    const vowel = word[index]?.toLowerCase();
+    if (!['ä', 'ë', 'ï', 'ö', 'ü'].includes(vowel)) return false;
+    return !(vowel === 'ü' && word[index - 1]?.toLowerCase() === 'g' && isEorI(word[index + 1]));
+  };
+
+  if (hasPoeticDiaeresis(firstIndex) || hasPoeticDiaeresis(secondIndex)) return false;
+
+  for (let index = firstIndex + 1; index < secondIndex; index += 1) {
+    if (word[index].toLowerCase() !== 'h') {
+      return false;
+    }
+  }
+
+  if (isAccentedWeak(first) || isAccentedWeak(second)) {
+    return false;
+  }
+
+  if (isStrong(first) && isStrong(second)) {
+    return false;
+  }
+
+  return isWeak(first) || isWeak(second);
+}
+
+function canFormTriphthong(word, firstIndex, secondIndex, thirdIndex) {
+  const first = word[firstIndex];
+  const second = word[secondIndex];
+  const third = word[thirdIndex];
+
+  for (let index = firstIndex + 1; index < secondIndex; index += 1) {
+    if (word[index].toLowerCase() !== 'h') {
+      return false;
+    }
+  }
+
+  for (let index = secondIndex + 1; index < thirdIndex; index += 1) {
+    if (word[index].toLowerCase() !== 'h') {
+      return false;
+    }
+  }
+
+  return isTriphthongVowelSequence([first, second, third]);
+}
+
+function buildVowelGroups(word) {
+  const positions = getVowelPositions(word);
+  const groups = [];
+
+  for (let index = 0; index < positions.length; ) {
+    const first = positions[index];
+
+    if (
+      index + 2 < positions.length &&
+      canFormTriphthong(word, positions[index], positions[index + 1], positions[index + 2])
+    ) {
+      groups.push({ start: first, end: positions[index + 2] });
+      index += 3;
+      continue;
+    }
+
+    if (index + 1 < positions.length && canFormDiphthong(word, positions[index], positions[index + 1])) {
+      groups.push({ start: first, end: positions[index + 1] });
+      index += 2;
+      continue;
+    }
+
+    groups.push({ start: first, end: first });
+    index += 1;
+  }
+
+  return groups;
+}
+
+function normalizeInput(text) {
+  return String(text ?? '').replace(/\r\n?/g, '\n').trimEnd();
+}
+
+function splitIntoLines(text) {
+  const normalized = normalizeInput(text);
+  if (!normalized) {
+    return [];
+  }
+
+  return normalized.split('\n');
+}
+
+function splitLineIntoWords(line) {
+  return getLineWordMatches(line).map((item) => item.word).filter(isWordToken);
+}
+
+function getLineWordMatches(line) {
+  const pattern = /[\p{L}]+(?:['’\-][\p{L}]+)*/gu;
+  const matches = [];
+
+  for (const match of String(line ?? '').matchAll(pattern)) {
+    const word = match[0];
+    const start = match.index ?? 0;
+    matches.push({
+      word,
+      start,
+      end: start + word.length
+    });
+  }
+
+  return matches;
+}
+
+function syllabifyWord(inputWord) {
+  const word = sanitizeWord(inputWord);
+  if (!word) {
+    return [];
+  }
+
+  if (word.startsWith('trans') && word.length > 5 && isVowelLike(word[5], 5, word)) {
+    return ['trans', ...syllabifyWord(word.slice(5))];
+  }
+
+  const vowelGroups = buildVowelGroups(word);
+  if (vowelGroups.length === 0) {
+    return [word];
+  }
+
+  const syllables = [];
+  let currentStart = 0;
+
+  for (let index = 0; index < vowelGroups.length; index += 1) {
+    const group = vowelGroups[index];
+    const nextGroup = vowelGroups[index + 1];
+
+    if (!nextGroup) {
+      syllables.push(word.slice(currentStart));
+      break;
+    }
+
+    const gap = word.slice(group.end + 1, nextGroup.start);
+    const onsetLength = longestOnsetSuffixLength(gap, word[nextGroup.start]);
+    const boundary = nextGroup.start - onsetLength;
+
+    syllables.push(word.slice(currentStart, boundary));
+    currentStart = boundary;
+  }
+
+  return syllables.filter(Boolean);
+}
+
+function findAccentedVowelIndex(word) {
+  for (let index = 0; index < word.length; index += 1) {
+    if (hasWrittenAccent(word[index])) {
+      return index;
+    }
+  }
+
+  return -1;
+}
+
+function detectStressSyllable(word, syllables) {
+  const normalized = sanitizeWord(word);
+  if (!normalized || syllables.length === 0) {
+    return 0;
+  }
+
+  const accentIndex = findAccentedVowelIndex(normalized);
+  if (accentIndex !== -1) {
+    let cursor = 0;
+    for (let index = 0; index < syllables.length; index += 1) {
+      const syllable = syllables[index];
+      const end = cursor + syllable.length;
+      if (accentIndex >= cursor && accentIndex < end) {
+        return index;
+      }
+      cursor = end;
+    }
+  }
+
+  if (normalized.endsWith('mente') && normalized.length > 5) {
+    const baseWord = normalized.slice(0, -5);
+    const baseSyllables = syllabifyWord(baseWord);
+    if (baseSyllables.length > 0) {
+      const baseStressIndex = detectStressSyllable(baseWord, baseSyllables);
+      return Math.min(baseStressIndex, Math.max(0, syllables.length - 3));
+    }
+  }
+
+  if (syllables.length === 1) {
+    return 0;
+  }
+
+  const ending = normalized.slice(-1);
+  const shouldStressPenultimate = ['a', 'e', 'i', 'o', 'u', 'n', 's'].includes(ending);
+  return shouldStressPenultimate ? Math.max(0, syllables.length - 2) : syllables.length - 1;
+}
+
+function classifyWordAccentType(syllables, stressIndex) {
+  if (syllables.length <= 1) {
+    return 'monosílaba';
+  }
+
+  const positionFromEnd = syllables.length - 1 - stressIndex;
+  if (positionFromEnd === 0) {
+    return 'aguda';
+  }
+  if (positionFromEnd === 1) {
+    return 'llana';
+  }
+  if (positionFromEnd === 2) {
+    return 'esdrújula';
+  }
+  return 'sobreesdrújula';
+}
+
+function getSecondaryStressIndicesForMenteAdverb(originalWord, syllables, primaryStressIndex) {
+  const normalized = sanitizeWord(originalWord);
+  if (!normalized.endsWith('mente')) {
+    return [];
+  }
+
+  // Most adverbs in -mente keep the adjective stress and add stress on "men".
+  const menteSyllableCount = 2;
+  if (syllables.length <= menteSyllableCount) {
+    return [];
+  }
+
+  const secondaryStressIndex = syllables.length - 2;
+  if (!Number.isInteger(secondaryStressIndex) || secondaryStressIndex < 0 || secondaryStressIndex >= syllables.length) {
+    return [];
+  }
+
+  if (secondaryStressIndex === primaryStressIndex) {
+    return [];
+  }
+
+  return [secondaryStressIndex];
+}
+
+function analyzeWord(inputWord, options = {}) {
+  const original = String(inputWord ?? '').trim();
+  const normalized = sanitizeWord(original);
+  const naturalSyllables = mapSyllablesToOriginalCase(original, syllabifyWord(original));
+  const syneresisCandidates = naturalSyllables.slice(0, -1).flatMap((syllable, index) => (
+    /[aeiouáéíóúüäëïö]$/i.test(syllable) && /^(?:h)?[aeiouáéíóúüäëïö]/i.test(naturalSyllables[index + 1])
+      ? [index]
+      : []
+  ));
+  const forcedBoundaries = new Set((options.syneresis ?? []).filter((index) => syneresisCandidates.includes(index)));
+  const syllableParts = [];
+  for (let index = 0; index < naturalSyllables.length; index += 1) {
+    if (index > 0 && forcedBoundaries.has(index - 1)) {
+      syllableParts.at(-1).push(naturalSyllables[index]);
+    } else {
+      syllableParts.push([naturalSyllables[index]]);
+    }
+  }
+  const syllables = syllableParts.map((parts) => parts.join(''));
+  const stressIndex = detectStressSyllable(original, syllables);
+  const secondaryStressIndices = getSecondaryStressIndicesForMenteAdverb(original, syllables, stressIndex);
+  const accentType = classifyWordAccentType(syllables, stressIndex);
+
+  return {
+    original,
+    normalized,
+    naturalSyllables,
+    syllableParts,
+    syneresisCandidates,
+    syneresisBoundaries: [...forcedBoundaries],
+    syllables,
+    stressIndex,
+    secondaryStressIndices,
+    accentType,
+    isTonic: syllables.length > 0 && !isUnstressedWord(original),
+    syllableCount: syllables.length,
+    hasWrittenAccent: findAccentedVowelIndex(normalized) !== -1
+  };
+}
+
+function adjustPoeticCount(syllableCount, accentType) {
+  if (accentType === 'aguda' || accentType === 'monosílaba') {
+    return syllableCount + 1;
+  }
+
+  if (accentType === 'esdrújula' || accentType === 'sobreesdrújula') {
+    return syllableCount - 1;
+  }
+
+  return syllableCount;
+}
+
+function analyzeLine(line, options = {}) {
+  const wordMatches = getLineWordMatches(line);
+  const words = wordMatches.map((item) => item.word);
+  const analyses = words.map((word, wordIndex) => analyzeWord(word, {
+    syneresis: options.syneresis?.[wordIndex] ?? []
+  }));
+  const rawCount = analyses.reduce((total, word) => total + word.syllableCount, 0);
+  const lastWord = analyses.at(-1) ?? null;
+  // At verse end, the final word carries the obligatory closing accent.
+  if (lastWord) lastWord.isTonic = true;
+  const accentType = lastWord?.accentType ?? 'llana';
+  const poeticCount = adjustPoeticCount(rawCount, accentType);
+
+  const separators = [];
+  const boundaries = [];
+  let cursor = 0;
+
+  for (let index = 0; index < wordMatches.length - 1; index += 1) {
+    const current = wordMatches[index];
+    const next = wordMatches[index + 1];
+    const separator = String(line ?? '').slice(current.end, next.start);
+    separators.push(separator);
+
+    const currentAnalysis = analyses[index];
+    const nextAnalysis = analyses[index + 1];
+    const boundaryPosition = cursor + currentAnalysis.syllableCount;
+
+    boundaries.push({
+      index,
+      between: [current.word, next.word],
+      separator,
+      boundaryPosition,
+      strongPause: /[.;:!?¡¿]/.test(separator),
+      candidate: isSinalefaCandidate(currentAnalysis, nextAnalysis, options),
+      blockedByHemistich: false
+    });
+
+    cursor += currentAnalysis.syllableCount;
+  }
+
+  return {
+    text: line,
+    words,
+    wordMatches,
+    separators,
+    boundaries,
+    analyses,
+    rawCount,
+    poeticCount,
+    accentType,
+    lastWord: lastWord?.original ?? ''
+  };
+}
+
+function isPoemQuoteLine(line) {
+  return /^\s*>/.test(String(line??''));
+}
+
+function analyzePoem(text, options = {}) {
+  const lines = splitIntoLines(text);
+  const analyzedLines = lines.flatMap((line, sourceLineIndex) => isPoemQuoteLine(line)?[]:[{
+    ...analyzeLine(line, {
+      ...options,
+      syneresis: options.syneresisOverrides?.[sourceLineIndex] ?? {}
+    }),
+    sourceLineIndex
+  }]);
+
+  return {
+    lines: analyzedLines,
+    rawCount: analyzedLines.reduce((total, line) => total + line.rawCount, 0),
+    poeticCount: analyzedLines.reduce((total, line) => total + line.poeticCount, 0)
+  };
+}
+
+function startsWithVowelSound(word, options = {}) {
+  if (!word) {
+    return false;
+  }
+
+  const normalized = sanitizeWord(word);
+  if (!normalized) {
+    return false;
+  }
+
+  const first = normalized[0];
+  if (first === 'y') {
+    return normalized.length === 1 || !options.rioplatenseY;
+  }
+
+  if (first === 'h') {
+    const second = normalized[1] ?? '';
+    return isVowelLike(second, 1, normalized);
+  }
+
+  return isVowelLike(first, 0, normalized);
+}
+
+function endsWithVowelSound(word) {
+  if (!word) {
+    return false;
+  }
+
+  const normalized = sanitizeWord(word);
+  if (!normalized) {
+    return false;
+  }
+
+  const last = normalized.at(-1) ?? '';
+  return isVowelLike(last, normalized.length - 1, normalized);
+}
+
+function isSinalefaCandidate(leftWordAnalysis, rightWordAnalysis, options = {}) {
+  if (!leftWordAnalysis || !rightWordAnalysis) {
+    return false;
+  }
+
+  return endsWithVowelSound(leftWordAnalysis.normalized) && startsWithVowelSound(rightWordAnalysis.normalized, options);
+}
+
+function isUnstressedMonosyllable(word) {
+  const normalized = sanitizeWord(word);
+  return UNSTRESSED_MONOSYLLABLES.has(normalized);
+}
+
+function isUnstressedPreposition(word) {
+  const normalized = sanitizeWord(word);
+  return UNSTRESSED_PREPOSITIONS.has(normalized);
+}
+
+function isUnstressedWord(word) {
+  return isUnstressedMonosyllable(word) || isUnstressedPreposition(word);
+}
+
+function normalizeValidationWord(value) {
+  return String(value ?? '')
+    .trim()
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/^[^\p{L}]+|[^\p{L}]+$/gu, '');
+}
+
+function normalizeRhymeChunk(value, options = {}) {
+  const distinguishSZInRhyme = Boolean(options?.distinguishSZInRhyme);
+
+  const protectedCh = '\uE000';
+  const protectedLl = '\uE001';
+  const protectedDiaeresisU = '\uE002';
+  const protectedConsonantalY = '\uE003';
+
+  return String(value ?? '')
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/ch/g, protectedCh)
+    .replace(/ll/g, protectedLl)
+    .replace(/u\u0308/g, protectedDiaeresisU)
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/c(?=[ei])/g, 'z')
+    .replace(/g(?=[ei])/g, 'j')
+    .replace(/qu(?=[ei])/g, 'k')
+    .replace(/gu(?=[ei])/g, 'g')
+    .replace(/c(?!h)/g, 'k')
+    .replace(/h/g, '')
+    .replace(/v/g, 'b')
+    .replace(/y(?=[aeiou])/g, protectedConsonantalY)
+    .replace(/y/g, 'i')
+    .replace(new RegExp(protectedConsonantalY, 'g'), 'y')
+    .replace(new RegExp(protectedLl, 'g'), 'y')
+    .replace(new RegExp(protectedCh, 'g'), 'ch')
+    .replace(new RegExp(protectedDiaeresisU, 'g'), 'u')
+    .replace(/z/g, distinguishSZInRhyme ? 'z' : 's')
+    .replace(/[^a-zñ]/g, '');
+}
+
+function findFirstSoundingVowelIndex(text) {
+  const chars = String(text ?? '');
+  for (let index = 0; index < chars.length; index += 1) {
+    const ch = chars[index];
+    if (!/[aeiouáéíóúü]/i.test(ch)) {
+      continue;
+    }
+
+    if (ch.toLowerCase() === 'u') {
+      const previous = chars[index - 1]?.toLowerCase();
+      const next = chars[index + 1]?.toLowerCase();
+      const nextIsEorI = next === 'e' || next === 'i' || next === 'é' || next === 'í';
+      if ((previous === 'g' || previous === 'q') && nextIsEorI) {
+        continue;
+      }
+    }
+
+    return index;
+  }
+
+  return -1;
+}
+
+// La rima empieza en el núcleo de la sílaba tónica, no necesariamente en su
+// primera vocal escrita. Por ejemplo, en "sión" la i es semivocal y la ó es
+// el núcleo; por eso "pasión" debe compartir la clave "on" con "corazón".
+function findStressedRhymeVowelIndex(text) {
+  const chars = String(text ?? '');
+  let firstVowelIndex = -1;
+  let firstStrongVowelIndex = -1;
+
+  for (let index = 0; index < chars.length; index += 1) {
+    const ch = chars[index];
+    if (!/[aeiouáéíóúü]/i.test(ch)) {
+      continue;
+    }
+
+    const lower = ch.toLowerCase();
+    if (lower === 'u') {
+      const previous = chars[index - 1]?.toLowerCase();
+      const next = chars[index + 1]?.toLowerCase();
+      const nextIsEorI = next === 'e' || next === 'i' || next === 'é' || next === 'í';
+      if ((previous === 'g' || previous === 'q') && nextIsEorI) {
+        continue;
+      }
+    }
+
+    if (firstVowelIndex === -1) {
+      firstVowelIndex = index;
+    }
+    if (hasWrittenAccent(ch)) {
+      return index;
+    }
+    if (firstStrongVowelIndex === -1 && isStrong(lower)) {
+      firstStrongVowelIndex = index;
+    }
+  }
+
+  return firstStrongVowelIndex >= 0 ? firstStrongVowelIndex : firstVowelIndex;
+}
+
+function removeUnaccentedWeakDiphthongVowels(text) {
+  const source = String(text ?? '');
+  const vowelPositions = getVowelPositions(source);
+  const ignoredPositions = new Set();
+
+  for (const position of vowelPositions) {
+    const vowel = source[position];
+    if (!isWeak(vowel) || hasWrittenAccent(vowel)) {
+      continue;
+    }
+
+    const positionIndex = vowelPositions.indexOf(position);
+    const neighbors = [vowelPositions[positionIndex - 1], vowelPositions[positionIndex + 1]];
+    if (neighbors.some((neighbor) => {
+      if (!Number.isInteger(neighbor) || !isStrong(source[neighbor])) {
+        return false;
+      }
+      return canFormDiphthong(
+        source,
+        Math.min(position, neighbor),
+        Math.max(position, neighbor)
+      );
+    })) {
+      ignoredPositions.add(position);
+    }
+  }
+
+  return [...source].filter((_, index) => !ignoredPositions.has(index)).join('');
+}
+
+function extractNormalizedVowels(value, options = {}) {
+  return normalizeRhymeChunk(value, options).replace(/[^aeiou]/g, '');
+}
+
+function getAssonantVowelFromSyllable(syllable, options = {}) {
+  const source = String(syllable ?? '');
+  const accentedVowel = [...source].find((ch) => hasWrittenAccent(ch));
+  if (accentedVowel) {
+    return normalizeRhymeChunk(accentedVowel, options);
+  }
+
+  const vowels = extractNormalizedVowels(source, options);
+  if (!vowels) {
+    return '';
+  }
+
+  const strong = vowels.match(/[aeo]/g);
+  if (strong?.length) {
+    return strong[strong.length - 1];
+  }
+
+  return vowels[vowels.length - 1];
+}
+
+function buildConsonantRhymeCandidates(rawTail, lastWord, options = {}) {
+  const strictKey = normalizeRhymeChunk(rawTail, options);
+  if (!strictKey) {
+    return ['-'];
+  }
+
+  return [strictKey];
+}
+
+function getCanonicalConsonantRhymeKey(rawTail, lastWord, options = {}) {
+  const candidates = buildConsonantRhymeCandidates(rawTail, lastWord, options);
+  if (!candidates.length) {
+    return '-';
+  }
+
+  const sorted = [...candidates].sort((left, right) => {
+    if (left.length !== right.length) {
+      return left.length - right.length;
+    }
+    return left.localeCompare(right);
+  });
+
+  return sorted[0] || '-';
+}
+
+function extractRhymeData(lineAnalysis, options = {}) {
+  const lastWord = lineAnalysis?.analyses?.at(-1);
+  if (!lastWord || !lastWord.syllables?.length) {
+    return {
+      consonantKey: '-',
+      assonantKey: '-',
+      finalWordKey: '-'
+    };
+  }
+
+  const normalizedWord = String(lastWord.normalized ?? '').normalize('NFC');
+  if (!normalizedWord) {
+    return {
+      consonantKey: '-',
+      assonantKey: '-',
+      finalWordKey: '-'
+    };
+  }
+
+  const stressStart = lastWord.syllables
+    .slice(0, lastWord.stressIndex)
+    .reduce((total, syllable) => total + String(syllable).length, 0);
+  const stressSyllable = String(lastWord.syllables[lastWord.stressIndex] ?? '');
+  const vowelOffset = findStressedRhymeVowelIndex(stressSyllable);
+  const start = stressStart + (vowelOffset >= 0 ? vowelOffset : 0);
+  const rawTail = normalizedWord.slice(start);
+  const consonantKey = getCanonicalConsonantRhymeKey(rawTail, lastWord, options);
+  let stressedTailSyllables = lastWord.syllables.slice(lastWord.stressIndex);
+  const accentType = String(lastWord.accentType ?? '');
+  if ((accentType === 'esdrújula' || accentType === 'sobreesdrújula') && stressedTailSyllables.length >= 3) {
+    stressedTailSyllables = [stressedTailSyllables[0], ...stressedTailSyllables.slice(2)];
+  }
+  const assonantKey = stressedTailSyllables
+    .map((syllable) => getAssonantVowelFromSyllable(syllable, options))
+    .join('.') || '-';
+  const finalWordKey = normalizeValidationWord(lastWord.original || normalizedWord) || '-';
+
+  return {
+    consonantKey,
+    assonantKey,
+    finalWordKey
+  };
+}
+
+</script>
+<script>
+const sample='Con diez cañones por banda,\nviento en popa, a toda vela,\nno corta el mar, sino vuela\nun velero bergantín.';
+const names=['Comparar','Editorial','Minimalista','Artesanal','Moderna','Experimental'];
+const brand='<span class="brand">Mesa de Poesía</span>';
+const sheet='<div class="sheet"><h3>Canción del pirata</h3><textarea spellcheck="false" aria-label="Versos de prueba" maxlength="1600"></textarea></div>';
+const meter='<div class="meter" aria-label="Sílabas métricas por verso"></div>';
+const reset='<button class="reset">Restaurar ejemplo</button>';
+const focus='<button class="focus" aria-pressed="false">Ocultar métrica</button>';
+const art='<img src="../../assets/turner-temeraire.jpg" alt="The Fighting Temeraire, de J. M. W. Turner">';
+const home='<button class="back">← Portada</button>';
+const go=(label='Abrir el taller')=>'<button class="go">'+label+' <span>→</span></button>';
+const designs=[
+['editorial',
+`<header><i>Literatura en español</i>${brand}<i>Edición N.º 01</i></header>
+<div class="spread"><div><p class="kicker">El oficio del verso</p><h1>Escribir es<br><em>volver a leer.</em></h1><p class="intro">Una mesa para tus poemas, desde el primer borrador hasta la última rima.</p>${go()}</div><figure>${art}<figcaption>J. M. W. Turner &nbsp; / &nbsp; The Fighting Temeraire</figcaption></figure></div>
+<div class="bottom"><span>I. &nbsp; Escritura</span><span>II. &nbsp; Métrica</span><span>III. &nbsp; Biblioteca</span><span>IV. &nbsp; Concursos</span></div>`,
+`<header>${home}${brand}${focus}</header><div class="folio">${sheet}<aside><div class="kicker">Notas al margen</div>${meter}</aside></div><div class="bottom"><i>José de Espronceda</i>${reset}<span>Folio &nbsp; 01</span></div>`],
+['minimal',
+`<header><span class="brand"><i class="mark"></i>Mesa de Poesía</span><span>En español · Sin cuenta</span></header><div class="center"><h1>Solo vos<br>y el poema<span class="cursor">.</span></h1><p class="intro">Escribí sin distracciones. Medí cuando quieras.</p>${go('Empezar a escribir')}</div><div class="bottom">Escritura &nbsp; / &nbsp; Métrica &nbsp; / &nbsp; Versiones</div>`,
+`<header>${home}<span class="brand"><i class="mark"></i>Escritura</span>${focus}</header>${sheet}${meter}<div class="bottom"><span class="count"></span>${reset}</div>`],
+['craft',
+`<header>${brand}<span>Cuaderno de escritura &nbsp;·&nbsp; 01</span></header><div class="book"><div><span class="kicker">Taller de poesía</span><h1>De puño<br>y verso.</h1><p class="intro">Probá una rima, tachá una palabra, guardá otro borrador.</p>${go('Abrir cuaderno')}</div><div><div class="photo">${art}</div><p class="note">Con diez cañones por banda…</p></div></div>`,
+`<header>${home}${brand}${focus}</header><div class="book">${sheet}<div><p class="note">Apuntes de métrica</p>${meter}${reset}</div></div>`],
+['studio',
+`<header>${brand}<span>Estudio de escritura &nbsp; / &nbsp; ES</span></header><div class="headline"><h1>Tu poesía, <span>en detalle.</span></h1><p class="intro">Escribí, analizá el ritmo y compará versiones en el mismo lugar.</p>${go('Entrar al estudio')}</div><div class="preview"><div class="row"><small>ANÁLISIS DEL VERSO</small><small>8 sílabas &nbsp; · &nbsp; 3 acentos</small></div><p>Con diez cañones por banda,</p><div class="beats">${['Con','diez','ca','ño','nes','por','ban','da'].map((v,i)=>'<span class="'+([1,3,6].includes(i)?'hit':'')+'">'+v+'</span>').join('')}</div></div>`,
+`<header>${brand}<span>Biblioteca &nbsp; / &nbsp; Canción del pirata</span>${home}</header><div class="layout"><aside><span class="kicker">Proyecto</span><span class="item on">01 &nbsp; Borrador</span><span class="item count"></span>${reset}</aside>${sheet}<aside><span class="kicker">Métrica</span>${meter}${focus}</aside></div>`],
+['poster',
+`<header>${brand}<span class="kicker">Laboratorio de poesía &nbsp; / &nbsp; 05</span></header><h1>Rompé<br>el <span>ritmo.</span></h1><button class="stamp go">ABRIR<br>EL TALLER<b>↗</b></button><p class="intro">Jugá con la medida de tus versos.</p><div class="bottom"><span>01 ESCRIBIR</span><span>02 MEDIR</span><span>03 REESCRIBIR</span></div>`,
+`<header>${home}${brand}${focus}</header>${sheet}<aside><p class="kicker">Métrica / Sílabas</p>${meter}${reset}</aside><div class="bottom"><span>01 &nbsp; BORRADOR</span><span class="count"></span></div>`]
+];
+const main=document.querySelector('main'), gallery=document.querySelector('#gallery'),nav=document.querySelector('nav');
+nav.innerHTML=names.map((name,i)=>'<button data-id="'+i+'">'+name+'</button>').join('');
+gallery.innerHTML=designs.map(([style,cover,desk],i)=>`<article class="${style}"><h2><button>0${i+1} &nbsp; ${names[i+1]}<small>Ampliar ↗</small></button></h2><div class="pair"><div class="frame"><div class="screen">${cover}</div></div><div class="frame"><div class="screen desk">${desk}</div></div></div></article>`).join('');
+let selected=0;
+function show(id){
+ selected=id;
+ main.classList.toggle('all',!id);
+ [...nav.children].forEach((el,i)=>el.setAttribute('aria-pressed',i===id));
+ [...gallery.children].forEach((el,i)=>{
+ el.hidden=!!id&&i!==id-1;
+ el.querySelector('small').textContent=id?'Ver las cinco ↗':'Ampliar ↗';
+ el.querySelectorAll('.screen').forEach(p=>p.inert=!id);
+ });
+ if (window.scrollY > 0) nav.scrollIntoView({block:'start'});
+}
+nav.onclick=e=>{if(e.target.matches('button'))show(+e.target.dataset.id)};
+function update(text,source){
+ const lines=text.split('\n').filter(s=>s.trim());
+ const rows=lines.map((line,i)=>{
+ const a=analyzeLine(line);
+ const joins=a.boundaries.filter(b=>b.candidate&&!b.strongPause).length;
+ const count=Math.max(1,a.poeticCount-joins);
+ return '<div><span>Verso '+(i+1)+'</span><b>'+count+'</b><i>'+(count===1?'sílaba':'sílabas')+'</i></div>';
+ }).join('');
+ document.querySelectorAll('.meter').forEach(m=>m.innerHTML=rows);
+ document.querySelectorAll('.count').forEach(c=>c.textContent=lines.length+(lines.length===1?' verso':' versos'));
+ document.querySelectorAll('textarea').forEach(t=>{if(t!==source)t.value=text});
+}
+gallery.oninput=e=>update(e.target.value,e.target);
+gallery.onclick=e=>{
+ const article=e.target.closest('article');if(!article)return;
+ const index=[...gallery.children].indexOf(article)+1;
+ if(!selected||e.target.closest('h2')){show(selected?0:index);return}
+ const button=e.target.closest('button');if(!button)return;
+ if(button.matches('.go,.back')){
+ const dest=article.querySelector(button.matches('.go')?'.desk':'.screen');
+ dest.scrollIntoView({block:'start'});
+ if(button.matches('.go'))dest.querySelector('textarea').focus({preventScroll:true});
+ }
+ if(button.matches('.reset'))update(sample);
+ if(button.matches('.focus')){
+ const hidden=article.querySelector('.meter').classList.toggle('hide');
+ button.textContent=hidden?'Mostrar métrica':'Ocultar métrica';button.setAttribute('aria-pressed',hidden);
+ }
+};
+update(sample);show(0);
+</script>
+</body></html>

@@ -6,6 +6,7 @@ if(window.parent!==window && new URLSearchParams(location.search).get('taller')=
   const send=(type,detail={})=>parent.postMessage({type,...detail},location.origin);
   window.addEventListener('escandidor:loading-stage',event=>send('workshop:loading-stage',event.detail));
   if(applicationState.runtime.editorLoading)send('workshop:loading-stage',applicationState.runtime.editorLoading);
+  window.addEventListener('escandidor:poem-color',event=>send('workshop:poem-color',event.detail));
   let resizeFrame=0;
   const refresh=()=>{
     const style=getComputedStyle(document.documentElement);

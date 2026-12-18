@@ -1,0 +1,39 @@
+/* Five mobile arrangements, all using the same controls and paper frame. */
+:root[data-prototype="2"] #main .folio-layout aside.reader-panel{
+ & .switch-folio{width:calc(100% - 83px);margin:0}
+ & .reading-steps{border-radius:24px;background:#193a34;color:#fff9eb;grid-template-columns:44px 1fr 44px 44px;gap:0}
+ & .reading-steps:has([data-lib=folio-move]){grid-template-columns:44px 1fr 44px 70px 44px}
+ & .reading-steps button{color:inherit}
+ & .reading-steps [data-lib=folio-tools]{position:static;background:none;border-left:1px solid #ffffff30;border-radius:0}
+ & .reading-steps [data-lib=folio-move]{border-color:#ffffff30}
+ &.expanded .reading-options{top:auto;bottom:52px}
+}
+:root[data-prototype="3"] #main .folio-layout aside.reader-panel{
+ & .reading-head,& .switch-folio{background:transparent;border:0}
+ & .reading-steps{background:none;box-shadow:none;grid-template-columns:44px 1fr 44px;gap:8px}
+ & .reading-steps:has([data-lib=folio-move]){grid-template-columns:44px 1fr 44px 78px}
+ & .reading-steps [data-lib=folio-step]{border-radius:50%;background:var(--paper);box-shadow:0 3px 10px #20160933}
+ & .reading-steps [data-lib=folio-move]{background:#88482c;color:#fff8ee;border-radius:24px}
+ & #reading-counter{background:var(--paper);padding:10px;border-radius:24px}
+ & .reading-steps [data-lib=folio-tools]{border-radius:50%}
+}
+:root[data-prototype="4"] #main .folio-layout aside.reader-panel{
+ & .reading-head{background:#203e37;border:0}
+ & .reading-head button{color:#fff9ed}
+ & .switch-folio{width:calc(100% - 83px);margin:0;border-radius:0 12px 12px 0}
+ & .reading-steps{grid-template-columns:44px 1fr 44px 44px}
+ & .reading-steps:has([data-lib=folio-move]){grid-template-columns:44px 1fr 44px 44px}
+ & .reading-steps [data-lib=folio-tools]{position:static}
+ & .reading-steps [data-lib=folio-move]{position:absolute;top:64px;right:0;background:#934727;color:#fffdf6;width:73px;min-height:36px;border-radius:4px 4px 4px 4px;box-shadow:0 3px 6px #35170430}
+ &.expanded .reading-options{top:auto;bottom:52px}
+}
+:root[data-prototype="5"] #main .folio-layout aside.reader-panel{
+ & .reading-head{background:transparent;width:76px;border:0}
+ & .switch-folio{margin-right:48px;width:calc(100% - 125px);border-radius:24px;background:#203e37}
+ & .switch-folio :is(button,select){color:#fff9ea}
+ & .reading-steps{width:68%;justify-self:start;border-radius:24px;grid-template-columns:44px 1fr 44px}
+ & .reading-steps [data-lib=folio-move]{position:absolute;bottom:0;right:0;width:30%;background:#203e37;color:#fff9ea;border-radius:24px}
+ & .reading-steps [data-lib=folio-tools]{background:none}
+ & .reading-steps [data-lib=folio-tools][aria-expanded=true]{background:#203e37}
+ &.expanded .reading-options{width:85%;border-radius:18px 4px 18px 18px}
+}

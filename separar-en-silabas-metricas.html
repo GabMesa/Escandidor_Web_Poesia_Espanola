@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="es">
+<html class="workbench-shell" lang="es">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -29,44 +29,26 @@
   <link rel="stylesheet" href="/guides.css">
   <script src="/theme.js" defer></script>
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://poesia.mimesa.dev/separar-en-silabas-metricas#app","name":"Contador de sílabas métricas | Mesa de Poesía","url":"https://poesia.mimesa.dev/separar-en-silabas-metricas","applicationCategory":"EducationalApplication","operatingSystem":"Navegador web","inLanguage":"es","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Inicio","item":"https://poesia.mimesa.dev/"},{"@type":"ListItem","position":2,"name":"Separar versos en sílabas métricas","item":"https://poesia.mimesa.dev/separar-en-silabas-metricas"}]}]}</script>
-  <style>
-    .tool-intro{padding-top:26px;padding-bottom:10px}
-    .tool-intro h1{margin:8px 0 10px;font-family:var(--display-font);font-size:clamp(30px,3.8vw,44px);font-weight:400;line-height:1.1;letter-spacing:-.035em}
-    .tool-intro .copy{max-width:72ch}
-    .preset-toolbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin:14px 0 10px}
-    .preset-pills{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-    .preset-label{font-size:12px;color:var(--muted);margin-right:2px}
-    .preset-pill{padding:6px 13px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--text);font:500 13px/1.2 system-ui,sans-serif;cursor:pointer}
-    .preset-pill:hover,.preset-pill.is-active{border-color:var(--accent);color:var(--accent);background:color-mix(in srgb,var(--accent) 11%,transparent)}
-    .legend-bar{display:flex;flex-wrap:wrap;align-items:center;gap:14px;padding:8px 14px;margin-bottom:10px;border:1px solid var(--line);border-radius:8px;font-size:12px;color:var(--muted);background:color-mix(in srgb,var(--line) 14%,transparent)}
-    .legend-item{display:inline-flex;align-items:center;gap:6px}
-    .legend-pill{display:inline-block;padding:0 7px;border-radius:999px;border:1px solid #5f8c3a;color:#7fb354;font-weight:600;font-size:11px;line-height:1.5}
-    .legend-tonic{color:var(--accent);font-weight:700}
-    .legend-count{font-weight:700;color:var(--text)}
-    .embed-stage{margin:6px 0 28px}
-    .embed-frame{width:100%;height:340px;border:0;display:block;background:transparent}
-    .handoff-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px;margin-top:14px;padding:16px 18px;border:1px solid var(--line);border-radius:10px;background:color-mix(in srgb,var(--line) 12%,transparent)}
-    .handoff-bar.is-edited{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 9%,transparent)}
-    .handoff-copy{margin:0;flex:1 1 320px;font-size:.95rem}
-    .handoff-actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
-    .demo-table{width:100%;border-collapse:collapse;margin:16px 0;font-size:.94rem}
-    .demo-table th,.demo-table td{padding:9px 8px;border-bottom:1px solid var(--line);text-align:left}
-  </style>
+  <link rel="stylesheet" href="/workbench.css">
+  <link rel="stylesheet" href="/papers.css">
+  <link rel="stylesheet" href="/syllables.css">
+  <script type="module" src="/syllables.js"></script>
 </head>
 <body class="landing-page">
 <a class="skip" href="#contenido">Saltar al contenido</a>
-<header class="publication-header">
-  <nav class="publication-nav" aria-label="Navegación principal">
-    <a class="publication-brand" href="/">Mesa de Poesía<span aria-hidden="true">.</span></a>
-    <div class="publication-links"><a href="/">Inicio</a><a href="/taller/">Abrir mi mesa</a><a href="/separar-en-silabas-metricas" aria-current="page">Sílabas métricas</a><a href="/separar-en-silabas">Sílabas gramaticales</a><a href="/formas-poeticas">Formas poéticas</a><a href="/recursos">Recursos</a><button type="button" class="theme-toggle" data-theme-toggle aria-label="Cambiar a modo oscuro" aria-pressed="false">Modo oscuro</button></div>
-  </nav>
-  <div class="edition-line"><span>Un taller de poesía en español</span><span>Escansión · Sinalefas · Ley del acento final</span></div>
+<header class="tool-head">
+  <a class="publication-brand" href="/">Mesa de Poesía<span aria-hidden="true">.</span></a>
+  <a href="/metrica/">Poemas escandidos</a>
+  <button type="button" class="theme-toggle" data-theme-toggle aria-label="Cambiar a modo oscuro" aria-pressed="false">Modo oscuro</button>
 </header>
 <main id="contenido">
-  <section class="container tool-intro">
-    <p class="label">Escandidor de poesía · Análisis en vivo</p>
+  <section class="tool-intro">
+    <nav aria-label="Separar en sílabas">
+      <a href="/separar-en-silabas">Palabras</a>
+      <a href="/separar-en-silabas-metricas" aria-current="page">Versos</a>
+    </nav>
     <h1>Separar versos en sílabas métricas</h1>
-    <p class="copy">Escribí o pegá tu poema a la izquierda y mirá al instante el análisis métrico a la derecha: separación silábica, sinalefas clicables, acentos, rimas y <strong>Modo texto</strong> para copiar.</p>
+    <p>Escribí o pegá tus versos. Tocá una sinalefa para probar otra lectura.</p>
   </section>
 
   <section class="container embed-stage" aria-label="Escandidor de poesía en vivo">
@@ -76,24 +58,22 @@
         <button type="button" class="preset-pill is-active" data-preset="octosilabos">Cuarteta octosílaba (8)</button>
         <button type="button" class="preset-pill" data-preset="agudos">Final agudo (+1)</button>
         <button type="button" class="preset-pill" data-preset="endecasilabos">Endecasílabos (11)</button>
-        <button type="button" class="preset-pill" data-preset="limpiar">Pegar mi poema</button>
+        <button type="button" class="preset-pill" data-preset="limpiar">Escribir desde cero</button>
       </div>
     </div>
 
     <div class="legend-bar" aria-label="Cómo leer el análisis">
-      <span class="legend-item"><span class="legend-pill">dees</span> sinalefa activa (clic para separar)</span>
+      <span class="legend-item"><span class="legend-pill">de‿es</span> sinalefa</span>
       <span class="legend-item"><span class="legend-tonic">sílaba</span> tónica</span>
       <span class="legend-item"><strong>A / B</strong> rima</span>
-      <span class="legend-item"><span class="legend-count">8</span> sílabas métricas finales</span>
+      <span class="legend-item"><span class="legend-count">8</span> sílabas métricas</span>
     </div>
 
     <iframe id="metricEmbedFrame" class="embed-frame" scrolling="no" title="Escandidor de sílabas métricas en vivo" src="/escandidor.html?taller=1&demo=metrica"></iframe>
 
-    <div id="handoffBar" class="handoff-bar">
-      <p id="handoffCopy" class="handoff-copy"><strong>¿Querés guardar versiones y usar las 22 formas poéticas?</strong> En el Taller completo podés revisar rimas y sinónimos, dictar versos, exportar PDF/DOCX y preparar concursos.</p>
-      <div class="handoff-actions">
-        <a id="openWorkshopLink" class="cta" href="/taller/">Abrir el Escandidor completo ↗</a>
-      </div>
+    <div class="handoff-bar">
+      <p id="handoffCopy">Llevá tu texto a un borrador nuevo para escribir y guardar versiones.</p>
+      <a id="openWorkshopLink" href="/taller/?view=editor">Seguir escribiendo en el taller →</a>
     </div>
   </section>
 
@@ -129,14 +109,10 @@
     </article>
   </section>
 </main>
-<footer class="container footer"><a href="/">Mesa de Poesía</a><nav aria-label="Enlaces del pie"><a href="/taller/">Abrir mi mesa</a><a href="/separar-en-silabas-metricas">Sílabas métricas</a><a href="/separar-en-silabas">Sílabas gramaticales</a><a href="/formas-poeticas">Formas poéticas</a><a href="/recursos">Recursos</a><a href="/concursos-de-poesia">Concursos</a><a href="/apoyar">Donaciones</a><a href="/privacidad">Privacidad</a></nav></footer>
+<footer class="container footer"><a href="/">Mesa de Poesía</a><nav aria-label="Enlaces del pie"><a href="/taller/">Abrir mi mesa</a><a href="/separar-en-silabas-metricas">Sílabas métricas</a><a href="/separar-en-silabas">Sílabas gramaticales</a><a href="/formas-poeticas">Formas poéticas</a><a href="/recursos">Recursos</a><a href="/apoyar">Donaciones</a><a href="/privacidad">Privacidad</a></nav></footer>
 <script type="module">
   const frame = document.getElementById('metricEmbedFrame');
-  const handoffBar = document.getElementById('handoffBar');
-  const handoffCopy = document.getElementById('handoffCopy');
-  const openWorkshopLink = document.getElementById('openWorkshopLink');
   const presetButtons = [...document.querySelectorAll('.preset-pill')];
-  let demoState = { title: '', text: '', edited: false };
 
   const PRESETS = {
     octosilabos: {
@@ -169,35 +145,25 @@
     },
   };
 
-  function syncTheme() {
-    const theme = document.documentElement.dataset.theme || 'light';
-    frame.contentWindow?.postMessage({ type: 'workshop:appearance', theme }, location.origin);
-  }
-  new MutationObserver(syncTheme).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
-
   window.addEventListener('message', (event) => {
     if (event.origin !== location.origin || event.source !== frame.contentWindow) return;
     if (event.data?.type === 'workshop:resize' && Number.isFinite(event.data.height) && event.data.height > 120) {
       frame.style.height = `${Math.ceil(event.data.height)}px`;
     }
-    if (event.data?.type === 'workshop:ready') {
-      syncTheme();
-    }
-    if (event.data?.type === 'demo:state') {
-      demoState = {
-        title: String(event.data.title || ''),
-        text: String(event.data.text || ''),
-        edited: Boolean(event.data.edited),
-      };
-      if (demoState.edited && demoState.text.trim()) {
-        handoffBar.classList.add('is-edited');
-        handoffCopy.innerHTML = '<strong>¿Seguís trabajando este poema?</strong> Llevate exactamente lo que escribiste al Taller completo para guardar versiones, revisar rimas y exportar.';
-        openWorkshopLink.textContent = 'Seguir esto en mi Taller ↗';
-      } else {
-        handoffBar.classList.remove('is-edited');
-        handoffCopy.innerHTML = '<strong>¿Querés guardar versiones y usar las 22 formas poéticas?</strong> En el Taller completo podés revisar rimas y sinónimos, dictar versos, exportar PDF/DOCX y preparar concursos.';
-        openWorkshopLink.textContent = 'Abrir el Escandidor completo ↗';
+    if (event.data?.type === 'demo:ready' && location.hash === '#verso') {
+      let text;
+      try {
+        text = sessionStorage.getItem('mesa.verse');
+        sessionStorage.removeItem('mesa.verse');
+      } catch {}
+      history.replaceState(null, '', location.pathname + location.search);
+      if (text) {
+        presetButtons.forEach(button => button.classList.remove('is-active'));
+        event.source.postMessage({ type: 'demo:load', ...PRESETS.limpiar, text }, location.origin);
       }
+    }
+    if (event.data?.type === 'demo:state' && event.data.edited) {
+      presetButtons.forEach(button => button.classList.remove('is-active'));
     }
   });
 
@@ -207,20 +173,10 @@
       const preset = PRESETS[key];
       if (!preset) return;
       presetButtons.forEach((b) => b.classList.toggle('is-active', b === btn));
-      frame.contentWindow?.postMessage({ type: 'demo:load', ...preset }, location.origin);
+      frame.contentWindow?.postMessage({ type: 'demo:load', ...preset, focus: key === 'limpiar' }, location.origin);
     });
   });
 
-  openWorkshopLink.addEventListener('click', () => {
-    if (demoState.edited && demoState.text.trim()) {
-      try {
-        sessionStorage.setItem('mesa.pendingDemoDraft', JSON.stringify({
-          title: demoState.title || 'Mi poema',
-          text: demoState.text,
-        }));
-      } catch {}
-    }
-  });
 </script>
 </body>
 </html>

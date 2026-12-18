@@ -28,7 +28,7 @@ async function archiveDeletedVersions(env, userId, poem, versions, poemId = null
       version: row.version,
       versionName: row.name,
       content: row.content,
-      createdAt: row.created_at,
+      createdAt: JSON.parse(row.sync_json||'{}')?.savedAt || row.created_at,
       settings: JSON.parse(poem.configurations || '{}'),
       colorIndex: poem.color_index,
     }))))

@@ -1,0 +1,486 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Escandidor · Diez propuestas · Mesa de Poesía</title>
+<style>
+@font-face{font-family:Bodoni;src:url(../cinco/bodonimoda.woff2)}
+@font-face{font-family:Caveat;src:url(../cinco/caveat.woff2)}
+@font-face{font-family:Anton;src:url(../cinco/anton.woff2)}
+*{box-sizing:border-box}
+body{margin:0}
+button,input,a{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:none;padding:0}
+a{text-underline-offset:3px}
+:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+[hidden]{display:none!important}
+.scene{--out:1;--in:0;--p:0;--q:1;--t:0;--u:1;--a:0;--b:0;--c:0;--d:0;--glow:0;display:block;position:relative;isolation:isolate;overflow:hidden;width:100%;height:65cqw;background:var(--paper);color:var(--ink);font:1.6cqw/1.42 Arial,sans-serif}
+.scene *{margin:0}
+.scene img{width:100%;height:100%;display:block;object-fit:cover}
+.scene .mast,.scene .foot{position:absolute;left:5cqw;right:5cqw;display:flex;align-items:center;justify-content:space-between;z-index:6;line-height:1.2}
+.mast{top:3.5cqw}
+.foot{bottom:3.7cqw;font-size:1.45cqw}
+.wordmark{font:bold 2.02cqw Arial,sans-serif;letter-spacing:-.05em}
+.wordmark::before{content:'';display:inline-block;width:.65em;height:.65em;background:var(--accent);border-radius:50%;margin-right:.45em}
+.write{font-size:1.65cqw;font-weight:600;cursor:pointer}
+.write:hover{text-decoration:underline}
+.foot .author{font-weight:600}
+.foot .work{opacity:.85}
+.foot .number{font:1.35cqw monospace;letter-spacing:.09em}
+.art,.opening,.reading,.detail,.stripe,.extra{display:block;position:absolute}
+.art,.extra{overflow:hidden}
+.opening,.reading{z-index:2;letter-spacing:-.045em;font:5cqw/1.19 Georgia,serif}
+.opening{opacity:var(--out)}
+.reading{opacity:var(--in);pointer-events:none;transform:translateY(calc(var(--u)*3cqw))}
+.reading span{display:block;white-space:pre}
+.opening em{font-style:italic}
+.detail{font:1.35cqw/1.5 monospace;text-transform:uppercase;letter-spacing:.11em;z-index:3}
+.scene .call{position:absolute;z-index:7;bottom:8.8cqw;left:5cqw;font:600 1.8cqw Arial,sans-serif;opacity:var(--d);pointer-events:none}
+.scene.ready .call{pointer-events:auto}
+.scene .call:hover{text-decoration:underline}
+/* 01 · La sala blanca */
+.white{--paper:#fcfbf8;--ink:#202522;--accent:#326250;box-shadow:inset 0 0 0 1px #8882}
+.white .art{width:calc(37cqw - var(--p)*5cqw);height:calc(41cqw + var(--p)*5cqw);right:calc(8cqw - var(--p)*3cqw);top:calc(12cqw - var(--p)*2cqw);clip-path:inset(0 0 0 calc(var(--glow)*4cqw))}
+.white .art img{transform:scale(calc(1.38 - var(--p)*.38));object-position:58% 40%}
+.white .opening{left:8cqw;top:21cqw;font:7.2cqw/1.05 Arial,sans-serif;letter-spacing:-.075em;transform:translateY(calc(var(--p)*-6cqw))}
+.white .opening em{font-family:Georgia,serif;color:var(--accent)}
+.white .reading{top:17cqw;left:7cqw;font:4.4cqw/1.45 Georgia;letter-spacing:-.04em}
+.white .detail{left:8cqw;top:43cqw;opacity:var(--out);color:var(--accent)}
+.white .call{left:7cqw;bottom:14cqw;color:var(--accent)}
+
+/* 02 · El umbral */
+.arch{--paper:#ebe4d3;--ink:#362c1b;--accent:#ac4f28}
+.arch .art{top:calc(10cqw - var(--p)*10cqw);left:calc(29cqw - var(--p)*29cqw);width:calc(42cqw + var(--p)*58cqw);height:calc(46cqw + var(--p)*19cqw);border-radius:calc(var(--q)*24cqw) calc(var(--q)*24cqw) 0 0}
+.arch .art:after,.sea .art:after,.night .art:after{content:'';position:absolute;inset:0}
+.arch .art:after{background:#181b10;opacity:calc(.23 + var(--p)*.43)}
+.arch .art img{object-position:50% 60%;transform:scale(1.06)}
+.arch .opening{top:25cqw;font:italic 5.85cqw/1.12 Georgia,serif;text-align:center;left:0;width:100%;color:#fff8e9;text-shadow:0 1px 6px #1b180a88}
+.arch .reading{top:17cqw;width:100%;text-align:center;color:#fff9ec;font:4.85cqw/1.4 Bodoni,serif;letter-spacing:-.045em}
+.arch .detail{top:32cqw;left:6cqw;opacity:var(--out)}
+.arch .mast,.arch .foot{color:color-mix(in srgb,var(--ink) calc(var(--q)*100%),#fff)}
+.arch .call{color:white;left:50%;transform:translateX(-50%);bottom:12cqw}
+
+/* 03 · Correspondencia */
+.letter{--paper:#e0dacf;--ink:#352d29;--accent:#813d31;background:linear-gradient(110deg,#ede8df,#c7bdad)}
+.letter .art{width:39cqw;height:44cqw;top:10cqw;right:5cqw;box-shadow:0 1.5cqw 2.5cqw #35241244;transform:rotate(calc(4deg + var(--p)*6deg)) translateX(calc(var(--p)*9cqw))}
+.letter .stripe{left:7cqw;top:13cqw;width:58cqw;height:39cqw;background:#fffaf0;box-shadow:0 2cqw 3cqw #35241233;transform:rotate(calc(var(--q)*-5deg)) translateX(calc(var(--p)*-3cqw))}
+.letter .opening{left:14cqw;top:20cqw;font:6.2cqw/.99 Caveat,cursive;transform:rotate(-5deg)}
+.letter .detail{left:16cqw;top:43cqw;transform:rotate(-5deg);color:var(--accent);opacity:var(--out)}
+.letter .reading{top:22cqw;left:10cqw;font:2.91cqw/1.7 Georgia,serif;letter-spacing:-.035em}
+.letter .reading span{clip-path:inset(0 calc((1 - var(--line))*100%) 0 0)}
+.letter .call{left:10cqw;bottom:16cqw;color:var(--accent)}
+
+/* 04 · El cartel */
+.wave{--paper:#ede7d5;--ink:#132e50;--accent:#ae321a}
+.wave .art{inset:0}
+.wave .art img{object-position:50% 57%;transform:scale(calc(1.08 + var(--p)*.33)) translateX(calc(var(--p)*-9%))}
+.wave .art:after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,transparent 20%,#f5ebd27a 50%,#f5ebd2ee),linear-gradient(#f6ecd2cc,transparent 20%,transparent 83%,#f6ecd2ef)}
+.wave .opening{font:8.35cqw/1.02 Anton,Impact,sans-serif;text-transform:uppercase;letter-spacing:-.025em;text-align:right;right:5cqw;top:15cqw;transform:translateX(calc(var(--p)*20cqw))}
+.wave .opening em{font-style:normal;color:#b52c1b}
+.wave .reading{top:18cqw;left:38cqw;right:0;padding:3.5cqw 4cqw;background:#f7eedb;letter-spacing:-.05em;font:3.85cqw/1.36 Georgia,serif;transform:translateX(calc(var(--u)*19cqw))}
+.wave .call{left:auto;right:5cqw;bottom:13cqw;background:var(--ink);color:white;padding:.8cqw 1.5cqw}
+.wave .mast{left:9cqw}.wave .foot{background:var(--paper);padding:1cqw 1.5cqw;bottom:2.6cqw}
+
+/* 05 · El herbario */
+.iris{--paper:#f2eff6;--ink:#352e53;--accent:#6b479e}
+.iris .art,.iris .extra{height:45cqw;top:10cqw;width:24cqw}
+.iris .art{left:0;transform:translateX(calc(var(--p)*-14cqw))}
+.iris .extra{right:0;transform:translateX(calc(var(--p)*14cqw))}
+.iris img{width:61cqw;max-width:none;object-fit:cover}
+.iris .extra img{transform:translateX(-37cqw)}
+.iris .opening,.iris .reading{left:0;width:100%;text-align:center}
+.iris .opening{top:18cqw;font:5.6cqw/1.18 Bodoni,Georgia,serif;letter-spacing:-.05em}
+.iris .reading{top:19cqw;font:3.85cqw/1.55 Georgia;letter-spacing:-.03em}
+.iris .detail{width:100%;text-align:center;top:43cqw;opacity:var(--out)}
+.iris .call{bottom:13cqw;left:50%;transform:translateX(-50%)}
+
+/* 06 · Sala de métrica */
+.sea{--paper:#102238;--ink:#f5f3eb;--accent:#ffc886}
+.sea .art{left:0;right:0;bottom:0;height:calc(65cqw - var(--p)*33cqw)}
+.sea .art img{object-position:50% 66%}
+.sea .art:after{background:linear-gradient(90deg,#101d2adb,#0b1f3622),linear-gradient(#10223886,transparent 40%,#102238c9)}
+.sea .opening{left:7cqw;top:20cqw;font:6.5cqw/1.1 Georgia;letter-spacing:-.04em}
+.sea .opening em{color:#ffdbaf}
+.sea .reading{left:6cqw;top:10cqw;font:3.32cqw/1.33 Georgia}
+.sea .detail{left:7cqw;top:40cqw;opacity:var(--out)}
+.sea .beats{position:absolute;top:36cqw;left:6cqw;width:88cqw;display:flex;justify-content:space-between;opacity:var(--in);font:3.7cqw Georgia}
+.sea .beats span{text-align:center;transform:translateY(calc(var(--u)*var(--i)*.5cqw))}
+.sea .beats b{display:block;margin-top:1cqw;font:1.65cqw monospace}
+.sea .beats .hit{color:#ffce8e}
+.sea .call{bottom:13cqw;left:6cqw}
+
+/* 07 · Nocturno */
+.night{--paper:#11131d;--ink:#f6f2e8;--accent:#a4b7ee}
+.night .art{right:0;top:0;width:70cqw;height:100%;mask-image:linear-gradient(90deg,transparent,#000 64%)}
+.night .art img{object-position:82% center;filter:brightness(.72) saturate(.75)}
+.night .art:after{background:radial-gradient(circle at calc(80% - var(--p)*44%) calc(43% + var(--p)*15%),transparent 5%,#11131d44 25%,#11131df9 68%)}
+.night .opening{left:7cqw;top:18cqw;font:5.6cqw/1.2 Bodoni,serif;letter-spacing:-.055em}
+.night .opening em{color:#bed1ff}
+.night .reading{top:16cqw;left:7cqw;font:4.3cqw/1.52 Georgia;letter-spacing:-.035em;text-shadow:0 1px 5px #000}
+.night .detail{left:7cqw;top:43cqw;opacity:var(--out);color:#b9c5e5}
+.night .call{left:7cqw;bottom:13cqw}
+
+/* 08 · Archivo de láminas */
+.archive{--paper:#f4dcd2;--ink:#582b32;--accent:#b42945}
+.archive .art,.archive .extra{width:31cqw;height:39cqw;background:#fff8ee;border:1cqw solid #fff8ee;box-shadow:0 1cqw 2cqw #4a172424;top:13cqw;right:12cqw}
+.archive .extra{transform:translateX(calc(var(--p)*7cqw)) rotate(calc(10deg - var(--p)*10deg))}
+.archive .art{transform:translateX(calc(var(--p)*-8cqw)) rotate(calc(-6deg - var(--p)*8deg));opacity:calc(1 - var(--c))}
+.archive .opening{left:6cqw;top:18cqw;font:6.25cqw/1.04 Georgia;letter-spacing:-.06em}
+.archive .reading{left:6cqw;top:17cqw;font:4.3cqw/1.45 Georgia;letter-spacing:-.04em}
+.archive .detail{left:6cqw;top:43cqw;opacity:var(--out)}
+.archive .call{left:6cqw;bottom:13cqw}
+
+/* 09 · Friso */
+.field{--paper:#fbf9f0;--ink:#253c2c;--accent:#406832}
+.field .art{left:0;top:calc(30cqw - var(--p)*20cqw);width:100%;height:calc(24cqw + var(--p)*20cqw)}
+.field .art img{transform:scale(1.25) translateX(calc(8% - var(--p)*16%));object-position:50% 67%}
+.field .opening{left:5cqw;top:11cqw;font:5.45cqw/1.16 Georgia;letter-spacing:-.04em}
+.field .detail{right:5cqw;top:23cqw;opacity:var(--out)}
+.field .reading{left:8cqw;top:15cqw;padding:3.4cqw;background:#fffef2;font:4cqw/1.35 Georgia;width:54cqw;transform:translateY(calc(var(--u)*22cqw))}
+.field .call{left:11.4cqw;bottom:18.5cqw;color:#26432c}
+.field .reading{padding-bottom:8cqw}
+
+/* 10 · La escultura */
+.marble{--paper:#202020;--ink:#f4f1e9;--accent:#f7f4ea}
+.marble .art{right:0;top:0;height:100%;width:calc(52cqw - var(--p)*12cqw);background:#111}
+.marble .art img{object-position:50% 14%;transform-origin:50% 9%;transform:scale(calc(3.45 - var(--p)*.8));filter:grayscale(100%)}
+.marble .opening{top:15cqw;left:6cqw;font:6.3cqw/1.06 Bodoni,serif;letter-spacing:-.065em}
+.marble .reading{top:16cqw;left:5cqw;letter-spacing:-.035em;font:3.25cqw/1.65 Georgia}
+.marble .stripe{top:12cqw;height:40cqw;left:calc(47cqw + var(--p)*12cqw);width:1px;background:#eee7d6}
+.marble .detail{left:6cqw;top:42cqw;opacity:var(--out)}
+.marble .write,.marble .number{background:#202020;color:#fff;padding:.6cqw 1cqw}
+.marble .call{bottom:14cqw}
+@media(prefers-reduced-motion:reduce){.scene *{transition:none!important}}
+/* La página entera es el recorrido. Las ilustraciones siguen al texto. */
+#site{--base:#fff;--fg:#202321;--soft:#555e5b;--rule:#d9dedb;--link:#2453cc;background:var(--base);color:var(--fg);font:16px/1.55 Arial,sans-serif}
+#site[data-room="1"]{--base:#f9f6ed;--fg:#372f1e;--link:#944325}
+#site[data-room="2"]{--base:#fcf9f2;--fg:#3b2c2b;--link:#8e3628}
+#site[data-room="3"]{--base:#faf5e9;--fg:#142e50;--link:#ae3020}
+#site[data-room="4"]{--base:#faf8fe;--fg:#382e54;--link:#663f95}
+#site[data-room="5"]{--base:#102238;--fg:#fbf8f2;--link:#ffce8e}
+#site[data-room="6"]{--base:#11131d;--fg:#f5f3ef;--link:#b9ccfc}
+#site[data-room="7"]{--base:#fff6f1;--fg:#562e34;--link:#a22645}
+#site[data-room="8"]{--base:#fbf9f0;--fg:#253c2c;--link:#376446}
+#site[data-room="9"]{--base:#202020;--fg:#f6f4f0;--link:#e3cbad}
+#site{--soft:color-mix(in srgb,var(--fg) 75%,var(--base));--rule:color-mix(in srgb,var(--fg) 18%,var(--base))}
+#site a{color:inherit}
+#site :is(h1,h2,h3,p,figure,blockquote){margin:0}
+.shell{max-width:1360px;width:90%;margin:auto}
+#site header,.credits,.tool-heading,.pair,.switcher{display:flex;align-items:center;justify-content:space-between;gap:14px}
+#site header{min-height:76px;border-bottom:1px solid var(--rule)}
+#site .logo{font-size:20px;font-weight:600;letter-spacing:-.055em;text-decoration:none}
+.logo:before{content:'';display:inline-block;width:.63em;height:.63em;border-radius:50%;background:var(--link);margin-right:.55em}
+#site .launch{font-size:15px;display:inline-flex;align-items:center;gap:16px;text-decoration:none;color:var(--link);font-weight:600}
+#site .launch:hover{text-decoration:underline}
+#site .primary{padding:13px 20px;background:var(--link);color:var(--base);border-radius:5px}
+.switcher{font-size:13px;color:var(--soft);gap:8px}
+.switcher select{color:var(--fg);font:inherit;border:none;background:var(--base);padding:8px 3px;max-width:190px;cursor:pointer}
+.switcher button{font-size:20px;min-width:30px}
+.story{display:grid;grid-template-columns:40% minmax(0,1fr);gap:4%;position:relative;align-items:start}
+.chapter{min-height:clamp(515px,79svh,860px);display:flex;flex-direction:column;align-items:flex-start;justify-content:center;padding-block:54px}
+#site .eyebrow{font:600 12px/1.4 Arial;letter-spacing:.125em;text-transform:uppercase;color:var(--link);margin-bottom:22px}
+#site h1,#site h2{font:500 clamp(40px,5.65vw,82px)/1.04 Arial;letter-spacing:-.069em;text-wrap:balance}
+#site h2{font-size:clamp(34px,4.1vw,58px)}
+#site h1::after{content:'';display:inline-block;width:.043em;height:.91em;background:var(--link);margin-left:.07em;vertical-align:-.055em}
+#site .chapter>p:not(.eyebrow){font-size:clamp(16px,1.45vw,20px);letter-spacing:-.012em;color:var(--soft);max-width:26em;margin:22px 0 26px}
+#site .chapter small{font-size:13px;color:var(--soft);margin-top:15px}
+.exhibit{min-width:0;align-self:stretch}.frame{position:sticky;top:clamp(24px,13svh,140px);align-self:start;margin-block:clamp(30px,9svh,110px)!important;min-width:0}
+.window{container-type:inline-size;width:100%;overflow:hidden;position:relative}
+.credits{font:12px/1.45 Arial;flex-wrap:wrap;color:var(--soft);margin-top:12px;gap:6px 14px}
+.credits a{text-decoration:none}
+.credits a:hover{text-decoration:underline}
+#site .window .mast{font-family:Arial}
+#site .scene .wordmark{font-size:max(11px,1.8cqw);letter-spacing:.035em;font-weight:400}
+#site .scene .wordmark:before{display:none}
+#site .scene .write{font:italic max(11px,1.7cqw) Georgia;cursor:auto}
+#site .scene .write:hover{text-decoration:none}
+#site .scene .foot{font-size:max(10px,1.65cqw)}
+#site .scene .number{font-size:max(10px,1.45cqw)}
+#site .scene .detail{font-size:max(9px,1.35cqw)}
+#site .scene .call{font-size:max(11px,1.65cqw);text-decoration:none;pointer-events:none}
+#site .scene.ready .call{pointer-events:auto}
+#site .scene .call:hover{text-decoration:underline}
+#site .chapter .jump{color:var(--link);font-size:15px;font-weight:600;display:inline-block;text-decoration:none}
+#site .chapter .jump:hover{text-decoration:underline}
+#site .measure,#site .tools,#site .end{border-top:1px solid var(--rule);padding-block:clamp(48px,7vw,104px)}
+#site .measure{scroll-margin-top:8px}
+#site .measure .eyebrow{margin-bottom:12px}
+#site .tool-heading{align-items:end}
+#site .tool-heading p{max-width:30em;color:var(--soft);font-size:16px}
+#site .metric-body{margin:44px 0 32px;padding:34px 0;border-block:1px solid var(--rule)}
+#site .verse{font:400 clamp(25px,3vw,42px)/1.35 Georgia;letter-spacing:-.035em}
+#site .by{margin:8px 0 30px;color:var(--soft);font-size:14px}
+#site .syllables{display:flex;flex-wrap:wrap;align-items:start;gap:12px}
+#site .syllables span{font:clamp(19px,2.6vw,36px) Georgia;display:grid;gap:9px;text-align:center;flex:1;white-space:nowrap;padding-block:8px;border-bottom:1px solid var(--rule)}
+#site .syllables span.tonic{color:var(--link);border-color:var(--link);font-weight:bold}
+.syllables small{font:14px Arial}
+#site .joins{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:26px}
+.joins button{border-radius:30px;border:1px solid var(--rule);padding:8px 14px;font-size:14px}
+.joins button[aria-pressed=true]{color:var(--link);border-color:currentColor;background:color-mix(in srgb,var(--link) 6%,var(--base))}
+#site .total{color:var(--link);margin-top:22px;font-weight:600}
+#site .note{font-size:14px;color:var(--soft);margin-top:9px}
+#site .tools-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:4%;margin-top:44px}
+#site .tools h3{font-size:23px;line-height:1.2;letter-spacing:-.035em;font-weight:500}
+#site .tools p{margin-top:14px;color:var(--soft)}
+#site .end{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:24px}
+#site footer{padding:24px 0;font-size:12px;color:var(--soft);border-top:1px solid var(--rule)}
+#site footer a{margin-right:16px}
+@media(min-width:901px) and (max-height:680px){.frame{top:16px}.window{max-width:810px;margin:auto}}
+@media(max-width:900px){
+ .shell{width:92%}
+ #site header{min-height:64px}
+ #site .logo{font-size:17px}
+ #site .launch{gap:9px;font-size:14px}
+ .switcher{gap:2px}
+ .story{grid-template-columns:41% 55%;gap:4%}
+ .frame{top:20svh;margin-block:20svh!important}
+ #site .eyebrow{font-size:11px}
+ #site .chapter>p:not(.eyebrow){font-size:16px}
+ #site h1{font-size:clamp(34px,5.5vw,48px)}
+ #site .tool-heading{display:grid;gap:18px}
+ #site .tools-grid{gap:22px}
+ #site .tools h3{font-size:21px}
+}
+@media(max-width:660px){
+ #site header{flex-wrap:wrap;padding:12px 0;gap:6px 12px}
+ .switcher{order:3;width:100%;justify-content:center}
+ .switcher select{font-size:14px}
+ .shell{width:90%}
+ .story{display:flex;flex-direction:column;gap:0}
+ .copy{display:contents}
+ .chapter{min-height:auto;padding:38px 0 26px}
+ .chapter.second{order:3;padding:40px 0 60px;min-height:auto}
+ .exhibit{order:2;width:100%;padding-bottom:0;min-height:calc(58.5vw + 48svh)}.frame{top:0;width:100%;margin:0!important;background:var(--base);padding:10px 0;z-index:2}
+ #site h1{font-size:clamp(45px,11vw,62px)}
+ #site .eyebrow{margin-bottom:14px}
+ #site .chapter>p:not(.eyebrow){margin:15px 0 18px}
+ #site .chapter small{margin-top:10px;font-size:12px}
+ #site .scene .foot .work{display:none}
+ #site .tools-grid{grid-template-columns:1fr;gap:30px;margin-top:32px}
+ #site .syllables{gap:6px}
+ #site .metric-body{margin-top:26px;padding-block:22px}
+ #site .joins{gap:8px;font-size:14px}
+ .credits{font-size:11px}
+ #site .primary{padding:12px 16px}
+}
+@media(max-width:660px) and (max-height:500px){.exhibit{min-height:0}.frame{position:relative}.chapter.second{min-height:0}}
+
+#site .scene .call{opacity:var(--show-link)}
+.reading span{position:relative}
+.reading span::before{content:attr(data-count);position:absolute;right:calc(100% + .85cqw);top:50%;transform:translateY(-50%);font:600 max(9px,1.85cqw) Arial;letter-spacing:0;opacity:calc(.78 * var(--line))}
+:is(.arch,.iris,.letter) .reading span::before{right:auto;left:3cqw}
+.letter .reading span{padding-left:4cqw}
+.letter .reading span::before{left:0}
+.wave .reading span::before,.field .reading span::before{right:calc(100% + .55cqw)}
+#site [hidden]{display:none!important}#site #pause{margin:0 0 16px;font-size:14px}</style>
+</head>
+<body>
+<main>
+<div id="site">
+<div class="shell">
+<header>
+<a class="logo" href="#site">Mesa de Poesía</a>
+<div class="switcher"><button id="prev" aria-label="Propuesta anterior">←</button><select id="choose" aria-label="Elegir una de las diez portadas"></select><button id="next" aria-label="Propuesta siguiente">→</button></div>
+<a class="launch" href="/taller/">Abrir el taller ↗</a>
+</header>
+<section class="story">
+<div class="copy">
+<div class="chapter">
+<p class="eyebrow">Escandidor · Taller de poesía</p>
+<h1>Solo vos<br>y el poema.</h1>
+<p>Escribí en español y mirá cuántas sílabas tiene cada verso. El Escandidor te muestra dónde caen los acentos y qué versos riman.</p>
+<a class="launch primary" href="/taller/?view=editor&amp;focus=1">Empezar a escribir <span>→</span></a>
+<small>Gratis · Sin cuenta obligatoria · Sin IA</small>
+</div>
+<div class="chapter second">
+<p class="eyebrow">01 &nbsp; / &nbsp; Escritura</p>
+<h2>El ritmo, verso a verso.</h2>
+<p>En el modo enfoque, el número al margen te dice cuántas sílabas tiene cada verso mientras escribís. Volvé al taller para ver las sílabas separadas, comparar las rimas o probar otra medida.</p><small id="pause" hidden></small>
+<a class="jump" href="#medida">Probar con este poema ↓</a>
+</div>
+</div>
+<div class="exhibit"><figure class="frame">
+<div class="window"></div>
+<figcaption class="credits"><a id="poem" target="_blank" rel="noopener"></a><a id="painting" target="_blank" rel="noopener"></a></figcaption>
+</figure></div>
+</section>
+<section class="measure" id="medida">
+<p class="eyebrow">02 &nbsp; / &nbsp; Escansión</p>
+<div class="tool-heading">
+<h2>¿Una sílaba o dos?</h2>
+<p>Cuando dos vocales de palabras vecinas suenan juntas, forman una sinalefa. Uní o separá las vocales del ejemplo y fijate cómo cambia el ritmo.</p>
+</div>
+<div class="metric-body">
+<blockquote class="verse"></blockquote>
+<p class="by"></p>
+<div class="syllables" aria-label="División en sílabas"></div>
+<div class="joins"></div>
+<p class="total" role="status"></p>
+<p class="note">Las posiciones en color marcan las sílabas tónicas de esta lectura.</p>
+</div>
+<a class="launch" id="read">Analizar el poema completo →</a>
+</section>
+<section class="tools">
+<p class="eyebrow">03 &nbsp; / &nbsp; Taller</p>
+<h2>Volvé a cada borrador.</h2>
+<div class="tools-grid">
+<div><h3>Encontrá la palabra</h3><p>Buscá rimas consonantes o asonantes y consultá definiciones sin salir del poema. Podés ajustar acentos, sinéresis y hemistiquios.</p></div>
+<div><h3>Compará versiones</h3><p>Guardá una variante antes de cambiar una estrofa. La biblioteca reúne las versiones y te permite ordenarlas por color y etiqueta.</p></div>
+<div><h3>Prepará una entrega</h3><p>Elegí la versión para cada concurso, anotá el cierre y armá la portada y la plica. Descargá el poema en PDF, DOCX o Markdown.</p></div>
+</div>
+</section>
+<div class="end"><h2>Escribí el primer verso.</h2><a class="launch primary" href="/taller/">Abrir el Escandidor →</a></div>
+<footer>
+<a href="/metrica/">Poemas escandidos</a><a href="/formas-poeticas">Formas poéticas</a><a href="/recursos">Recursos</a>
+<p>Poemas y obras de dominio público · The Met y Wikimedia Commons · Tipografías Bodoni Moda, Caveat y Anton (SIL OFL).</p>
+</footer>
+</div>
+</div>
+</main>
+<script>
+const rooms=[
+['white','Sala blanca','versos-sencillos-xxxix-marti','José Martí','Cultivo una<br><em>rosa blanca</em>','Poesía · XXXIX',436534,'Rosas · Vincent van Gogh','El encuadre se aleja de la flor mientras aparece la estrofa.'],
+['arch','El umbral','campo-machado','Antonio Machado','La tarde está<br>muriendo','Campo',10496,'El vado de la montaña · Thomas Cole','Atravesá el arco para leer el poema dentro del paisaje.'],
+['letter','Carta abierta','esta-tarde-mi-bien-cruz','Sor Juana Inés de la Cruz','Esta tarde,<br>mi bien, cuando<br>te hablaba,','Soneto',437880,'Joven con laúd · Johannes Vermeer','La carta se endereza y los versos se escriben sobre el papel.'],
+['wave','El cartel','versos-sencillos-v-marti','José Martí','Si ves un<br>monte de<br><em>espumas</em>','',45434,'La gran ola · Katsushika Hokusai','La ola se acerca y el cartel da paso a una hoja de lectura.'],
+['iris','Herbario','por-que-esos-lirios-que-los-hielos-matan-unamuno','Miguel de Unamuno','¿Por qué esos<br>lirios que los<br>hielos matan?','Lirios',436528,'Lirios · Vincent van Gogh','Las dos mitades del cuadro se abren para dejar el centro a los versos.'],
+['sea','Sala de métrica','cancion-del-pirata','José de Espronceda','Con diez cañones<br><em>por banda,</em>','Ocho sílabas',0,'El Temerario · J. M. W. Turner','El cuadro baja y el primer verso se separa en ocho sílabas. Los acentos quedan en ámbar.'],
+['night','Luz de lectura','intima-agustini','Delmira Agustini','Yo te diré los<br><em>sueños de mi vida</em>','Íntima',436121,'Mujer junto a un jarrón de flores · Edgar Degas','Un haz de luz recorre la pintura y la estrofa se lee en la penumbra.'],
+['archive','Archivo de láminas','la-luna-y-la-rosa-unamuno','Miguel de Unamuno','En el silencio<br><em>estrellado</em>','La luna y la rosa',437382,'Jarrón de flores · Odilon Redon','Al retirar la primera lámina aparece otra rosa junto al poema.',436534],
+['field','Friso panorámico','anoche-cuando-dormia-machado','Antonio Machado','Anoche cuando dormía<br><em>soñé, ¡bendita ilusión!,</em>','',1,'Campo de trigo con cipreses · Vincent van Gogh','El paisaje se desliza de lado a lado y una página sube desde el borde inferior.'],
+['marble','El pedestal','la-estatua-agustini','Delmira Agustini','Miradla, así,<br>sobre el follaje<br><em>oscuro</em>','La estatua',11922,'Clitia · William Henry Rinehart','El mármol se aleja y la línea de la vitrina abre espacio para el poema.']
+];
+const texts=[["Versos sencillos · XXXIX",["Cultivo una rosa blanca","En julio como enero,","Para el amigo sincero","Que me da su mano franca."],"https://es.wikisource.org/wiki/Versos_sencillos%2FXXXIX"],["Campo",["La tarde está muriendo","como un hogar humilde que se apaga.","Allá, sobre los montes,","quedan algunas brasas."],"https://es.wikisource.org/wiki/Campo_(Machado)"],["Esta tarde, mi bien",["Esta tarde, mi bien, cuando te hablaba,","como en tu rostro y tus acciones vía","que con palabras no te persuadía,","que el corazón me vieses deseaba;"],"https://es.wikisource.org/wiki/Esta_tarde%2C_mi_bien"],["Versos sencillos · V",["Si ves un monte de espumas","Es mi verso lo que ves:","Mi verso es un monte, y es","Un abanico de plumas."],"https://es.wikisource.org/wiki/Versos_sencillos%2FV"],["Por qué esos lirios que los hielos matan",["¿Por qué esos lirios que los hielos matan?","¿Por qué esas rosas a que agosta el sol?","¿Por qué esos pajarillos que sin vuelo","se mueren en plumón?"],"https://es.wikisource.org/wiki/Por_qu%C3%A9_esos_lirios_que_los_hielos_matan"],["Canción del pirata",["Con diez cañones por banda,","Viento en popa a toda vela","No corta el mar, sino vuela","Mi velero bergantín:"],"https://es.wikisource.org/wiki/Canci%C3%B3n_del_pirata"],["Íntima",["Yo te diré los sueños de mi vida","en lo más hondo de la noche azul...","Mi alma desnuda temblará en tus manos,","sobre tus hombros pesará mi cruz."],"https://es.wikisource.org/wiki/%C3%8Dntima_(Agustini)"],["La luna y la rosa",["En el silencio estrellado","la Luna daba a la rosa","y el aroma de la noche","le henchía -sedienta boca-"],"https://es.wikisource.org/wiki/La_luna_y_la_rosa"],["Anoche cuando dormía...",["Anoche cuando dormía","soñé, ¡bendita ilusión!,","que una fontana fluía","dentro de mi corazón."],"https://es.wikisource.org/wiki/Anoche_cuando_dorm%C3%ADa..."],["La estatua",["Miradla, así, sobre el follaje oscuro","recortar la silueta soberana...","¡No parece el retoño prematuro","de una gran raza que será mañana?"],"https://es.wikisource.org/wiki/La_estatua_(Agustini)"]];
+const $=s=>document.querySelector(s);
+const two=n=>String(n+1).padStart(2,'0');
+const artPath=id=>id===0?'../../assets/turner-temeraire.jpg':id===1?'../../assets/van-gogh-cipreses.jpg':id+'.jpg';
+const artURL=id=>id===0?'https://commons.wikimedia.org/wiki/File:The_Fighting_Temeraire,_JMW_Turner,_National_Gallery.jpg':'https://www.metmuseum.org/art/collection/search/'+(id===1?436535:id);
+// Lectura octosílaba de Martí con hiatos en «como / enero» y «monte, / y».
+const measures=[[8,8,8,8],[7,11,7,7],[11,11,11,11],[8,8,8,8],[11,11,11,7],[8,8,8,8],[11,11,11,11],[8,8,8,8],[8,8,8,8],[11,11,11,11]];
+function scene(index){
+ const [style,name,slug,author,opening,tag,id,title,guide,second]=rooms[index];
+ const [work,lines]=texts[index];
+ const image=(n,cls)=>'<span class="'+cls+'"><img src="'+artPath(n)+'" alt=""></span>';
+ const beats=style==='sea'?'<span class="beats">'+['Con','diez','ca','ño','nes','por','ban','da'].map((w,i)=>'<span style="--i:'+i+'" class="'+([1,3,6].includes(i)?'hit':'')+'">'+w+'<b>'+(i+1)+'</b></span>').join('')+'</span>':'';
+
+ return `<span class="scene ${style}">
+ <span class="mast"><span class="wordmark">${author}</span><span class="write">Fragmento</span></span>
+ ${second?image(second,'extra'):''}${image(id,'art')}${style==='iris'?image(id,'extra'):''}
+ <span class="stripe"></span>
+ <span class="opening">${opening}</span>
+ <span class="detail">${tag}</span>
+ <span class="reading">${lines.map((line,i)=>'<span data-count="'+measures[index][i]+'" style="--line:var(--'+['a','b','c','d'][i]+')">'+line+'</span>').join('')}</span>
+ ${beats}
+ <a href="#medida" class="call" tabindex="-1">Medir un verso ↓</a>
+ <span class="foot"><span><span class="author">${work}</span></span><span class="number">${two(index)} &nbsp;↓</span></span>
+ </span>`;
+}
+const view=$('#site'),art=$('.window'),chooser=$('#choose');
+const paths=document.querySelectorAll('a[href^="/"]');
+const target=['localhost','127.0.0.1','poesia.mimesa.dev'].includes(location.hostname)?location.origin:'https://poesia.mimesa.dev';
+for(const link of paths)link.href=target+link.getAttribute('href');
+chooser.innerHTML=rooms.map((r,i)=>'<option value="'+i+'">'+two(i)+' · '+r[1]+'</option>').join('');
+let current=-1,lastProgress=-1;
+const clamp=n=>Math.max(0,Math.min(1,n));
+const ease=n=>{n=clamp(n);return n*n*(3-2*n)};
+const reduce=matchMedia('(prefers-reduced-motion: reduce)');
+function draw(p){
+ const card=art.firstChild;
+ if(!card||p===lastProgress)return;
+ lastProgress=p;
+ const x=reduce.matches?1:p;
+ const t=ease((x-.28)/.41);
+ const vals={'show-link':ease((p-.82)/.12),p:x,q:1-x,t,u:1-t,glow:Math.sin(Math.PI*x),out:1-ease((p-.14)/.19),in:ease((p-.33)/.19)};
+ ['a','b','c','d'].forEach((key,i)=>vals[key]=ease((x-.28-i*.14)/.22));
+ if(card.matches('.arch,.iris')){vals.p=ease(x/.52);vals.q=1-vals.p}
+ for(const [key,value] of Object.entries(vals))card.style.setProperty('--'+key,value);
+ card.classList.toggle('ready',p>.9);
+ card.querySelector('.call').tabIndex=p>.9?0:-1;
+ card.querySelector('.reading').setAttribute('aria-hidden',p<.33);
+ card.querySelector('.opening').setAttribute('aria-hidden',p>=.33);
+}
+const story=$('.story'),frame=$('.frame');
+const preview=$('.preview-scroll');
+const scrollRoot=preview||window;
+let waiting=false;
+function refresh(){
+ waiting=false;
+ const top=preview?preview.getBoundingClientRect().top:0;
+ const box=story.getBoundingClientRect();
+ const small=matchMedia('(max-width:660px)').matches;
+ const start=small?$('.chapter').getBoundingClientRect().bottom:box.top;
+ const distance=small?$('.exhibit').offsetHeight-frame.offsetHeight:$('.chapter').offsetHeight;
+ draw(clamp((top-start+(small?0:48))/Math.max(1,distance*.94)));
+}
+function schedule(){if(!waiting){waiting=true;requestAnimationFrame(refresh)}}
+scrollRoot.addEventListener('scroll',schedule,{passive:true});
+new ResizeObserver(schedule).observe(story);
+window.addEventListener('resize',schedule);
+reduce.addEventListener('change',()=>{lastProgress=-1;schedule()});
+
+// Each example uses a line from the featured poem, segmented by analyzer.js.
+const examples=[{"text":"Cultivo una rosa blanca","syllables":[["Cul",0],["ti",1],["vo",0],["u",1,"vo|u"],["na",0],["ro",1],["sa",0],["blan",1],["ca",0]]},{"text":"La tarde está muriendo","syllables":[["La",0],["tar",1],["de",0],["es",0,"de|es"],["tá",1],["mu",0],["rien",1],["do",0]]},{"text":"Esta tarde, mi bien, cuando te hablaba,","syllables":[["Es",1],["ta",0],["tar",1],["de",0],["mi",0],["bien",1],["cuan",1],["do",0],["te",0],["ha",0,"te|ha"],["bla",1],["ba",0]]},{"text":"Si ves un monte de espumas","syllables":[["Si",0],["ves",1],["un",1],["mon",1],["te",0],["de",0],["es",0,"de|es"],["pu",1],["mas",0]]},{"text":"¿Por qué esos lirios que los hielos matan?","syllables":[["Por",0],["qué",1],["e",1,"qué|e"],["sos",0],["li",1],["rios",0],["que",0],["los",0],["hie",1],["los",0],["ma",1],["tan",0]]},{"text":"Viento en popa a toda vela","syllables":[["Vien",1],["to",0],["en",0,"to|en"],["po",1],["pa",0],["a",0,"pa|a"],["to",1],["da",0],["ve",1],["la",0]]},{"text":"Mi alma desnuda temblará en tus manos,","syllables":[["Mi",0],["al",1,"Mi|al"],["ma",0],["des",0],["nu",1],["da",0],["tem",0],["bla",0],["rá",1],["en",0,"rá|en"],["tus",1],["ma",1],["nos",0]]},{"text":"En el silencio estrellado","syllables":[["En",0],["el",0],["si",0],["len",1],["cio",0],["es",0,"cio|es"],["tre",0],["lla",1],["do",0]]},{"text":"que una fontana fluía","syllables":[["que",0],["u",1,"que|u"],["na",0],["fon",0],["ta",1],["na",0],["flu",0],["í",1],["a",0]]},{"text":"Miradla, así, sobre el follaje oscuro","syllables":[["Mi",0],["rad",1],["la",0],["a",0,"la|a"],["sí",1],["so",0],["bre",0],["el",0,"bre|el"],["fo",0],["lla",1],["je",0],["os",0,"je|os"],["cu",1],["ro",0]]}];
+let joined;
+function analyze(){
+ const {syllables}=examples[current];
+ const parts=[];
+ syllables.forEach(([text,stress,boundary])=>{
+   if(boundary&&joined.has(boundary)){
+     const prior=parts[parts.length-1];
+     prior.text+='‿'+text;
+     prior.stress=prior.stress||stress;
+   }else parts.push({text,stress});
+ });
+ const stressed=[];
+ $('.syllables').replaceChildren(...parts.map((item,i)=>{
+   const s=document.createElement('span'),n=document.createElement('small');
+   if(item.stress){stressed.push(i+1);s.className='tonic'}
+   s.textContent=item.text;n.textContent=i+1;s.append(n);return s;
+ }));
+ $('.total').textContent=parts.length+' sílabas métricas · Acentos en '+stressed.join(', ');
+ for(const b of $('.joins').querySelectorAll('button')){
+  const active=joined.has(b.dataset.join);
+  b.setAttribute('aria-pressed',String(active));
+  b.textContent=(active?'Separar ':'Unir ')+b.dataset.join.replace('|',active?'‿':' + ');
+ }
+}
+function changeExample(){
+ const {text,syllables}=examples[current];
+ $('.verse').textContent=text;
+ $('.by').textContent=rooms[current][3]+' · '+texts[current][0];
+ joined=new Set(syllables.map(s=>s[2]).filter(Boolean));
+ $('.joins').replaceChildren(...Array.from(joined,label=>{
+   const b=document.createElement('button');b.dataset.join=label;
+   b.onclick=()=>{if(joined.has(label))joined.delete(label);else joined.add(label);analyze()};
+   return b;
+ }));
+ analyze();
+}
+function show(index,reset=true){
+ current=(index+rooms.length)%rooms.length;
+ const [,name,slug,author,,,id,title,,second]=rooms[current];
+ view.dataset.room=current;chooser.value=current;
+ const pause={0:'como / enero',3:'monte, / y'}[current];
+ $('#pause').hidden=!pause;
+ $('#pause').textContent=pause?'Para mantener las ocho sílabas, leemos «'+pause+'» con una pausa.':'';
+ art.innerHTML=scene(current);
+ $('#poem').textContent=author+' · '+texts[current][0]+' ↗';$('#poem').href=texts[current][2];
+ $('#painting').textContent=title+' ↗';$('#painting').href=artURL(id);
+ $('#read').href=target+'/metrica/'+slug;
+ $('.credits .other')?.remove();
+ if(second){
+   const other=document.createElement('a');other.className='other';other.textContent='Rosas · Vincent van Gogh ↗';
+   other.href=artURL(second);other.target='_blank';other.rel='noopener';$('.credits').append(other);
+ }
+ changeExample();
+ if(reset)scrollRoot.scrollTo({top:0,behavior:'instant'});
+ lastProgress=-1;refresh();
+}
+chooser.onchange=()=>show(+chooser.value);
+$('#next').onclick=()=>show(current+1);
+$('#prev').onclick=()=>show(current-1);
+show(0,false);
+</script>
+</body>
+</html>

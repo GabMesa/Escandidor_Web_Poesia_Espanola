@@ -4,7 +4,9 @@ const LEGACY_EDITOR_PATHS = new Set(['/escandidor', '/escandidor/', '/escandidor
 const CURATED_HTML_REDIRECTS = new Map([
   ['/recursos.html', '/recursos'],
   ['/formas-poeticas.html', '/formas-poeticas'],
-  ['/concursos-de-poesia.html', '/concursos-de-poesia'],
+  ...['componer-versos', 'concursos-de-poesia'].flatMap(slug =>
+    ['', '/', '.html'].map(suffix => ['/' + slug + suffix, '/taller/'])
+  ),
 ]);
 
 function isLegacyPagesApex(hostname) {

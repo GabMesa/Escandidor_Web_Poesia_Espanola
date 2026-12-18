@@ -1,0 +1,159 @@
+﻿<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Folios · Mesa de Poesía</title>
+<style>
+@font-face{font-family:Mesa;src:url(../assets/garamond-normal.woff2)}
+@font-face{font-family:Mesa;src:url(../assets/garamond-italic.woff2);font-style:italic}
+@font-face{font-family:Mano;src:url(../assets/caveat.woff2)}
+*{box-sizing:border-box}
+body{margin:0;background:#f2eee6;color:#242e37;font:14px system-ui;--rule:#dcd6ca;--teal:#235965;--paper:#fffdf8;--rust:#904525}
+button,input,select,textarea{color:inherit;font:inherit;border:1px solid var(--rule);background:var(--paper);border-radius:8px;padding:10px 12px;min-width:0}
+button,select{cursor:pointer}button:hover{box-shadow:inset 0 0 0 1px currentColor}button:focus-visible{outline:3px solid #cf8136}
+header,nav,.row,.tools,.tabs,.foot,.pair{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+nav{justify-content:center;background:#1c323a;padding:9px;color:#fffdf8}nav button,.flat{background:none;border:0}nav button{font-size:13px;color:#e3e5e1}nav button.on{background:#fffdf8;color:#1c323a}
+header{border-bottom:1px solid var(--rule);margin:0 2%;padding:13px 0;justify-content:space-between}
+.logo{font:29px Mesa,Georgia;letter-spacing:-1.2px}.logo b,.rust{color:var(--rust)}
+main{max-width:1260px;margin:auto;padding:24px 3% 32px}
+h1,h2,h3,p{margin:0}h1,h2,h3,strong{font:400 36px/1.07 Mesa,Georgia}h1{font-size:44px;letter-spacing:-1.6px}h3{font-size:27px}strong{font-size:22px}
+small,.dim{font:13px/1.5 system-ui;color:#65655f}.cap{font:600 11px system-ui;text-transform:uppercase;letter-spacing:1.6px}
+.row,.foot{justify-content:space-between}.tabs{background:#e5dfd4;border-radius:10px;padding:4px;gap:2px}.tabs button{background:none;border:0;padding:9px 14px}.tabs .on{color:#174551;background:var(--paper);box-shadow:0 1px 4px #33221117}
+.tools{margin:17px 0}.tools input{flex:1;min-width:180px}.primary,.on{background:var(--teal);color:white;border-color:transparent}.primary{font-weight:550}
+.sheet{background:var(--paper);padding:clamp(18px,2.6vw,38px);border:1px solid var(--rule);border-radius:12px;min-width:0}
+.verse{white-space:pre-wrap;font:23px/1.42 Mesa,Georgia;margin:22px 0 28px;overflow-wrap:anywhere}
+.foot{border-top:1px solid var(--rule);padding-top:15px;margin-top:20px}
+.pair{gap:5px}.pair button{padding:8px 10px;font-size:13px}
+.sheet h2{margin:13px 0 6px}.sheet .primary{padding:12px 17px}
+
+body{margin:0}main{max-width:1080px;padding:22px 3%}header{padding:14px 0}.tabs{flex-wrap:nowrap}button:disabled{opacity:.42;cursor:default}
+#folders{margin:24px 0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
+.folder{padding:0;position:relative;text-align:left;background:#fffdf8;box-shadow:0 3px #d5c7af,0 6px #fffdf8,0 12px 18px #43291320;border-radius:4px 12px 12px 4px;transition:transform .2s;overflow:hidden}
+.folder:hover{transform:translateY(-5px)}.folder img{width:100%;height:200px;object-fit:cover;display:block}
+.folder span{display:block;padding:16px 12px 18px 26px}.folder strong{display:block;font-size:clamp(23px,4vw,32px);margin-bottom:5px}.folder:after{content:"";position:absolute;inset:0 auto 0 0;width:10px;background:#1c323a55;border-right:1px solid #fff7}
+#desk{background:#1c323a;border-radius:14px;padding:20px;margin:18px 0;color:#fffdf8}
+#desk .row button{background:transparent;color:inherit;border-color:#ffffff55}
+#page{color:#242e37;margin:18px auto 24px;max-width:675px;background:linear-gradient(90deg,#e1dacb,#fffdf8 4%);box-shadow:0 4px #d9cdb7,0 7px #fffaf0,0 14px 24px #0003;border-radius:3px;touch-action:pan-y pinch-zoom;padding:30px 7%;overflow-wrap:anywhere}
+#page .row button{color:#235965;border:1px solid #dcd6ca}
+#page h2{font-size:42px;margin:22px 0 0}#page .verse{min-height:158px;font-size:25px}
+#page .foot{gap:12px}#desk .row{gap:6px}.step{display:flex;align-items:center;justify-content:center;gap:18px}.step button{color:#1c323a;font-size:20px;padding:6px 20px}.step span{font-variant-numeric:tabular-nums}
+#library{display:grid;gap:10px;margin:16px 0}details{background:var(--paper);border-radius:8px;padding:14px}summary{cursor:pointer;font-size:17px}
+.entry{display:grid;grid-template-columns:1fr auto auto;align-items:center;gap:10px;border-top:1px solid var(--rule);padding:8px 0;margin-top:8px}.entry button:first-child{text-align:left}
+label{display:block;padding:13px 0;border-bottom:1px solid var(--rule)}input[type=checkbox]{accent-color:#235965;width:18px;height:18px;vertical-align:middle;margin-right:10px}
+dialog{width:min(500px,95%);padding:24px;background:var(--paper);color:#242e37;border:none;border-radius:12px}dialog::backdrop{background:#132329aa}
+textarea,input[type=text]{width:100%;margin:10px 0}textarea{min-height:210px;font:22px/1.4 Mesa,Georgia}
+#msg{font-size:14px;color:#205865;margin:10px 0}#msg:empty{display:none}
+@media(max-width:680px){#folders{grid-template-columns:1fr;gap:18px}.folder img{height:116px}.folder span{padding:10px 20px}.folder strong{font-size:26px}#desk{padding:12px}#page{padding:20px}#page h2{font-size:34px}#page .verse{font-size:21px;min-height:138px}.entry{grid-template-columns:1fr auto}.entry small{display:none}h1{font-size:34px}.tabs button{padding:9px}.step{gap:12px}main{padding:14px 3%}.logo{font-size:24px}}
+</style><link rel="stylesheet" href="carrusel.css"><nav id="modes"></nav>
+<header><div class="logo">Mesa <i>de</i> Poesía<b>.</b></div><button class="primary" data-a="new">＋ Nuevo poema</button></header>
+<main><div class="row"><h1>Biblioteca</h1><div class="tabs"><button data-a="home">Folios</button><button data-a="table">Carpetas</button></div></div>
+<p id="msg" role="status"></p>
+<section id="folders"><div id="show"><div id="stage"><div id="scene"></div></div><div id="info"></div></div></section>
+<div id="view"></div>
+<small>Prototipo con poemas de ejemplo. Los cambios se conservan hasta recargar la página.</small></main>
+<dialog><form></form></dialog>
+<script>
+const $=s=>document.querySelector(s), names=['Pradera','Cuadernos','Borradores','Antología','Pendientes'],plain=['Listado','Carpetas','Historial','Lectura','Tabla'],tags=['Costa','La casa','Montevideo'],states=['En borrador','En revisión','Terminados'],arts=['turner-temeraire','zimmermann-pradera','van-gogh-cipreses'];
+const poems=[
+['La orilla',0,1,'El río dobla el cielo|y lo guarda en un bote.|Un remo, al retirarse,|le devuelve la noche.','El río copia el cielo','El río parte el cielo','y lo lleva en un bote.'],
+['La mesa puesta',1,0,'Dejé tu vaso en la mesa.|El sol lo llenó despacio.|Ahora que cae la tarde|hay un verano en el vaso.','Tu vaso sigue en la mesa.','Olvidé tu vaso en la mesa.','El sol entró muy despacio.'],
+['Cordón',2,2,'Un ómnibus vacío|lleva la luz del día.|Nadie toca el timbre.|La luz sigue de largo.','Pasa un ómnibus solo','Un ómnibus sin gente','se lleva la mañana.'],
+['Bajamar',0,0,'Donde se fue el agua|quedó temblando el sol.|La arena todavía|recuerda su rumor.','Al retirarse el agua','Cuando se fue el agua','se quedó solo el sol.'],
+['El patio',1,1,'La sombra del limonero|sigue creciendo de noche.|Qué larga se hizo la casa|desde que nadie la corre.','La sombra de aquel árbol','La sombra del limón','crece aun de noche.'],
+['Rambla sur',2,0,'Cruzo la calle despacio.|El viento cruza primero.|Al otro lado me espera|con mi bufanda en el suelo.','Camino por la rambla.','Cruzo la calle sin prisa.','El aire llega primero.'],
+['Sal',0,2,'En el doblez de la carta|un grano de sal marina.|El mar llegó antes que vos|y todavía me escribe.','Dentro de tu carta','Entre las hojas dobladas','quedó la sal del mar.'],
+['Mudanza',1,2,'La casa quedó vacía.|Se oye mejor la lluvia.|No sé en qué caja puse|el ruido de tus pasos.','Ya no queda nada.','La casa se quedó sola.','La lluvia suena más fuerte.'],
+['Tristán Narvaja',2,1,'Por dos monedas compré|un mapa de otra ciudad.|Me perdí entre las páginas|a tres cuadras de casa.','Encontré en la feria','Compré por pocas monedas','un plano de París.']
+].map(([title,t,s,text,a,b,c],id)=>{let [first,second,...rest]=text.split('|');return {id,title,t,s,vs:[[a,c],[b,second,...rest],text.split('|')].map((lines,i)=>({text:lines.join('\n'),date:(14-id-(2-i)*2)+' dic',name:['Apunte','Segunda lectura','Última revisión'][i]}))}});
+const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+
+const folios=tags.map((title,i)=>({title,ids:poems.filter(p=>p.t===i).map(p=>p.id)}));
+folios[0].ids.push(5);folios[2].ids.push(0);
+let folder=null,poem=0,version=2,table=false,origin=null;
+const dialog=$('dialog'),form=$('form'),view=$('#view');
+const ids=i=>i===-1?poems.map(p=>p.id):i===-2?poems.filter(p=>!folios.some(f=>f.ids.includes(p.id))).map(p=>p.id):folios[i].ids;
+const title=i=>i===-1?'Todos los poemas':i===-2?'Sin folio':folios[i].title;
+const button=(a,text,n='',cl='')=>`<button type="button" class="${cl}" data-a="${a}" data-n="${n}">${text}</button>`;
+function openPage(i,id=ids(i)[0],dir=0){
+ if(id==null)return;
+ if(i>=0)active=i;folder=i;poem=id;version=poems[id].vs.length-1;
+ draw(dir||2);
+}
+function move(dir){
+ if(folder===null||dialog.open)return;
+ const all=ids(folder),next=all[all.indexOf(poem)+dir];
+ if(next==null)return;
+ openPage(folder,next,dir);
+}
+function group(i){
+ return `<details ${i===-1?'open':''}><summary>${esc(title(i))} · ${ids(i).length}</summary>${ids(i).map(id=>`<div class="entry">${button('read',esc(poems[id].title),i+':'+id,'flat')}<small>${poems[id].vs.length} versiones</small>${button('assign','Folios',id)}</div>`).join('')||'<p>Sin poemas</p>'}</details>`;
+}
+function draw(dir=0){
+ const home=folder===null;
+ $('#folders').style.display=home&&!table?'block':'none';
+ stack();
+ $('[data-a=home]').className=table?'':'on';$('[data-a=table]').className=table?'on':'';
+ if(home){
+ view.innerHTML=table?'<div id="library">'+[-1,-2,0,1,2,3,4].map(group).join('')+'</div>':`<div class="row" style="margin-bottom:18px">${button('open','Todos los poemas · '+poems.length,-1)}${button('open','Sin folio · '+ids(-2).length,-2)}</div>`;
+ return;
+ }
+ const list=ids(folder),index=list.indexOf(poem),p=poems[poem],v=p.vs[version];
+ const k=folios[folder]?.kind??2;
+ view.innerHTML=`<section id="desk"><div class="row">${button('back','? Volver')}<strong>${esc(title(folder))}</strong>${button('index','?ndice')}</div>
+ <div id="reading"><aside><div class="cap">Poemas</div>${list.map((id,j)=>button('read',(j+1)+'?'+esc(poems[id].title),folder+':'+id,id===poem?'current':'')).join('')}</aside>
+ <article id="page" style="--cloth:${colors[k]}" data-kind="${k}">${k===0||k===4?binding(k):''}<h2>${esc(p.title)}</h2><p class="verse">${esc(v.text)}</p></article>
+ <aside><div class="cap">Herramientas</div>${button('edit','Llevar a la mesa ?',poem,'primary')}<select id="version" aria-label="Versi?n">${p.vs.map((x,i)=>`<option value="${i}" ${i===version?'selected':''}>V${i+1} ? ${esc(x.name)}</option>`).join('')}</select>
+ ${version?button('compare','Comparar V'+version):''}${button('assign','Editar folios',poem)}${folder>=0?button('index','Ordenar hojas'):''}${button('export','Exportar texto')}</aside></div>
+ <div class="step"><button aria-label="Hoja anterior" data-a="prev" ${index===0?'disabled':''}>←</button><span aria-live="polite">Hoja ${index+1} de ${list.length}</span><button aria-label="Hoja siguiente" data-a="next" ${index===list.length-1?'disabled':''}>→</button></div></section>`;
+ if(dir&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+ const page=$('#page');page.style.transformOrigin=dir===-1?'right center':'left center';
+ page.animate([{transform:'perspective(1300px) rotateY('+(dir===2?-65:dir*-26)+'deg)',opacity:.55},{transform:'perspective(1300px) rotateY(0deg)',opacity:1}],{duration:dir===2?370:220,easing:'ease-out'});
+ }
+}
+function modal(name,content,submit,save='Guardar'){
+ form.innerHTML=`<h3>${esc(name)}</h3>${content}<div class="foot">${button('close','Cerrar')}${submit?'<button class="primary">'+save+'</button>':''}</div>`;
+ form.onsubmit=e=>{e.preventDefault();submit?.()};
+ if(!dialog.open)dialog.showModal();
+}
+function assign(id,fresh=false){
+ const p=poems[id];
+ modal(fresh?'Poema guardado':'Organizar en folios',`<p style="margin-top:14px">${esc(p.title)}</p><small>Elegí uno o varios folios. Sin marcar ninguno, queda en Todos los poemas.</small>`+folios.map((f,i)=>`<label><input type="checkbox" value="${i}" ${f.ids.includes(id)?'checked':''}>${esc(f.title)}</label>`).join(''),()=>{
+ const old=folder===null?-1:ids(folder).indexOf(poem);
+ const checked=[...form.querySelectorAll(':checked')].map(c=>+c.value);
+ folios.forEach((f,i)=>{if(!checked.includes(i))f.ids=f.ids.filter(n=>n!==id);else if(!f.ids.includes(id))f.ids.push(id)});
+ dialog.close();
+ if(fresh){const target=checked.includes(folder)?folder:checked[0]??-2;openPage(target,id)}
+ else if(folder!==null&&!ids(folder).includes(poem)){const rest=ids(folder);if(rest.length)openPage(folder,rest[Math.min(old,rest.length-1)]);else{folder=null;draw()}}
+ else draw();
+ $('#msg').textContent=checked.length?'Guardado en '+checked.map(title).join(' y ')+'.':'Guardado sin folio.';
+ },'Guardar folios');
+ if(fresh)$('form [data-a=close]').textContent='Más tarde';
+}
+function edit(fresh){
+ const p=poems[poem];
+ modal(fresh?'Nuevo poema':'Taller · V'+(version+1),`<input type="text" required aria-label="Título" placeholder="Título" value="${fresh?'':esc(p.title)}" ${fresh?'':'readonly'}><textarea required aria-label="Versos" placeholder="Escribí tu primer verso…">${fresh?'':esc(p.vs[version].text)}</textarea>`,()=>{
+ const name=$('form input').value.trim(),text=$('textarea').value.trim();if(!name||!text)return;
+ const v={text,date:'Hoy',name:fresh?'Apunte':'Revisión'};
+ if(fresh){const id=poems.length;poems.push({id,title:name,vs:[v]});draw();$('#msg').textContent='Poema guardado en Todos los poemas.';assign(id,true)}
+ else{p.vs.push(v);version=p.vs.length-1;dialog.close();draw();$('#msg').textContent='Versión guardada en todos sus folios.'}
+ },fresh?'Guardar poema':'Guardar nueva versión');
+}
+document.addEventListener('click',e=>{
+ const b=e.target.closest('[data-a]');if(!b)return;
+ const a=b.dataset.a,n=+b.dataset.n;
+ if(a==='close')return dialog.close();
+ $('#msg').textContent='';
+ if(['home','back','table'].includes(a)){folder=null;if(a!=='back')table=a==='table';draw()}
+ if(a==='open'){if(ids(n).length)openPage(n);else $('#msg').textContent='Todos tus poemas ya tienen folio.'}
+ if(a==='read'){dialog.close();openPage(...b.dataset.n.split(':').map(Number))}
+ if(a==='prev'||a==='next'){move(a==='next'?1:-1);const target=$('[data-a='+a+']');if(!target.disabled)target.focus({preventScroll:true})}
+ if(a==='assign')assign(n);
+ if(a==='edit'||a==='new')edit(a==='new');
+ if(a==='index')order();
+ if(a==='up'||a==='down'){const list=ids(folder),to=n+(a==='up'?-1:1);[list[n],list[to]]=[list[to],list[n]];draw();order()}
+ if(a==='design'){design=active=n;folder=null;table=false;draw()}
+ if(a==='cycle'){active=(active+n+5)%5;stack()}
+ if(a==='choose'&&!swiped){if(active===n)unfold();else{active=n;stack()}}
+ if(a==='custom')custom();if(a==='export')exportText();if(a==='compare')compare();if(a==='unfold')unfold();
+});
+document.addEventListener('change',e=>{if(e.target.id==='version'){version=+e.target.value;draw()}});
+document.addEventListener('keydown',e=>{if(dialog.open||folder===null||e.target.closest('select,input,textarea')||e.altKey||e.ctrlKey||e.metaKey)return;if(['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();move(e.key==='ArrowRight'?1:-1)}});
+view.addEventListener('touchstart',e=>{origin=e.touches.length===1&&e.target.closest('#page')&&!e.target.closest('select,button')?e.touches[0]:null},{passive:true});
+view.addEventListener('touchend',e=>{if(!origin)return;const dx=e.changedTouches[0].clientX-origin.clientX,dy=e.changedTouches[0].clientY-origin.clientY;origin=null;if(Math.abs(dx)>48&&Math.abs(dx)>Math.abs(dy)*1.6)move(dx<0?1:-1)},{passive:true});
+</script><script src="carrusel.js"></script><script>draw();</script></html>

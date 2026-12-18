@@ -102,11 +102,18 @@ export async function onRequestPost(context) {
       .first();
     const high=await env.escandidor_db.prepare('SELECT MAX(version) AS version FROM (SELECT version FROM poem_versions WHERE poem_id=? UNION ALL SELECT version FROM compressed_poem_versions WHERE poem_id=?)').bind(poemId,poemId).first();
     let nextVersion = Math.max(Number(latest?.version)||0,Number(high?.version)||0);
+    const restoredVersions=[];
+    let previousNumber=latest?.version;
     let previousContent = latest?.content;
     for (const version of versions) {
-      if (previousContent !== undefined && samePoemContent(previousContent, version.content)) continue;
+      if (previousContent !== undefined && samePoemContent(previousContent, version.content)) {
+        restoredVersions.push({from:version.version,to:previousNumber});
+        continue;
+      }
       previousContent = version.content;
       nextVersion += 1;
+      previousNumber=nextVersion;
+      restoredVersions.push({from:version.version,to:nextVersion});
       await env.escandidor_db
         .prepare(
           `INSERT INTO poem_versions (poem_id, name, content, version, created_at)
@@ -120,7 +127,7 @@ export async function onRequestPost(context) {
       .prepare('DELETE FROM deleted_poems WHERE id = ? AND user_id = ?')
       .bind(trashId, user.id)
       .run();
-    return jsonResponse({ ok: true, poemId });
+    return jsonResponse({ ok: true, poemId, restoredVersions });
   }
 
   const poemId = Number(body.poemId);

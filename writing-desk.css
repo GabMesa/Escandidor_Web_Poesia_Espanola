@@ -84,7 +84,8 @@
   & #marginCounts div:last-child i{content:"";width:2px;background:var(--leaf);display:inline-block;vertical-align:-.14em;height:1.08em;margin-right:-2px;animation:ink 1.1s steps(2) infinite}
 }
 @keyframes ink{50%{opacity:.2}}
-@media(prefers-reduced-motion:reduce){:root.desk-demo #marginCounts div i{animation:none!important}}
+@keyframes ink-soft{50%{opacity:.65}}
+@media(prefers-reduced-motion:reduce){:root.desk-demo #marginCounts div i{animation:ink-soft 1.8s ease-in-out infinite}}
 @font-face{font-family:"EB Garamond";src:url(assets/garamond-normal.woff2);font-weight:400 600;font-display:swap}
 :root.in-workshop.desk-demo.focus-writing body .input-panel{
   & #poemTitle{font-family:"EB Garamond",Georgia,serif;letter-spacing:-.035em}

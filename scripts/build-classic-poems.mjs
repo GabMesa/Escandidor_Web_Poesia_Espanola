@@ -444,8 +444,6 @@ const staticUrls = [
   ...slugs.map((s) => ({ loc: `https://poesia.mimesa.dev/metrica/${s}`, lastmod: publishedDate })),
   { loc: 'https://poesia.mimesa.dev/recursos', lastmod: '2026-11-22' },
   { loc: 'https://poesia.mimesa.dev/formas-poeticas', lastmod: '2026-11-22' },
-  { loc: 'https://poesia.mimesa.dev/concursos-de-poesia', lastmod: '2026-11-22' },
-  { loc: 'https://poesia.mimesa.dev/componer-versos', lastmod: '2026-11-22' },
   { loc: 'https://poesia.mimesa.dev/apoyar', lastmod: '2026-11-22' },
   { loc: 'https://poesia.mimesa.dev/agradecimientos', lastmod: '2026-11-22' },
   { loc: 'https://poesia.mimesa.dev/privacidad', lastmod: '2026-11-22' },

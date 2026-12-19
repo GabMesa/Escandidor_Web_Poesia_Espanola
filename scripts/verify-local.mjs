@@ -33,7 +33,7 @@ try{
   await send('Page.navigate',{url:'http://localhost:8794/taller/'});
   await until("!!document.querySelector('[data-account=login]')");
   await evaluate("import('../application-state.js').then(m=>window.qaState=m.applicationState.workshop)");
-  assert.equal(await evaluate('qaState.data.contests.length'),0);assert.equal(await evaluate('document.querySelectorAll(".poem-card").length'),0);
+  assert.equal(await evaluate('qaState.data.contests.length'),0);assert.equal(await evaluate('document.querySelectorAll(".library-row-main").length'),0);
   await shot('01-biblioteca-real-vacia');
   const username='localqa'+Date.now(),email=username+'@example.test';
   await click('[data-account=login]');await click('[data-account=register]');await fill('#workshop-auth-form [name=username]',username);await fill('#workshop-auth-form [name=identifier]',email);await fill('#workshop-auth-form [name=password]','LocalQA123!');await click('#workshop-auth-form [type=submit]');
@@ -41,10 +41,14 @@ try{
   await evaluate("import('../application-state.js').then(m=>window.qaState=m.applicationState.workshop)");await until('qaState.editorReady');assert.equal(await evaluate('document.querySelector("#workshop-editor").contentDocument.querySelector("#poemInput").value'),'');
   await click('[data-view=library]');await click('[data-action=new-poem]');await evaluate(`(()=>{const d=document.querySelector('#workshop-editor').contentDocument;const title=d.querySelector('#poemTitle');title.value='Poema local de prueba';title.dispatchEvent(new Event('input',{bubbles:true}));const text=d.querySelector('#poemInput');text.value='> Una cita para probar\\n\\nLa tarde vuelve al patio\\ny el viento aprende a hablar.';text.dispatchEvent(new Event('input',{bubbles:true}));d.querySelector('#savePoem').click();})()`);
   await until(`fetch('/api/state').then(r=>r.json()).then(v=>v.state?.poems.length===1)`);
-  await click('[data-view=library]');await until('document.querySelectorAll(".poem-card").length===1');
-  await click('[data-action=manage-tags]');await fill('#create-tag-form [name=name]','terminado');await click('#create-tag-form [type=submit]');await click('#modal [data-action=close]');
-  const poemId=await evaluate('document.querySelector("[data-action=edit-tags]").dataset.id');assert.match(poemId,/^poem:/);
-  await click(`[data-action=edit-tags][data-id="${poemId}"]`);await click('#tags-form [name=tags][value=terminado]');await click('#tags-form [type=submit]');
+  await click('[data-view=library]');await click('[data-action=switch-library-ui][data-library-ui=new]');await until("document.querySelector('#main')?.dataset.libraryUi==='new'");await click('[data-tab=poems]');await until('document.querySelectorAll(".library-row-main").length===1');
+  await until("document.querySelector('.library-row-main')?.dataset.id.startsWith('poem:')");
+  const poemId=await evaluate('document.querySelector(".library-row-main").dataset.id');
+  await click('[data-lib=table-move]');
+  await fill('#library-move-form [name=create]','terminado');
+  await click('#library-move-form [type=submit]');
+  await until('!document.querySelector("#modal").open');
+  await click('[data-lib=poem-menu]');
   await click('[data-lib=appearance]');await click('[data-lib=pick-color]');await fill('.shared-color-picker input[type=color]','#8b4b73');await click('.shared-color-picker [data-picker=accept]');await click('#library-appearance-form [type=submit]');await until('!document.querySelector("#modal").open');
   await shot('02-biblioteca-real-tags');
   await until(`getComputedStyle(document.documentElement).getPropertyValue('--working-poem-color').trim().toLowerCase()==='#8b4b73'`);
@@ -63,16 +67,16 @@ try{
   const persisted=await evaluate("fetch('/api/workshop').then(r=>r.json())");assert.equal(persisted.data.tagColors.terminado.length,7);assert.equal(persisted.data.preferences.poemColors[poemId],'#8b4b73');
   const conflict=await evaluate(`fetch('/api/workshop',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({revision:0,data:${JSON.stringify(persisted.data)}})}).then(r=>r.status)`);assert.equal(conflict,409);
   // A new browser cache must recover server poems, tags, colors, contests and plica.
-  await send('Storage.clearDataForOrigin',{origin:'http://localhost:8794',storageTypes:'local_storage'});await send('Page.reload');await until('!!document.querySelector("[data-account=logout]")');await click('[data-view=library]');await until('document.querySelectorAll(".poem-card").length===1');await evaluate("import('../application-state.js').then(m=>window.qaState=m.applicationState.workshop)");
+  await send('Storage.clearDataForOrigin',{origin:'http://localhost:8794',storageTypes:'local_storage'});await send('Page.reload');await until('!!document.querySelector("[data-account=logout]")');await click('[data-view=library]');await click('[data-action=switch-library-ui][data-library-ui=new]');await until("document.querySelector('#main')?.dataset.libraryUi==='new'");await click('[data-tab=poems]');await until('document.querySelectorAll(".library-row-main").length===1');await evaluate("import('../application-state.js').then(m=>window.qaState=m.applicationState.workshop)");
   assert.equal(await evaluate('qaState.data.contests.length'),1);assert.ok(await evaluate(`qaState.data.localTags[${JSON.stringify(poemId)}].includes('terminado')`));assert.equal(await evaluate(`qaState.data.preferences.poemColors[${JSON.stringify(poemId)}]`),'#8b4b73');assert.equal(await evaluate("fetch('/api/plicas').then(r=>r.json()).then(v=>v.plica.identityDocument)"),'QA documento');
   await click('[data-view=contests]');await click(`[data-action=open-contest][data-id="${contestId}"]`);await click(`[data-action=open-contest-poem][data-id="${poemId}"]`);await until('document.querySelector("#workshop-editor").contentDocument.querySelector("#poemTitle").value==="Poema local de prueba"');
   await evaluate(`(()=>{const d=document.querySelector('#workshop-editor').contentDocument;const text=d.querySelector('#poemInput');text.value+='\\nUn verso nuevo.';text.dispatchEvent(new Event('input',{bubbles:true}));d.querySelector('#savePoem').click();})()`);await until(`fetch('/api/state').then(r=>r.json()).then(v=>v.state.poems[0].versions.some(v=>v.content.includes("Un verso nuevo")))`);
   await click('[data-view=contests]');await click(`[data-action=open-contest][data-id="${contestId}"]`);await click('[data-action=prepare]');assert.match(await evaluate('document.querySelector(".paper-stage").textContent'),/Un verso nuevo/);
   await click('[data-view=contests]');await click(`[data-action=open-contest][data-id="${contestId}"]`);await click('[data-action=toggle-agenda]');await until(`fetch('/api/workshop').then(r=>r.json()).then(v=>v.data.contests[0].agendaEnabled===false)`);
   await shot('04-concurso-real');
-  await click('[data-account=logout]');await until('!!document.querySelector("[data-account=login]")');assert.equal(await evaluate('document.querySelectorAll(".poem-card").length'),0);
-  await click('[data-account=login]');await click('[data-account=register]');await fill('#workshop-auth-form [name=username]',username+'b');await fill('#workshop-auth-form [name=identifier]',username+'b@example.test');await fill('#workshop-auth-form [name=password]','LocalQA123!');await click('#workshop-auth-form [type=submit]');await until('!!document.querySelector("[data-account=logout]")');await evaluate("import('../application-state.js').then(m=>window.qaState=m.applicationState.workshop)");await until('qaState.editorReady');assert.equal(await evaluate('qaState.data.contests.length'),0);assert.equal(await evaluate('document.querySelectorAll(".poem-card").length'),0);assert.equal(await evaluate("fetch('/api/plicas').then(r=>r.json()).then(v=>v.plica)"),null);
-  await click('[data-account=logout]');await until('!!document.querySelector("[data-account=login]")');await click('[data-account=login]');await fill('#workshop-auth-form [name=identifier]',email);await fill('#workshop-auth-form [name=password]','LocalQA123!');await click('#workshop-auth-form [type=submit]');await until('!!document.querySelector("[data-account=logout]")');await click('[data-view=library]');await until('document.querySelectorAll(".poem-card").length===1');
+  await click('[data-account=logout]');await until('!!document.querySelector("[data-account=login]")');assert.equal(await evaluate('document.querySelectorAll(".library-row-main").length'),0);
+  await click('[data-account=login]');await click('[data-account=register]');await fill('#workshop-auth-form [name=username]',username+'b');await fill('#workshop-auth-form [name=identifier]',username+'b@example.test');await fill('#workshop-auth-form [name=password]','LocalQA123!');await click('#workshop-auth-form [type=submit]');await until('!!document.querySelector("[data-account=logout]")');await evaluate("import('../application-state.js').then(m=>window.qaState=m.applicationState.workshop)");await until('qaState.editorReady');assert.equal(await evaluate('qaState.data.contests.length'),0);assert.equal(await evaluate('document.querySelectorAll(".library-row-main").length'),0);assert.equal(await evaluate("fetch('/api/plicas').then(r=>r.json()).then(v=>v.plica)"),null);
+  await click('[data-account=logout]');await until('!!document.querySelector("[data-account=login]")');await click('[data-account=login]');await fill('#workshop-auth-form [name=identifier]',email);await fill('#workshop-auth-form [name=password]','LocalQA123!');await click('#workshop-auth-form [type=submit]');await until('!!document.querySelector("[data-account=logout]")');await click('[data-view=library]');await click('[data-tab=poems]');await until('document.querySelectorAll(".library-row-main").length===1');
 
   await click('[data-account=migrate]');
   let migrationTarget;
@@ -80,15 +84,56 @@ try{
   assert.ok(migrationTarget,'Prototype migration popup');
   const {sessionId}=await send('Target.attachToTarget',{targetId:migrationTarget.targetId,flatten:true});
   const sessionSend=(method,params={})=>new Promise((ok,fail)=>{const key=++id;pending.set(key,m=>m.error?fail(Error(JSON.stringify(m.error))):ok(m.result));socket.send(JSON.stringify({id:key,method,params,sessionId}));});
-  const sourceMemory={schemaVersion:2,poems:{'local:migration-qa':[{id:'migration-v2',kind:'manual',label:'Nueva',versionNumber:2,savedAt:'2026-10-13T15:00:00Z',poemTitle:'Poema del prototipo',poemText:'La tarde vuelve.\nY trae un verso nuevo.',settings:{poemFont:'atkinson'}},{id:'migration-v1',kind:'manual',label:'Anterior',versionNumber:1,savedAt:'2026-10-12T15:00:00Z',poemTitle:'Poema del prototipo',poemText:'La tarde vuelve.',settings:{poemFont:'atkinson'}}]},trash:{}};
+  for(let attempt=0;attempt<50;attempt++){
+    const ready=await sessionSend('Runtime.evaluate',{expression:"!!document.querySelector('#transfer')?.onclick",returnByValue:true});
+    if(ready.result.value)break;
+    await sleep(100);
+  }
+  // Use distinct revisions so automatic compression cannot fold the first into the second.
+  const sourceMemory={schemaVersion:2,poems:{'local:migration-qa':[{id:'migration-v2',kind:'manual',label:'Nueva',versionNumber:2,savedAt:'2026-10-13T15:00:00Z',poemTitle:'Poema del prototipo',poemText:'La tarde vuelve.\nY trae un verso nuevo.',settings:{poemFont:'atkinson'}},{id:'migration-v1',kind:'manual',label:'Anterior',versionNumber:1,savedAt:'2026-10-12T15:00:00Z',poemTitle:'Poema del prototipo',poemText:'La mañana regresa.',settings:{poemFont:'atkinson'}}]},trash:{}};
   const sourceData={poems:[{id:'source-poem',linkedLocalId:'local:local:migration-qa',tags:['importado']}],contests:[{...persisted.data.contests[0],id:'migration-contest',name:'Concurso traido del prototipo',selections:[{poemId:'source-poem',versionId:'latest'}]}],localTags:{},tagCatalog:['importado'],tagColors:{importado:'#3d7164'}};
-  const transfer=await sessionSend('Runtime.evaluate',{expression:`(()=>{localStorage.setItem('escandador.poemMemory.v1',${JSON.stringify(JSON.stringify(sourceMemory))});localStorage.setItem('escandador.contestsPrototype.v1',${JSON.stringify(JSON.stringify(sourceData))});document.querySelector('#transfer').click();})()`,returnByValue:true,userGesture:true});assert.equal(transfer.exceptionDetails,undefined);
-  await until("fetch('/api/state').then(r=>r.json()).then(v=>v.state.poems.length===2)");
+  const transfer=await sessionSend('Runtime.evaluate',{expression:`(async()=>{const {poemStorage}=await import('/poem-storage.js');poemStorage.setItem('escandador.poemMemory.v1',${JSON.stringify(JSON.stringify(sourceMemory))});localStorage.setItem('escandador.contestsPrototype.v1',${JSON.stringify(JSON.stringify(sourceData))});document.querySelector('#transfer').click();})()`,awaitPromise:true,returnByValue:true,userGesture:true});assert.equal(transfer.exceptionDetails,undefined);
+  await until("fetch('/api/state').then(r=>r.json()).then(v=>v.state.poems.some(p=>p.title==='Poema del prototipo'&&p.versions.length===2))");
   await until("fetch('/api/workshop').then(r=>r.json()).then(v=>v.data.contests.some(c=>c.id==='migration-contest'))");
   const migrated=await evaluate("fetch('/api/state').then(r=>r.json()).then(v=>v.state.poems.find(p=>p.title==='Poema del prototipo'))");assert.equal(migrated.versions.length,2);assert.match(migrated.versions.at(-1).content,/verso nuevo/);
   await send('Target.closeTarget',{targetId:migrationTarget.targetId});
-  await click('[data-view=library]');await until('document.querySelectorAll(".poem-card").length===2');
+  await click('[data-view=library]');await click('[data-tab=poems]');await until('document.querySelectorAll(".library-row-main").length===2');
   await send('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});await sleep(300);assert.equal(await evaluate('document.documentElement.scrollWidth<=innerWidth'),true);await shot('05-taller-real-movil');
+  await click('[data-tab=folios]');
+  const motion=async value=>{
+    await send('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value}]});
+    await until("matchMedia('(prefers-reduced-motion: reduce)').matches==="+(value==='reduce'));
+  };
+  await motion('reduce');
+  await until("getComputedStyle(document.querySelector('#scene .vol')).animationName==='folio-float-soft'");
+  const playing="getComputedStyle(document.querySelector('#scene .vol')).animationPlayState";
+  assert.equal(await evaluate(playing),'running');
+  await click('[data-lib=folio-motion]');
+  assert.equal(await evaluate(playing),'paused');
+  await click('[data-lib=folio-motion]');
+  await click('[data-lib=folio-cycle]');
+  assert.equal(await evaluate("document.querySelector('#stage').classList.contains('dragging')"),false);
+  await change('#folio-picker','all');
+  await click('[data-key=all] .front');
+  await sleep(250);
+  await click('.leaf-flow button[data-lib=folio-read]');
+  await sleep(250);
+  await click('[data-lib=folio-move]');
+  await until("!!document.querySelector('.transfer-desk')");
+  assert.equal(await evaluate("document.querySelector('[data-drop=copy]').click();document.querySelector('.transfer-page').getAnimations().some(a=>a.effect.getTiming().duration===140)"),true);
+  await until("!!document.querySelector('.transfer-desk.has-copy') && !document.querySelector('.transfer-desk .working')");
+  await motion('no-preference');
+  assert.equal(await evaluate("document.querySelector('[data-drop=trash]').click();document.querySelector('.transfer-page').getAnimations().length>0"),true);
+  await until("!document.querySelector('.transfer-desk.has-copy')");
+  await evaluate("document.querySelector('#modal').close()");
+  await click('[data-lib=folio-back]');
+  await until("getComputedStyle(document.querySelector('#scene .vol')).animationPlayState==='running'");
+  await change('#folio-picker','create');
+  await click('[data-key=create] .front');
+  await fill('#library-folio-form [name=name]','Cuaderno de prueba');
+  await evaluate("document.querySelector('#library-folio-form').requestSubmit()");
+  await until("document.querySelector('#reading-folio')?.value==='tag:cuaderno de prueba'");
+  assert.equal(await evaluate("!!document.querySelector('#reading-folio option[value=create]')"),false);
   assert.equal(errors.length,0,JSON.stringify(errors));
   await writeFile(out+'/verificacion.json',JSON.stringify({checkedAt:new Date().toISOString(),realAccounts:true,userIsolation:true,realDatabase:true,recoversWithoutBrowserCache:true,realContestImport:true,latestVersion:true,tags:true,colors:true,plica:true,agenda:true,revisionConflict:true,prototypeMigration:true,mobile:true,consoleErrors:0},null,2));console.log('Verified real local accounts, database persistence, isolation, cache recovery, importer, tags, colors, plica, latest versions, agenda and revision conflicts.');
 }finally{if(send){try{await send('Browser.close');}catch{}}socket?.close();if(proc.exitCode===null)proc.kill();}

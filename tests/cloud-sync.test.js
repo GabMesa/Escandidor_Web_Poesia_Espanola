@@ -883,3 +883,26 @@ test('compression supersedes an unsent old save without resurrecting it on retry
   await sync.retryPending();
   assert.deepEqual(calls, [{ method: 'POST', content: 'la luna' }]);
 });
+
+test('Papelera comunica errores sin bloquear la siguiente operación',async()=>{
+ let fail=true;
+ const sync=createCloudSync({storage:new MemoryStorage(),request:async()=>fail?jsonResponse({error:'Sin conexión'},503):jsonResponse({poemId:42})});
+ sync.setUser({id:8});
+ await assert.rejects(sync.restoreTrashEntry(3),/Sin conexión/);
+ await assert.rejects(sync.emptyTrash(),/Sin conexión/);
+ fail=false;
+ assert.equal((await sync.restoreTrashEntry(3)).poemId,42);
+});
+
+test('authenticated trash uses server IDs after a delete without a page reload',async()=>{
+ const calls=[],snapshots=[];
+ const sync=createCloudSync({storage:new MemoryStorage(),onTrash:t=>snapshots.push(t),request:async(path,options={})=>{
+   calls.push([path,options.method||'GET']);
+   return jsonResponse(options.method?{ok:true}:{trash:[{id:44,poemId:73,title:'Mar'}]});
+ }});
+ sync.setUser({id:9});
+ sync.deleteSavedVersions({poemKey:'server:73',title:'Mar',versionIds:['cloud-73-1'],wholePoem:true});
+ await sync.refreshTrash();
+ assert.deepEqual(snapshots,[[{id:44,poemId:73,title:'Mar'}]]);
+ assert.deepEqual(calls.at(-1),['/api/trash','GET']);
+});

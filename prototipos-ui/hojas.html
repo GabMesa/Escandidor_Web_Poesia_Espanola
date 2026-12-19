@@ -1,0 +1,46 @@
+<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Probar la lectura · Mesa de Poesía</title>
+<style>body{margin:0;background:#f2eee6}iframe{position:fixed;inset:0;margin:auto;width:min(100%,420px);height:100%;border:0;box-shadow:0 0 38px #36251820}</style>
+<iframe title="Biblioteca de ejemplo"></iframe>
+<script type="module">
+import "/poem-storage.js";
+const frame=document.querySelector('iframe'),variant=new URLSearchParams(location.search).get('v');
+frame.onload=()=>{
+ const doc=frame.contentDocument;
+ if(!doc.querySelector('#workshop-sidebar'))return;
+ doc.documentElement.dataset.prototype=variant;
+ const styles=doc.createElement('link');
+ styles.rel='stylesheet';styles.href='/prototipos-ui/hojas.css';doc.head.append(styles);
+ const openDemo=()=>{
+   if(!doc.querySelector('#folio-picker'))return;
+   ready.disconnect();
+   const picker=doc.querySelector('#folio-picker');
+   const data=JSON.parse(localStorage.getItem('escandador.workshop.v1:guest')||'{}');
+   const loose=Object.values(data.localTags||{}).some(tags=>!tags.length);
+   const dest=Object.values(data.localTags||{}).at(-1)?.[0];
+   const key=loose?'none':dest?'tag:'+dest:'all';
+   picker.value=key;
+   if(!picker.value)picker.value='all';
+   picker.dispatchEvent(new frame.contentWindow.Event('change',{bubbles:true}));
+   const chosen=picker.value;
+   const cancelled=new AbortController();
+   const cancel=()=>cancelled.abort();
+   for(const type of ['pointerdown','keydown'])doc.addEventListener(type,cancel,{once:true,signal:cancelled.signal});
+   setTimeout(()=>{
+     const cover=doc.querySelector('.vol[data-offset="0"] .front');
+     if(cancelled.signal.aborted||cover?.dataset.value!==chosen)return;
+     cover.click();
+     setTimeout(()=>{
+       if(cancelled.signal.aborted)return;
+       const links=[...doc.querySelectorAll('.leaf-flow button[data-lib=folio-read]')];
+       const poem=links.find(b=>b.textContent.includes('Dos ventanas'))||links[0];
+       poem?.click();
+       cancel();
+     },1750);
+   },650);
+ };
+ const ready=new MutationObserver(openDemo);openDemo();
+ if(!doc.querySelector('#folio-picker'))ready.observe(doc.body,{subtree:true,childList:true});
+};
+frame.src='/taller/?view=library';
+</script></html>

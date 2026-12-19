@@ -9,7 +9,19 @@ const ANONYMOUS_MEMORY_KEY = 'escandador.poemMemory.anonymous.v1';
 const ACTIVE_OWNER_KEY = 'escandador.poemMemory.activeOwner.v1';
 const CLOUD_MAP_PREFIX = 'escandador.cloudPoemMap.v1';
 const CLOUD_OUTBOX_PREFIX = 'escandador.cloudOutbox.v1';
+const CLOUD_SYNC_META_PREFIX = 'escandador.cloudSyncMeta.v1';
 const ANONYMOUS_IMPORT_PREFIX = 'escandador.anonymousImports.v1';
+
+function memoryFingerprint(raw) {
+  const text = String(raw ?? '');
+  let h1 = 0x811c9dc5, h2 = 0x811c9dc5;
+  for (let i = 0; i < text.length; i++) {
+    const code = text.charCodeAt(i);
+    h1 = Math.imul(h1 ^ code, 0x01000193);
+    h2 = Math.imul(h2 ^ (code + i), 0x01000193);
+  }
+  return `${text.length}:${(h1 >>> 0).toString(36)}:${(h2 >>> 0).toString(36)}`;
+}
 
 export function buildCloudSettings(version) {
   const settings = version?.settings && typeof version.settings === 'object' ? version.settings : {};
@@ -87,6 +99,35 @@ export function createCloudSync({
   let queue = state.queue;
   let lastRemoteRevision = null, lastSyncedMemory = null, lastCompressionPreference = null;
   const versionDownload=createVersionDownload({api,storage,onProgress});
+
+  function syncMetaKey(userId = user?.id) {
+    return `${CLOUD_SYNC_META_PREFIX}:${userId ?? 'anonymous'}`;
+  }
+
+  function loadSyncMeta(userId = user?.id) {
+    if (!userId) return null;
+    try {
+      const parsed = JSON.parse(storage.getItem(syncMetaKey(userId)) || 'null');
+      return parsed && typeof parsed === 'object' ? parsed : null;
+    } catch {
+      return null;
+    }
+  }
+
+  function saveSyncMeta(userId, meta) {
+    if (!userId) return;
+    try {
+      storage.setItem(syncMetaKey(userId), JSON.stringify(meta));
+    } catch {}
+  }
+
+  function clearSyncMeta(userId) {
+    if (!userId) return;
+    try {
+      if (storage.removeItem) storage.removeItem(syncMetaKey(userId));
+      else storage.setItem(syncMetaKey(userId), '');
+    } catch {}
+  }
 
   function mapKey() {
     return `${CLOUD_MAP_PREFIX}:${user?.id ?? 'anonymous'}`;
@@ -233,8 +274,8 @@ export function createCloudSync({
     return payload;
   }
 
-  async function syncOne({ poemKey, title, version }) {
-    if (!user || !title || !version) return;
+  async function syncOne({ poemKey, title, version, autoCompress = false }) {
+    if (!user || !title || !version) return { autoCompressed: false };
     const ownerId = user.id;
     const map = loadMap();
     const stableKey = String(poemKey || title);
@@ -249,9 +290,14 @@ export function createCloudSync({
     const signature = JSON.stringify(payload);
     const mappedVersion = record.versions[versionId];
     const cloudVersion=Number(mappedVersion?.cloudVersion||version.cloudVersion);
-    const requestPayload = {...payload,...(sourcePoemId?{sourcePoemId}:{}),sync:{...payload.sync,...(cloudVersion?{cloudVersion}:{})}};
+    const requestPayload = {
+      ...payload,
+      ...(sourcePoemId?{sourcePoemId}:{}),
+      ...(autoCompress?{autoCompress:true}:{}),
+      sync:{...payload.sync,...(cloudVersion?{cloudVersion}:{})},
+    };
     const legacyPayload = { ...payload }; delete legacyPayload.sync;
-    if (versionId && [(signature), JSON.stringify(legacyPayload)].includes(mappedVersion?.signature || mappedVersion)) return;
+    if (versionId && [(signature), JSON.stringify(legacyPayload)].includes(mappedVersion?.signature || mappedVersion)) return { autoCompressed: true };
 
     let result;
     if (record.poemId) {
@@ -268,7 +314,7 @@ export function createCloudSync({
       result = await api('/api/poems', { method: 'POST', body: JSON.stringify(requestPayload) });
       record.poemId = result.poem.id;
     }
-    if (user?.id !== ownerId) return;
+    if (user?.id !== ownerId) return { autoCompressed: false };
     if (versionId) {
       record.versions[versionId] = {
         signature,
@@ -278,6 +324,7 @@ export function createCloudSync({
       };
     }
     saveMap({...loadMap(),[stableKey]:record});
+    return { autoCompressed: Boolean(result?.autoCompressed) };
   }
 
   async function syncMany(details) {
@@ -411,23 +458,28 @@ export function createCloudSync({
     else if (operation.type === 'compress') await syncCompression(operation.detail);
   }
 
-  function enqueue(work) {
+  function enqueue(work, propagate = false) {
     const ownerId = user?.id ?? null;
-    queue = queue.then(async () => {
-      if (!ownerId || user?.id !== ownerId) return;
+    const operation = queue.then(async () => {
+      if (!ownerId || user?.id !== ownerId) {
+        if (propagate) throw Error('La sesión cambió. Volvé a intentarlo.');
+        return;
+      }
       onStatus('syncing', 'Guardando en nube…');
       await storage.flush?.();
-      await work();
+      const result = await work();
       await storage.flush?.();
       const pending = loadOutbox(ownerId).length;
       if (!pending) state.error = null;
       onStatus(state.error ? 'error' : pending ? 'syncing' : 'ready', state.error?.message || (pending ? 'Guardando en nube…' : 'Guardado en nube'));
-    }).catch((error) => {
+      return result;
+    });
+    queue = operation.catch((error) => {
       state.error = error;
       onStatus('error', error.message || 'Error de nube');
     });
     state.queue = queue;
-    return queue;
+    return propagate ? operation : queue;
   }
 
   return {
@@ -440,13 +492,24 @@ export function createCloudSync({
         return;
       }
       preserveActiveMemory();
+      if (previousUser && !next) clearSyncMeta(previousUser.id);
       lastRemoteRevision = null;
       lastSyncedMemory = null;
+      lastCompressionPreference = null;
       const nextOwner = next ? String(next.id) : 'anonymous';
       const nextKey = next ? userMemoryKey(next.id) : ANONYMOUS_MEMORY_KEY;
       activateMemory(readMemory(nextKey), nextOwner);
       user = next;
       state.user = user;
+      if (next && !previousUser) {
+        const meta = loadSyncMeta(next.id);
+        if (meta) {
+          lastRemoteRevision = typeof meta.revision === 'string' ? meta.revision : null;
+          lastSyncedMemory = typeof meta.memoryFingerprint === 'string' ? meta.memoryFingerprint : null;
+          lastCompressionPreference = typeof meta.compressionPreference === 'boolean' ? meta.compressionPreference : null;
+          if (meta.trashPolicy) onTrashPolicy(meta.trashPolicy);
+        }
+      }
       if (!user) onStatus('ready', 'Nube desconectada');
     },
 
@@ -455,8 +518,16 @@ export function createCloudSync({
       const ownerId = user.id;
       const operation = addPending('save', detail);
       return enqueue(async () => {
-        await syncOne(detail);
-        await autoCompressSavedPoems([detail], ownerId);
+        const result = await syncOne({ ...detail, autoCompress: shouldAutoCompress() });
+        if (!result?.autoCompressed) await autoCompressSavedPoems([detail], ownerId);
+        if (detail.compressedVersionIds?.length) {
+          const key = String(detail.poemKey || detail.title);
+          const map = loadMap();
+          if (map[key]?.versions) {
+            for (const id of detail.compressedVersionIds) delete map[key].versions[id];
+            saveMap(map);
+          }
+        }
         removePending(operation.id, ownerId);
       });
     },
@@ -467,16 +538,22 @@ export function createCloudSync({
       // Persist every operation before the first request so a closed tab or
       // interrupted connection can resume the entire confirmed selection.
       const operations=details.map(detail=>addPending('save',detail));
+      const lastIndexByKey=new Map();
+      details.forEach((detail,index)=>lastIndexByKey.set(String(detail.poemKey||detail.title),index));
       return enqueue(async()=>{
+        const needsCompress=[];
         for(let index=0;index<operations.length;index++){
           if(user?.id!==ownerId)throw Error('Cambió la cuenta durante la importación.');
           const operation=operations[index];
+          const key=String(operation.detail.poemKey||operation.detail.title);
+          const isLastForPoem=lastIndexByKey.get(key)===index;
           onProgress({completed:index,total:operations.length,title:operation.detail.title,index:index+1});
-          await syncOne(operation.detail);
+          const result=await syncOne({...operation.detail,autoCompress:isLastForPoem&&shouldAutoCompress()});
+          if(isLastForPoem&&!result?.autoCompressed)needsCompress.push(operation.detail);
           removePending(operation.id,ownerId);
           onProgress({completed:index+1,total:operations.length,title:operation.detail.title,index:index+1});
         }
-        await autoCompressSavedPoems(details, ownerId);
+        if(needsCompress.length)await autoCompressSavedPoems(needsCompress, ownerId);
       });
     },
 
@@ -510,7 +587,7 @@ export function createCloudSync({
       });
     },
 
-    loadFromServer({force = false} = {}) {
+    loadFromServer({force = false, syncStatus = null} = {}) {
       if (!user) return Promise.resolve();
       return enqueue(async () => {
         // Replay in order before fetching so compressed versions are not reimported.
@@ -540,19 +617,25 @@ export function createCloudSync({
         }
         if(completed.size)saveOutbox(loadOutbox(syncOwner).filter(op=>!completed.has(op.id)),syncOwner);
         let remoteRevision = null, changeCursor = null;
-        try {
-          const result = await api('/api/sync-status');
-          if (typeof result.revision === 'string') remoteRevision = result.revision;
-          if (Number.isSafeInteger(result.changeCursor) && result.changeCursor >= 0) changeCursor = result.changeCursor;
-        } catch (error) {
-          // Compatibility while a deployment is rolling out. Other failures
-          // must retain the error and retry instead of claiming to be synced.
-          if (error.status !== 404) throw error;
+        if (!force && !completed.size && syncStatus && typeof syncStatus.revision === 'string') {
+          remoteRevision = syncStatus.revision;
+          if (Number.isSafeInteger(syncStatus.changeCursor) && syncStatus.changeCursor >= 0) changeCursor = syncStatus.changeCursor;
+        } else {
+          try {
+            const result = await api('/api/sync-status');
+            if (typeof result.revision === 'string') remoteRevision = result.revision;
+            if (Number.isSafeInteger(result.changeCursor) && result.changeCursor >= 0) changeCursor = result.changeCursor;
+          } catch (error) {
+            // Compatibility while a deployment is rolling out. Other failures
+            // must retain the error and retry instead of claiming to be synced.
+            if (error.status !== 404) throw error;
+          }
         }
         if (user?.id !== syncOwner) return;
+        const compressionNewlyEnabled = shouldAutoCompress() === true && lastCompressionPreference !== true;
         if (!force && remoteRevision !== null && remoteRevision === lastRemoteRevision
-          && storage.getItem(POEM_MEMORY_KEY) === lastSyncedMemory && !loadOutbox(syncOwner).length
-          && shouldAutoCompress() === lastCompressionPreference) return;
+          && memoryFingerprint(storage.getItem(POEM_MEMORY_KEY)) === lastSyncedMemory && !loadOutbox(syncOwner).length
+          && !compressionNewlyEnabled) return;
         preserveActiveMemory();
         const beforeDownload=readMemory(POEM_MEMORY_KEY);
         const remoteTrash = await api('/api/trash');
@@ -748,11 +831,18 @@ export function createCloudSync({
         writePersistentStorage(storage, userMemoryKey(user.id), JSON.stringify(memory));
         activateMemory(memory, String(user.id), true);
         const syncedMemory=storage.getItem(POEM_MEMORY_KEY);
+        const syncedFingerprint=memoryFingerprint(syncedMemory);
         await versionDownload.commit(syncOwner,remote);
         if (user?.id !== syncOwner) return;
         lastRemoteRevision = remoteRevision;
-        lastSyncedMemory = syncedMemory;
+        lastSyncedMemory = syncedFingerprint;
         lastCompressionPreference = shouldAutoCompress();
+        saveSyncMeta(syncOwner, {
+          revision: remoteRevision,
+          memoryFingerprint: syncedFingerprint,
+          compressionPreference: lastCompressionPreference,
+          trashPolicy: remoteTrash.policy || null,
+        });
         onTrash(remoteTrash.trash || []);
       });
     },
@@ -849,6 +939,18 @@ export function createCloudSync({
       return queue;
     },
 
+    refreshTrash() {
+      if (!user) return Promise.resolve();
+      const ownerId = user.id;
+      return enqueue(async () => {
+        // Keep local copies while a failed or newer deletion is awaiting upload.
+        const pending = () => loadOutbox(ownerId).some(op => op.type === 'delete');
+        if (pending()) return;
+        const result = await api('/api/trash');
+        if (user?.id === ownerId && !pending() && Array.isArray(result.trash)) onTrash(result.trash);
+      });
+    },
+
     loadTrashPolicy() {
       if (!user) return Promise.resolve();
       return enqueue(async () => {
@@ -859,22 +961,25 @@ export function createCloudSync({
 
     setTrashAutoCleanup(autoCleanup) {
       if (!user) return Promise.resolve();
+      const ownerId = user.id;
       return enqueue(async () => {
         const result = await api('/api/trash', { method: 'PATCH', body: JSON.stringify({ autoCleanup }) });
+        const meta = loadSyncMeta(ownerId);
+        if (meta && result.policy) saveSyncMeta(ownerId, { ...meta, trashPolicy: result.policy });
         onTrashPolicy(result.policy);
       });
     },
 
     emptyTrash() {
       if (!user) return Promise.resolve();
-      return enqueue(() => api('/api/trash', { method: 'DELETE' }));
+      return enqueue(() => api('/api/trash', { method: 'DELETE' }), true);
     },
 
     restoreTrashEntry(trashId) {
       if (!user || !Number.isInteger(Number(trashId))) return Promise.resolve();
       return enqueue(() => api('/api/trash', {
         method: 'POST', body: JSON.stringify({ trashId: Number(trashId) }),
-      }));
+      }), true);
     },
 
     whenIdle() {

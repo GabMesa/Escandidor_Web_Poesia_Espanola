@@ -23,6 +23,7 @@ export const RESERVED_SLUGS = new Set([
   'separar-en-silabas',
   'separar-en-silabas-metricas',
   'componer-versos',
+  'concursos-de-poesia',
   'metrica',
 ]);
 
@@ -109,9 +110,9 @@ Rimar bien no es forzar palabras al final del verso, y escribir verso libre tamp
 ## Siguientes pasos
 
 - Probá las herramientas rápidas para [separar versos en sílabas métricas](/separar-en-silabas-metricas) o [separar palabras en sílabas gramaticales](/separar-en-silabas).
-- Leé la guía práctica sobre [cómo componer versos y revisar un poema](/componer-versos) o recorré los [154 poemas clásicos escandidos](/metrica/).
+- Recorré los [154 poemas clásicos escandidos](/metrica/).
 - Explorá el [mapa de las 22 formas poéticas en español](/formas-poeticas) disponibles en el Escandidor.
-- Si querés enviar obra a certámenes, revisá la guía de [concursos de poesía y plicas](/concursos-de-poesia).`,
+- [Abrí el taller](/taller/) para escribir tu poema.`,
   },
   {
     slug: 'formas-poeticas',
@@ -166,55 +167,7 @@ Composiciones completas con tradición propia: el soneto de catorce endecasílab
 
 ## Seguí aprendiendo
 
-Si querés revisar primero cómo contar sílabas, identificar sinalefas o elegir lecturas de base, visitá el [mapa de recursos de métrica](/recursos). Si ya tenés un poema listo para enviar, pasá por la guía de [concursos de poesía y plicas](/concursos-de-poesia).`,
-  },
-  {
-    slug: 'concursos-de-poesia',
-    title: 'Preparar poemas y plicas para concursos de poesía | Mesa de Poesía',
-    heading: 'Cómo preparar poemas y plicas para concursos de poesía',
-    eyebrow: 'Concursos literarios · Entregas, formato y plica',
-    description: 'Qué revisar en las bases, cómo armar una plica, conservar la versión enviada y preparar tus poemas en PDF o DOCX para concursos literarios en español.',
-    showInNav: 1,
-    navLabel: 'Concursos',
-    sortOrder: 30,
-    published: 1,
-    markdown: `Presentarse a un concurso de poesía suele implicar tanto cuidado editorial como escritura: respetar el anonimato, elegir la versión correcta de cada poema, ajustar la maquetación a las bases y preparar una plica separada. Acá reunimos lo esencial para llegar a la fecha de cierre con orden.
-
-## Qué revisar siempre en las bases antes de exportar
-
-### Requisitos de la obra
-
-- **Extensión:** mínimo y máximo de versos o poemas (y si las citas o el título cuentan en el total).
-- **Inédito y originalidad:** algunos certámenes excluyen textos publicados en redes o blogs, y piden declaración sobre autoría humana / IA.
-- **Temática y forma:** libre o sujeta a un metro concreto (por ejemplo, soneto o décima).
-
-### Formato y entrega
-
-- **Tipografía e interlineado:** suelen pedir Times New Roman o Arial 12, interlineado 1,5 o doble y hoja A4 o Carta.
-- **Anonimato:** obra firmada solo con título y seudónimo o lema, sin tu nombre real en el archivo del poema.
-- **Plica aparte:** segundo archivo (o sobre) con tus datos personales, contacto y el mismo título y seudónimo.
-
-## Qué es una plica y por qué va separada
-
-En los concursos literarios con jurado a ciegas, la **plica** es el documento que vincula tu obra anónima con tu identidad real. Solo se abre si el poema resulta premiado o finalista. Por eso debe entregarse como archivo independiente y contener únicamente lo que pidan las bases (nombre completo, documento, domicilio, correo o teléfono y, cuando corresponde, nota de autoría).
-
-## Cómo te ayuda Mesa de Poesía a preparar la entrega
-
-1. **Traé la convocatoria a tu mesa:** pegá la URL de [Escritores.org](https://www.escritores.org/concursos/concursos-1/concursos-poesia) o cargá las bases a mano desde la pestaña *Concursos*.
-2. **Fijá o seguí versiones:** asociá poemas de tu biblioteca eligiendo si el concurso sigue la última edición o queda fijado en una versión concreta.
-3. **Exportá obra y plica por separado:** configurá fuente, tamaño de hoja, márgenes, portada, numeración y orden de poemas para descargar en PDF o DOCX, y reutilizá tus datos de plica cifrados.
-4. **Guardá constancia del envío:** al marcar el concurso como enviado se conserva una copia exacta de lo entregado, aunque después sigas corrigiendo el poema.
-5. **No pierdas los cierres ni el fallo:** descargá eventos \`.ics\` para tu calendario o activá recordatorios en el navegador.
-
-{{aviso:/taller/?view=contests|Organizar un concurso en el taller|**Aviso importante:** Mesa de Poesía organiza tu preparación, tus archivos y tus fechas, pero no envía obras automáticamente. Revisá siempre las bases oficiales y mandá tus documentos por el medio que indique la organización.}}
-
-## Referencias útiles
-
-- [Concursos de poesía vigentes en Escritores.org](https://www.escritores.org/concursos/concursos-1/concursos-poesia) — Directorio actualizado de certámenes en español (compatible con la importación por URL del taller).
-- [¿Cómo maquetar la edición de un libro de poemas?](https://www.lasnuevemusas.com/2020/11/02/como-maquetar-la-edicion-de-un-libro-de-poemas/) — Ricardo Fernández Esteban · Criterios editoriales para presentar versos en página.
-- [El Busto de Pallas (Discord)](https://discord.gg/mSz3ER2JKR) — Pedí una lectura crítica antes de cerrar tu entrega y compartí convocatorias con otros poetas.
-
-Si además necesitás revisar la medida antes de entregar, mirá el [mapa de recursos de poesía](/recursos) o las [formas poéticas](/formas-poeticas).`,
+Si querés revisar primero cómo contar sílabas, identificar sinalefas o elegir lecturas de base, visitá el [mapa de recursos de métrica](/recursos).`,
   },
 ]);
 
@@ -385,7 +338,7 @@ export async function listEditorialPages(db, { publishedOnly = false, search = '
     .bind(publishedOnly ? 1 : 0, q, pattern, pattern, pattern, pattern)
     .all();
 
-  return results.map(serializeEditorialPage);
+  return results.filter(row => !RESERVED_SLUGS.has(row.slug)).map(serializeEditorialPage);
 }
 
 export async function getPublishedEditorialPage(db, slug) {
@@ -460,7 +413,12 @@ export function renderEditorialPageHtml(page, navPages = []) {
   const publishedDate = isoDateOnly(page.createdAt);
   const modifiedDate = isoDateOnly(page.publishedAt || page.updatedAt);
   const resourceMap = page.slug === 'recursos';
-  let bodyHtml = renderEditorialMarkdown(page.publishedMd);
+  // Older databases still contain the original links in published Markdown.
+  const markdown = page.publishedMd
+    .replace('Leé la guía práctica sobre [cómo componer versos y revisar un poema](/componer-versos) o recorré', 'Recorré')
+    .replace('Si querés enviar obra a certámenes, revisá la guía de [concursos de poesía y plicas](/concursos-de-poesia).', '[Abrí el taller](/taller/) para escribir tu poema.')
+    .replace(' Si ya tenés un poema listo para enviar, pasá por la guía de [concursos de poesía y plicas](/concursos-de-poesia).', '');
+  let bodyHtml = renderEditorialMarkdown(markdown);
   if (resourceMap) {
     const topics = [...bodyHtml.matchAll(/<h2 id="([^"]+)">(.*?)<\/h2>/g)];
     if (topics.length) {
@@ -514,5 +472,5 @@ export function renderEditorialPageHtml(page, navPages = []) {
 <script type="application/ld+json">${JSON.stringify(schema)}</script></head>
 <body class="landing-page${resourceMap ? ' resource-map' : ''}"><a class="skip" href="#contenido">Saltar al contenido</a><header class="publication-header"><nav class="publication-nav" aria-label="Navegación principal"><a class="publication-brand" href="/">Mesa de Poesía<span aria-hidden="true">.</span></a><div class="publication-links"><a href="/">Inicio</a><a href="/taller/">Taller</a>${navLinks}<button type="button" class="theme-toggle" data-theme-toggle aria-label="Cambiar a modo oscuro" aria-pressed="false">Modo oscuro</button></div></nav><div class="edition-line"><span>Un taller de poesía en español</span><span>Aprender · Medir · Revisar · Presentar</span></div></header>
 <main id="contenido" class="container guide"><article>${page.eyebrow ? `<p class="label">${escapeHtml(page.eyebrow)}</p>` : ''}<h1>${escapeHtml(page.heading)}</h1>${bodyHtml}</article></main>
-<footer class="container footer"><a href="/">Mesa de Poesía</a><nav aria-label="Enlaces del pie"><a href="/taller/">Abrir mi mesa</a><a href="/separar-en-silabas-metricas">Sílabas métricas</a><a href="/separar-en-silabas">Separar en sílabas</a><a href="/componer-versos">Componer versos</a><a href="/metrica/">Poemas escandidos</a>${navLinks}<a href="/apoyar">Donaciones</a><a href="/privacidad">Privacidad</a><a href="/agradecimientos">Atribuciones</a><a href="https://mimesa.dev/">miMesa.dev</a></nav></footer></body></html>\n`;
+<footer class="container footer"><a href="/">Mesa de Poesía</a><nav aria-label="Enlaces del pie"><a href="/taller/">Abrir mi mesa</a><a href="/separar-en-silabas-metricas">Sílabas métricas</a><a href="/separar-en-silabas">Separar en sílabas</a><a href="/metrica/">Poemas escandidos</a>${navLinks}<a href="/apoyar">Donaciones</a><a href="/privacidad">Privacidad</a><a href="/agradecimientos">Atribuciones</a><a href="https://mimesa.dev/">miMesa.dev</a></nav></footer></body></html>\n`;
 }

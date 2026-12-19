@@ -1,13 +1,17 @@
 ﻿(() => {
-  if (!CSS.supports('animation-timeline: view()')) return;
   const toggle = document.getElementById('motion-toggle');
-  const preference = matchMedia('(prefers-reduced-motion: reduce)');
+  const frame = document.getElementById('live-poem');
+  function syncCursor() {
+    frame?.contentDocument?.documentElement.style.setProperty('--demo-play',
+      document.body.dataset.motion === 'off' ? 'paused' : 'running');
+  }
+  frame?.addEventListener('load', syncCursor);
   function setMotion(enabled) {
     document.body.dataset.motion = enabled ? 'on' : 'off';
-    toggle.textContent = enabled ? 'Sin animación' : 'Animar al bajar';
+    syncCursor();
+    toggle.setAttribute('aria-checked',String(enabled));
   }
-  setMotion(!preference.matches);
+  setMotion(true);
   toggle.hidden = false;
-  preference.addEventListener('change', () => setMotion(!preference.matches));
   toggle.addEventListener('click', () => setMotion(document.body.dataset.motion !== 'on'));
 })();

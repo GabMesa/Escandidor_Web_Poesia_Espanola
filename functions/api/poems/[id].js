@@ -1,5 +1,5 @@
 import { maintainUserTrash } from '../../_lib/trash-storage.js';
-import {compressedAliases,compressedVersionConflict} from '../../_lib/poem-compression.js';
+import {compressedAliases,compressedVersionConflict,compressServerPoem} from '../../_lib/poem-compression.js';
 import { versionSyncMetadata } from '../../_lib/version-sync.js';
 import {canonicalPoemId,existingPoemTitle} from '../../_lib/poem-identity.js';
 import {poemTitleKey} from '../../../poem-policy.js';
@@ -28,7 +28,7 @@ async function archiveDeletedVersions(env, userId, poem, versions, poemId = null
       version: row.version,
       versionName: row.name,
       content: row.content,
-      createdAt: row.created_at,
+      createdAt: JSON.parse(row.sync_json||'{}')?.savedAt || row.created_at,
       settings: JSON.parse(poem.configurations || '{}'),
       colorIndex: poem.color_index,
     }))))
@@ -102,13 +102,19 @@ export async function onRequestPut(context) {
       .bind(settings,poemId,existing.version).run();
   }
 
+  let autoCompressed = false;
+  if (body.autoCompress === true) {
+    const compression = await compressServerPoem(env.escandidor_db, user.id, poemId);
+    autoCompressed = !compression.more;
+  }
+
   const row = await env.escandidor_db
     .prepare('SELECT * FROM current_poems WHERE id = ? AND user_id = ?')
     .bind(poemId, user.id)
     .first();
 
   const synced = sync ? await env.escandidor_db.prepare('SELECT version FROM poem_versions WHERE poem_id=? AND client_id=?').bind(poemId,sync.id).first() : null;
-  return jsonResponse({ ok: true, poem: serializePoem(row), ...(synced ? { syncedVersion: synced.version } : {}) });
+  return jsonResponse({ ok: true, poem: serializePoem(row), ...(synced ? { syncedVersion: synced.version } : {}), ...(autoCompressed ? { autoCompressed: true } : {}) });
 }
 
 export async function onRequestDelete(context) {

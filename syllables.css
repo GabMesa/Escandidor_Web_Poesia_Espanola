@@ -1,0 +1,64 @@
+.tool-head,.tool-intro,.syllable-tool,.embed-stage {
+  width:min(92%,1140px);margin-inline:auto
+}
+.tool-head,.handoff-bar,.search-shell,.chip-row,.preset-pills,.legend-bar {
+  display:flex;align-items:center;gap:10px;flex-wrap:wrap
+}
+.tool-head{padding:18px 0;border-bottom:1px solid var(--line);gap:20px;font-size:14px}
+.tool-head .publication-brand{margin-right:auto;font:600 28px "Mesa Serif",Georgia,serif;letter-spacing:-.04em}
+.tool-head a,.tool-intro a{color:inherit;text-decoration:none}
+.tool-head a:hover{text-decoration:underline}
+.tool-intro{text-align:center;padding:32px 0 24px}
+.tool-intro nav{display:inline-flex;padding:4px;background:color-mix(in srgb,var(--line) 55%,transparent);border-radius:10px}
+.tool-intro a{padding:7px 22px;font:500 14px Arial;border-radius:7px}
+.tool-intro a[aria-current]{color:var(--accent);background:var(--surface);box-shadow:0 1px 4px #14251b14}
+.tool-intro h1{font:500 clamp(36px,4.7vw,62px)/1.04 "Mesa Serif",Georgia,serif;letter-spacing:-.04em;margin:22px 0 8px}
+.tool-intro p,.handoff-bar p{margin:0;color:var(--muted);line-height:1.5}
+.syllable-tool{max-width:900px}
+.word-sheet{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:clamp(16px,3vw,32px);box-shadow:0 8px 24px #32221806}
+.input-label{flex-basis:100%;font:500 22px "Mesa Serif",Georgia,serif}
+.search-shell input{min-width:0;flex:1;padding:10px 14px;font:24px Georgia,serif;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:inherit}
+.tool-btn,.sample-chip,.preset-pill{border:1px solid transparent;background:transparent;color:inherit;border-radius:7px;padding:8px 12px;cursor:pointer;font:500 14px/1.3 Arial}
+.tool-btn,.preset-pill{border-color:var(--line)}
+.tool-btn:hover,.sample-chip:hover,.preset-pill:hover,.is-active{background:var(--surface-2);color:var(--accent)}
+.chip-row,.preset-pills{gap:4px;margin:12px 0;color:var(--muted);font-size:13px}
+.preset-pills,.legend-bar{justify-content:center;gap:8px}
+.result-card{border-top:1px solid var(--line);padding-top:16px}
+.result-big{text-align:center;overflow-wrap:anywhere;font:500 clamp(36px,5vw,58px)/1.3 "Mesa Serif",Georgia,serif}
+.syl-sep{color:var(--muted);margin:0 .12em}
+.syl-tonic,.legend-tonic{color:var(--accent);font-weight:700;text-decoration:underline;text-underline-offset:.12em}
+.word-gap{display:inline-block;width:.42em}
+.facts-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:18px;margin:24px 0 0;text-align:center}
+.facts-grid:empty{display:none}
+.fact-box dt{font:500 13px Arial;color:var(--muted)}
+.fact-box dd{margin:6px 0 0;font:500 21px "Mesa Serif",Georgia,serif;overflow-wrap:anywhere}
+.syneresis-note{margin-top:20px;padding:14px;background:var(--surface-2);border-radius:8px;font-size:14px;line-height:1.55;overflow-wrap:anywhere}
+.syneresis-sample,.legend-count,.legend-pill{color:var(--accent);font-weight:600}
+.multi-list,.demo-table{width:100%;border-collapse:collapse;margin-top:16px;font-size:14px}
+:is(.multi-list,.demo-table) :is(th,td){padding:10px;border-bottom:1px solid var(--line);text-align:left}
+.legend-bar{margin:14px auto 20px;font-size:13px;color:var(--muted);gap:8px 20px}
+.embed-frame{width:100%;height:340px;display:block;border:0}
+.handoff-bar{justify-content:space-between;margin-top:18px;gap:16px;font-size:15px}
+.handoff-bar p{flex:1 1 290px}
+#openWorkshopLink{background:var(--accent);color:var(--surface);text-decoration:none;border-radius:8px;padding:14px 18px;font:600 15px/1.35 Arial;text-align:center}
+#openWorkshopLink:hover{filter:brightness(1.12)}
+main .guide{padding-top:4px;max-width:900px}
+@media(max-width:650px){
+  .tool-head{gap:8px;padding:12px 0}
+  .tool-head .publication-brand{font-size:23px}
+  .tool-head a:nth-child(2),.chip-label,.preset-label{display:none}
+  .tool-intro{padding:22px 0 18px}
+  .tool-intro h1{margin-top:16px}
+  .search-shell input{flex-basis:100%}
+  .tool-btn,#openWorkshopLink{flex:1}
+  .sample-chip,.preset-pill{padding:7px 9px}
+  .facts-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .handoff-bar{text-align:center;gap:10px}
+  #openWorkshopLink{flex-basis:100%}
+}
+@media(max-width:760px){
+  .handoff-bar{position:sticky;bottom:0;padding-block:10px;background:var(--bg);z-index:1}
+  .handoff-bar p:not([role=alert]){display:none}
+  .fact-box:last-child:nth-child(3){grid-column:1/-1}
+  #openWorkshopLink{width:100%}
+}

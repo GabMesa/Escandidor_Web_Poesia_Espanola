@@ -1,3 +1,4 @@
+import {renameFolio} from './folio-model.js';
 import {normalizeTag,escapeHtml as h} from './model.js';
 const palette=['#3d7164','#3d6790','#8b4b73','#8a6424','#65538a','#9a463d','#577038','#6c645a'];
 export function tagColor(data,value){const tag=normalizeTag(value),saved=data.tagColors?.[tag];if(/^#[\da-f]{6}$/i.test(saved||''))return saved;let hash=0;for(const c of tag)hash=(Math.imul(hash,31)+c.codePointAt(0))>>>0;const used=new Set(Object.values(data.tagColors||{}));return palette.map((_,i)=>palette[(hash+i)%palette.length]).find(c=>!used.has(c))||palette[hash%palette.length];}
@@ -11,6 +12,7 @@ export function createTag(data,value,poems=[],color){
   const catalog=tagCatalog(data,poems);if(catalog.includes(tag))throw Error('Esa etiqueta ya existe.');if(color)setTagColor(data,tag,color);data.tagCatalog=[...catalog,tag];return tag;
 }
 export function updateTagEverywhere(data,old,next=null){
+  renameFolio(data,old,next);
   const replace=tags=>[...new Set((tags||[]).flatMap(t=>t===old?(next?[next]:[]):[t]))];
   data.tagCatalog=replace(data.tagCatalog);
   if(data.tagColors?.[old]){if(next&&!data.tagColors[next])data.tagColors[next]=data.tagColors[old];if(next!==old)delete data.tagColors[old];}

@@ -41,7 +41,10 @@ const server=createServer(async(req,res)=>{
  try{
   if(![`127.0.0.1:${port}`,`localhost:${port}`].includes(req.headers.host)){json(res,403,{error:'Host no permitido.'});return;}
   const url=new URL(req.url,`http://127.0.0.1:${port}`);
-  if(url.pathname.startsWith('/api/') || url.pathname === '/sitemap.xml' || ['/recursos','/formas-poeticas','/concursos-de-poesia'].includes(url.pathname)){
+  if(/^\/(componer-versos|concursos-de-poesia)(\.html|\/)?$/.test(url.pathname)){
+   res.writeHead(301,{Location:'/taller/'});res.end();return;
+  }
+  if(url.pathname.startsWith('/api/') || url.pathname === '/sitemap.xml' || ['/recursos','/formas-poeticas'].includes(url.pathname)){
    if(!['GET','HEAD'].includes(req.method)&&req.headers.origin&&!['http://localhost:'+port,'http://127.0.0.1:'+port].includes(req.headers.origin)){json(res,403,{error:'Origen no permitido.'});return;}
    let body; if(!['GET','HEAD'].includes(req.method)){const chunks=[];let size=0;for await(const chunk of req){size+=chunk.length;if(size>2_000_000){json(res,413,{error:'Solicitud demasiado grande.'});return;}chunks.push(chunk);}body=Buffer.concat(chunks);}
    if(url.pathname==='/api/contests/import'){

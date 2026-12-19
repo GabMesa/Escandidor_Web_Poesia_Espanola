@@ -177,7 +177,7 @@ button.discord-login { background: #5865f2; color: #fff; border-radius: 2px; }
   .app-shell { width: calc(100% - 20px); }
   .support-page h1 { font-size: clamp(2.3rem, 9.5vw, 3.2rem); }
 }
-@media(prefers-reduced-motion:reduce) { *,*::before,*::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; } }
+@media(prefers-reduced-motion:reduce) { html { scroll-behavior: auto; } }
 
 .poem-color-0 { --poem-accent: #205EA6; }
 .poem-color-1 { --poem-accent: #5E409D; }

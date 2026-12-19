@@ -1,3 +1,9 @@
+https://mesa-de-poesia.pages.dev/*
+  X-Robots-Tag: noindex, follow
+
+https://:version.mesa-de-poesia.pages.dev/*
+  X-Robots-Tag: noindex, follow
+
 /admin
   X-Robots-Tag: noindex, nofollow, noarchive
 

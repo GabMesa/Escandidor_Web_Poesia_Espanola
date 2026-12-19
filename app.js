@@ -18,14 +18,18 @@ const DEMO_EMBED_MODE = window.parent !== window ? (new URLSearchParams(location
 // The local Workshop reuses the editor's library services through the same-origin bridge.
 // Functions are evaluated only after the editor has initialized and a command arrives.
 if (!DEMO_EMBED_MODE && window.parent !== window && new URLSearchParams(location.search).get('taller') === '1') {
+  window.addEventListener('workshop:finish-layout', () => {
+    if (!autoSaveTimer) return;
+    cancelPendingAutoSave();
+    saveCurrentPoemVersion({kind:'autosave',notify:true});
+  });
   window.addEventListener('workshop:library-command', async event => {
     const { command, respond, progress=()=>{} } = event.detail || {};
     if (!command || typeof respond !== 'function') return;
-    const originalConfirm = window.confirm;
+    let restoration;
     let importedCount = 0;
     let importResult;
     try {
-      if (command.confirmed === true) window.confirm = () => true;
       const keys = Array.isArray(command.poemKeys) ? command.poemKeys : [];
       const key = String(command.poemKey || '');
       const store = loadPoemMemoryStore();
@@ -50,17 +54,17 @@ if (!DEMO_EMBED_MODE && window.parent !== window && new URLSearchParams(location
       } else if (command.action === 'delete-poems') {
         if (!command.confirmed) throw Error('Confirmá el envío a la papelera.');
         selectedVersionIds = new Set(keys.flatMap(k => (store.poems[k] || []).map(v => makeVersionSelectionKey(k, String(v.id)))));
-        deleteSelectedPoemVersions();
+        deleteSelectedPoemVersions(true);
       } else if (command.action === 'delete-version') {
         if (!command.confirmed) throw Error('Confirmá el envío a la papelera.');
         savedPoemName.value = key;
         refreshSavedPoemVersionOptions(key, command.versionId);
         savedPoemVersion.value = command.versionId;
-        deleteSelectedPoemVersion();
+        deleteSelectedPoemVersion(true);
       } else if (command.action === 'delete-versions') {
         if (!command.confirmed) throw Error('Confirmá el envío a la papelera.');
         selectedVersionIds = new Set((command.entries || []).map(entry => makeVersionSelectionKey(entry.poemKey, String(entry.versionId))));
-        deleteSelectedPoemVersions();
+        deleteSelectedPoemVersions(true);
       } else if (command.action === 'color-intensity') {
         applyColorIntensity(command.value);
       } else if (command.action === 'color') {
@@ -93,10 +97,10 @@ if (!DEMO_EMBED_MODE && window.parent !== window && new URLSearchParams(location
         const checkbox = document.getElementById('autoCleanupTrash'); checkbox.checked = command.value === true;
         checkbox.dispatchEvent(new Event('change', { bubbles: true }));
       } else if (command.action === 'restore') {
-        restorePoemTrashEntry(command.title, command.groupIndex, command.trashId);
+        restoration = await restorePoemTrashEntry(command.title, command.groupIndex, command.trashId);
       } else if (command.action === 'empty-trash') {
         if (!command.confirmed) throw Error('Confirmá el vaciado de la papelera.');
-        emptyPoemTrash.click();
+        await emptyTrashConfirmed();
       } else if (command.action === 'import-memory') {
         if (!applicationState.auth.user) throw Error('Ingresá a tu cuenta local antes de importar.');
         const incoming=command.memory?.poems;if(!incoming||typeof incoming!=='object'||Array.isArray(incoming))throw Error('Biblioteca inválida.');
@@ -123,8 +127,11 @@ if (!DEMO_EMBED_MODE && window.parent !== window && new URLSearchParams(location
       } else if (command.action !== 'snapshot') {
         throw Error('Acción de biblioteca desconocida.');
       }
+      if (applicationState.auth.user && ['delete-poems','delete-version','delete-versions'].includes(command.action)) {
+        await applicationState.runtime.waitForTrash();
+      }
       renderSavedVersionList(savedPoemName?.value || '', savedPoemVersion?.value || '');
-      respond({ ok: true, importedCount, importResult, loadedPoemKey: state.loadedVersionTitle, loadedVersionId: state.loadedVersionId, settings: {
+      respond({ ok: true, importedCount, importResult, ...restoration, loadedPoemKey: state.loadedVersionTitle, loadedVersionId: state.loadedVersionId, settings: {
         autoCompress: state.autoCompressVersions,
         autoCleanup: trashAutoCleanupEnabled(),
         defaultFont: loadDefaultPoemFont(), defaultColor: loadDefaultPoemColor(),
@@ -133,7 +140,7 @@ if (!DEMO_EMBED_MODE && window.parent !== window && new URLSearchParams(location
         trashUsedBytes: boundedLocalTrash(loadPoemMemoryStore().trash).usedBytes,
       }});
     } catch (error) { respond({ ok: false, error: error.message }); }
-    finally { window.confirm = originalConfirm; }
+
   });
 }
 import { createPoemVideoExporter } from './poem-video.js';
@@ -2621,6 +2628,7 @@ function loadPoemMemoryStore() {
     const trash = cleaned.memory.trash;
     let changed = cleaned.removed > 0;
 
+    const legacyKeys = [];
     if (parsed.schemaVersion !== 2) {
       const migratedPoems = {};
       for (const [legacyTitle, entries] of Object.entries(poems)) {
@@ -2629,6 +2637,7 @@ function loadPoemMemoryStore() {
         while (migratedPoems[poemKey]) poemKey = createLocalPoemKey();
         setStoredPoemTitle(entries, legacyTitle);
         migratedPoems[poemKey] = entries;
+        legacyKeys.push([legacyTitle,poemKey]);
       }
       poems = migratedPoems;
       changed = true;
@@ -2662,6 +2671,11 @@ function loadPoemMemoryStore() {
     if (changed) {
       try {
         writePersistentStorage(poemStorage, LOCAL_POEM_MEMORY_KEY, JSON.stringify({ schemaVersion: 2, poems, trash }));
+        // The editor and workshop share this store even if the iframe initializes first.
+        if (legacyKeys.length) poemStorage.legacyKeys = {
+          owner: poemStorage.getItem('escandador.poemMemory.activeOwner.v1') || 'anonymous',
+          entries: legacyKeys
+        };
       } catch {
         // Ignore storage write errors on cleanup.
       }
@@ -2781,7 +2795,7 @@ function restoreLastWorkedPoemOnStartup() {
   return loaded;
 }
 
-function movePoemToTrash(store, title, versionsToTrash = null) {
+function movePoemToTrash(store, title, versionsToTrash, poemKey) {
   const normalizedTitle = normalizePoemTitle(title);
   const versions = Array.isArray(versionsToTrash)
     ? versionsToTrash
@@ -2800,6 +2814,7 @@ function movePoemToTrash(store, title, versionsToTrash = null) {
   }
 
   store.trash[normalizedTitle].push({
+    poemKey,
     deletedAt: new Date().toISOString(),
     versions: versions.map((entry) => ({ ...entry }))
   });
@@ -2878,28 +2893,32 @@ function renderPoemTrash() {
   if (emptyPoemTrash) emptyPoemTrash.disabled = entries.length === 0;
 }
 
-function restorePoemTrashEntry(title, groupIndex, trashId) {
-  if (applicationState.auth.user && trashId) {
-    window.dispatchEvent(new CustomEvent('escandidor:trash-restored', {
-      detail: { trashId: Number(trashId) }
-    }));
-    return;
+async function restorePoemTrashEntry(title, groupIndex, trashId) {
+  if (applicationState.auth.user) {
+    if (!Number.isSafeInteger(Number(trashId)) || Number(trashId)<=0) {
+      throw Error('Esta copia todavía no se sincronizó. Actualizá la biblioteca antes de restaurarla.');
+    }
+    const {poemId,restoredVersions} = await applicationState.runtime.restoreTrash(Number(trashId));
+    return {restoredPoemId:'poem:' + poemId,restoredVersions};
   }
 
   const store = loadPoemMemoryStore();
   const groups = Array.isArray(store.trash?.[title]) ? store.trash[title] : [];
   const group = groups[groupIndex];
-  if (!group?.versions?.length) return;
-  const poemKey = getPoemEntries(store).find((entry) => entry.title === title)?.poemKey
-    || `local:${crypto.randomUUID()}`;
-  const restored = group.versions.map((version) => ({ ...version, poemTitle: title }));
+  if (!group?.versions?.length) throw Error('La copia ya no está en la papelera.');
+  const original = typeof group.poemKey==='string' && group.poemKey.startsWith('local:') ? group.poemKey : null;
+  const entries = getPoemEntries(store);
+  const existing = entries.find(entry=>entry.poemKey===original) || entries.find(entry=>entry.title===title);
+  const poemKey = existing?.poemKey || original || `local:${crypto.randomUUID()}`;
+  const restored = group.versions.map((version) => ({ ...version, poemTitle: existing?.title || title }));
   store.poems[poemKey] = [...(store.poems[poemKey] || []), ...restored];
   groups.splice(groupIndex, 1);
   if (!groups.length) delete store.trash[title];
-  if (!savePoemMemoryStore(store)) return;
+  if (!savePoemMemoryStore(store)) throw Error('No se pudo guardar el poema restaurado.');
   refreshSavedPoemNameOptions(poemKey);
   renderSavedVersionList(poemKey);
   showToast('Versión restaurada.', 'success');
+  return {restoredPoemId:'local:' + poemKey};
 }
 
 function dispatchPoemDeleted(poemKey, title, versionIds, wholePoem = false) {
@@ -3720,13 +3739,14 @@ function buildCurrentSnapshot() {
   };
 }
 
-function dispatchPoemSaved(poemKey, title, version, previousTitle = '') {
+function dispatchPoemSaved(poemKey, title, version, previousTitle = '', compressedVersionIds = []) {
   window.dispatchEvent(new CustomEvent('escandidor:poem-saved', {
     detail: {
       poemKey,
       title,
       previousTitle,
-      version: structuredClone(version)
+      version: structuredClone(version),
+      ...(compressedVersionIds.length ? { compressedVersionIds } : {}),
     }
   }));
 }
@@ -3897,7 +3917,7 @@ function compressStoredPoemVersions(poemKeys, { notify = true } = {}) {
     }
     const title = getStoredPoemTitle(poemKey, versions);
     store.poems[poemKey] = result.retained;
-    movePoemToTrash(store, title, result.removed);
+    movePoemToTrash(store, title, result.removed, poemKey);
     changes.push({ poemKey, title, result });
   }
   if (!changes.length) {
@@ -4030,7 +4050,7 @@ function saveCurrentPoemVersion(options = {}) {
     : { retained: versions, removed: [] };
   if (compression.removed.length) {
     store.poems[poemKey] = compression.retained;
-    movePoemToTrash(store, title, compression.removed);
+    movePoemToTrash(store, title, compression.removed, poemKey);
   }
   const ok = savePoemMemoryStore(store);
   if (!ok) {
@@ -4054,9 +4074,12 @@ function saveCurrentPoemVersion(options = {}) {
   if (notify) {
     showToast('Poema guardado.', 'success');
   }
-  dispatchPoemSaved(poemKey, title, nextVersion, previousTitle !== title ? previousTitle : '');
+  const compressedVersionIds = compression.removed.map((version) => String(version.id));
+  dispatchPoemSaved(poemKey, title, nextVersion, previousTitle !== title ? previousTitle : '', compressedVersionIds);
   for (const removed of compression.removed) selectedVersionIds.delete(makeVersionSelectionKey(poemKey, String(removed.id)));
-  dispatchVersionsCompressed(poemKey, title, compression);
+  const syncHandlesAutoCompress = state.autoCompressVersions === true
+    && (new URLSearchParams(location.search).get('taller') !== '1' || applicationState.runtime.compressionPreferenceReady === true);
+  if (!syncHandlesAutoCompress) dispatchVersionsCompressed(poemKey, title, compression);
   return true;
 }
 
@@ -4353,7 +4376,7 @@ function renamePoemTitleInline(poemKey, nextTitleRaw) {
   return true;
 }
 
-function deleteSelectedPoemVersions() {
+function deleteSelectedPoemVersions(confirmed = false) {
   const checkedIds = getCheckedVersionIds();
   if (!checkedIds.length) {
     return;
@@ -4384,7 +4407,7 @@ function deleteSelectedPoemVersions() {
     return;
   }
 
-  const shouldDelete = window.confirm(`¿Eliminar ${selectedCount} versión${selectedCount === 1 ? '' : 'es'} seleccionada${selectedCount === 1 ? '' : 's'}?`);
+  const shouldDelete = confirmed === true || window.confirm(`¿Eliminar ${selectedCount} versión${selectedCount === 1 ? '' : 'es'} seleccionada${selectedCount === 1 ? '' : 's'}?`);
   if (!shouldDelete) {
     return;
   }
@@ -4396,7 +4419,7 @@ function deleteSelectedPoemVersions() {
     }
 
     const removed = versions.filter((entry) => targets.has(String(entry.id ?? '')));
-    movePoemToTrash(store, title, removed);
+    movePoemToTrash(store, title, removed, poemKey);
 
     const remaining = versions.filter((entry) => !targets.has(String(entry.id ?? '')));
     if (remaining.length) {
@@ -4454,7 +4477,7 @@ function loadSelectedPoemVersion() {
   loadVersionById(selectedTitle, selectedVersionId);
 }
 
-function deleteSelectedPoemVersion() {
+function deleteSelectedPoemVersion(confirmed = false) {
   const selectedTitle = savedPoemName?.value ?? '';
   const selectedVersionId = savedPoemVersion?.value ?? '';
   if (!selectedTitle || !selectedVersionId) {
@@ -4473,12 +4496,12 @@ function deleteSelectedPoemVersion() {
   }
 
   const selectedDisplayTitle = getStoredPoemTitle(selectedTitle, versions);
-  const shouldDelete = window.confirm(`¿Eliminar la versión guardada de "${selectedDisplayTitle}" (${formatVersionTimestamp(target.savedAt)})?`);
+  const shouldDelete = confirmed === true || window.confirm(`¿Eliminar la versión guardada de "${selectedDisplayTitle}" (${formatVersionTimestamp(target.savedAt)})?`);
   if (!shouldDelete) {
     return;
   }
 
-  movePoemToTrash(store, getStoredPoemTitle(selectedTitle, versions), [target]);
+  movePoemToTrash(store, getStoredPoemTitle(selectedTitle, versions), [target], selectedTitle);
 
   const remaining = versions.filter((entry) => String(entry.id ?? '') !== selectedVersionId);
   if (remaining.length) {
@@ -4529,7 +4552,7 @@ function deleteSelectedPoemEntry() {
   }
 
   if (versions.length) {
-    movePoemToTrash(store, getStoredPoemTitle(selectedTitle, versions), versions);
+    movePoemToTrash(store, getStoredPoemTitle(selectedTitle, versions), versions, selectedTitle);
   }
   delete store.poems[selectedTitle];
 
@@ -7566,12 +7589,14 @@ currentPoemColorBtn?.addEventListener('click', () => {
     showDefaultAction: true,
     onAccept: (colorHex) => {
       setPoemCustomColor(activeTitle, colorHex);
+      window.dispatchEvent(new CustomEvent('escandidor:poem-color',{detail:{title:activeTitle,color:colorHex}}));
       applyPoemScreenTheme(activeTitle);
       renderSavedVersionList(savedPoemName?.value ?? activeTitle, savedPoemVersion?.value ?? '');
       showToast('Color del poema actualizado.', 'success');
     },
     onDefault: () => {
       removePoemCustomColor(activeTitle);
+      window.dispatchEvent(new CustomEvent('escandidor:poem-color',{detail:{title:activeTitle,color:null}}));
       applyPoemScreenTheme(activeTitle);
       renderSavedVersionList(savedPoemName?.value ?? activeTitle, savedPoemVersion?.value ?? '');
       showToast('Color del poema restablecido al predeterminado.', 'success');
@@ -7666,13 +7691,17 @@ document.getElementById('autoCompressVersions')?.addEventListener('change', (eve
   state.autoCompressVersions = event.target.checked;
   saveUiPreferences();
 });
-emptyPoemTrash?.addEventListener('click', () => {
+async function emptyTrashConfirmed() {
+  if (applicationState.auth.user) await applicationState.runtime.emptyTrash();
   const store = loadPoemMemoryStore();
   store.trash = {};
-  if (savePoemMemoryStore(store)) {
-    renderPoemTrash();
-    window.dispatchEvent(new CustomEvent('escandidor:trash-emptied'));
-  }
+  if (!savePoemMemoryStore(store)) throw Error('No se pudo vaciar la papelera.');
+  renderPoemTrash();
+}
+emptyPoemTrash?.addEventListener('click', async () => {
+  if (!window.confirm('¿Vaciar la papelera? Todas las copias se eliminarán definitivamente. Esta acción no se puede deshacer.')) return;
+  try { await emptyTrashConfirmed(); }
+  catch (error) { showToast(error.message, 'error'); }
 });
 poemTrashList?.addEventListener('click', (event) => {
   const button = event.target.closest('[data-action="restore-trash"]');
@@ -7681,7 +7710,7 @@ poemTrashList?.addEventListener('click', (event) => {
     String(button.dataset.title ?? ''),
     Number(button.dataset.groupIndex),
     button.dataset.trashId,
-  );
+  ).catch(error=>showToast(error.message,'error'));
 });
 downloadSelectedMd?.addEventListener('click', downloadSelectedVersionsAsMarkdown);
 downloadSelectedPdf?.addEventListener('click', downloadSelectedVersionsAsPdf);
@@ -7817,7 +7846,7 @@ savedVersionsList?.addEventListener('click', (event) => {
       return;
     }
     if (versions.length) {
-      movePoemToTrash(store, title, versions);
+      movePoemToTrash(store, title, versions, poemKey);
     }
     delete store.poems[poemKey];
     if (!savePoemMemoryStore(store)) {
@@ -7851,6 +7880,7 @@ savedVersionsList?.addEventListener('click', (event) => {
       showDefaultAction: true,
       onAccept: (colorHex) => {
         setPoemCustomColor(title, colorHex);
+        window.dispatchEvent(new CustomEvent('escandidor:poem-color',{detail:{title:title,color:colorHex}}));
         renderSavedVersionList(savedPoemName?.value ?? poemKey, savedPoemVersion?.value ?? '');
         if (normalizePoemTitle(title) === normalizePoemTitle(state.currentAnalysisTitle)) {
           applyPoemScreenTheme(title);
@@ -7859,6 +7889,7 @@ savedVersionsList?.addEventListener('click', (event) => {
       },
       onDefault: () => {
         removePoemCustomColor(title);
+        window.dispatchEvent(new CustomEvent('escandidor:poem-color',{detail:{title:title,color:null}}));
         renderSavedVersionList(savedPoemName?.value ?? poemKey, savedPoemVersion?.value ?? '');
         if (normalizePoemTitle(title) === normalizePoemTitle(state.currentAnalysisTitle)) {
           applyPoemScreenTheme(title);
@@ -8228,6 +8259,12 @@ if (DEMO_EMBED_MODE) {
     if (poemInput) poemInput.value = '';
     parent.postMessage({ type: 'demo:ready' }, location.origin);
   } else {
+    if (DEMO_EMBED_MODE === 'metrica') {
+      document.documentElement.classList.add('workbench', 'metric-demo');
+      state.panelViewMode = 'both';
+      applyPanelViewMode();
+      parent.postMessage({ type: 'demo:ready' }, location.origin);
+    }
     applyDemoPayload({
       title: 'Silba la ciudad durmiente',
       text: 'Silba la ciudad durmiente\ndesde este séptimo piso.\nMiro al cielo y no diviso\nni una estrella, como siempre.',
@@ -8253,6 +8290,7 @@ if (DEMO_EMBED_MODE) {
     if (event.data?.type === 'demo:load') {
       if (DEMO_EMBED_MODE === 'poeta' && event.data.font) applyPoemFont(event.data.font);
       applyDemoPayload(event.data);
+      if (DEMO_EMBED_MODE === 'metrica' && event.data.focus) poemInput.focus();
       if (DEMO_EMBED_MODE === 'poeta') {
         const at = event.data.cursor ?? poemInput.value.length;
         poemInput.setSelectionRange(at, at);
@@ -8305,5 +8343,9 @@ if (!DEMO_EMBED_MODE && window.parent !== window && new URLSearchParams(location
     recomputeLookupRhymes();
     refreshLookupBar();
   });
-  if (new URLSearchParams(parent.location.search).get('focus') === '1') setFocusWriting(true);
+  window.addEventListener('workshop:library-command', ({ detail }) => {
+    if (detail?.command?.action === 'prepare-open' && root.classList.contains('focus-writing')) {
+      setFocusWriting(false);
+    }
+  });
 }

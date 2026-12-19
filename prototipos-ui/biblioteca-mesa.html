@@ -1,0 +1,139 @@
+﻿<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mesa de Poesía · Cinco bibliotecas</title>
+<style>
+@font-face{font-family:Mesa;src:url(../assets/garamond-normal.woff2)}
+@font-face{font-family:Mesa;src:url(../assets/garamond-italic.woff2);font-style:italic}
+@font-face{font-family:Mano;src:url(../assets/caveat.woff2)}
+*{box-sizing:border-box}
+body{margin:0;background:#f2eee6;color:#242e37;font:14px system-ui;--rule:#dcd6ca;--teal:#235965;--paper:#fffdf8;--rust:#904525}
+button,input,select,textarea{color:inherit;font:inherit;border:1px solid var(--rule);background:var(--paper);border-radius:8px;padding:10px 12px;min-width:0}
+button,select{cursor:pointer}button:hover{box-shadow:inset 0 0 0 1px currentColor}button:focus-visible{outline:3px solid #cf8136}
+header,nav,.row,.tools,.tabs,.foot,.pair{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+nav{justify-content:center;background:#1c323a;padding:9px;color:#fffdf8}nav button,.flat{background:none;border:0}nav button{font-size:13px;color:#e3e5e1}nav button.on{background:#fffdf8;color:#1c323a}
+header{border-bottom:1px solid var(--rule);margin:0 2%;padding:13px 0;justify-content:space-between}
+.logo{font:29px Mesa,Georgia;letter-spacing:-1.2px}.logo b,.rust{color:var(--rust)}
+main{max-width:1260px;margin:auto;padding:24px 3% 32px}
+h1,h2,h3,p{margin:0}h1,h2,h3,strong{font:400 36px/1.07 Mesa,Georgia}h1{font-size:44px;letter-spacing:-1.6px}h3{font-size:27px}strong{font-size:22px}
+small,.dim{font:13px/1.5 system-ui;color:#65655f}.cap{font:600 11px system-ui;text-transform:uppercase;letter-spacing:1.6px}
+.row,.foot{justify-content:space-between}.tabs{background:#e5dfd4;border-radius:10px;padding:4px;gap:2px}.tabs button{background:none;border:0;padding:9px 14px}.tabs .on{color:#174551;background:var(--paper);box-shadow:0 1px 4px #33221117}
+.tools{margin:17px 0}.tools input{flex:1;min-width:180px}.primary,.on{background:var(--teal);color:white;border-color:transparent}.primary{font-weight:550}
+.sheet{background:var(--paper);padding:clamp(18px,2.6vw,38px);border:1px solid var(--rule);border-radius:12px;min-width:0}
+.verse{white-space:pre-wrap;font:23px/1.42 Mesa,Georgia;margin:22px 0 28px;overflow-wrap:anywhere}
+.foot{border-top:1px solid var(--rule);padding-top:15px;margin-top:20px}
+.pair{gap:5px}.pair button{padding:8px 10px;font-size:13px}
+.sheet h2{margin:13px 0 6px}.sheet .primary{padding:12px 17px}
+.hero{position:relative;overflow:hidden;border-radius:14px;display:grid;grid-template-columns:45% 51%;gap:4%;align-items:center;padding:5%;isolation:isolate;color:#fffbed;background:#1c323a}
+.hero img,.cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}
+.hero:before,.cover:before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#102719cc,#172d1c20);z-index:-1}
+.hero h2{font-size:clamp(48px,6vw,86px);letter-spacing:-2px;margin:20px 0 8px;line-height:.94}.hero em{font:italic 25px Mesa;color:#ffedba}
+.hero .sheet{color:#242e37;box-shadow:5px 6px #e5decf,10px 12px #fffaf0da,0 14px 28px #15231550;border-radius:3px}
+.arrows{display:flex;gap:10px;margin-top:30px}.arrows button{border-radius:30px;background:#16231966;color:white;border-color:#fff9;font-size:20px;padding:8px 16px}
+.strip{display:flex;gap:7px;overflow:auto;padding:12px 0}.strip button{flex:auto;white-space:nowrap}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}.folder{border-radius:0 12px 12px 12px;background:var(--paper);margin-top:17px;position:relative;box-shadow:0 3px 7px #422d1712}
+.folder:before{content:"";position:absolute;top:-15px;width:42%;height:20px;border-radius:10px 12px 0 0;background:var(--color)}
+.cover{background:var(--color);position:relative;isolation:isolate;height:180px;display:flex;flex-direction:column;justify-content:end;overflow:hidden;padding:20px;color:white;border-radius:0 10px 0 0}.cover:before{background:linear-gradient(transparent,#101b20dc)}.cover h2{font-size:42px}
+.item{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;text-align:left;border:0;border-bottom:1px solid var(--rule);border-radius:0;background:transparent;padding:16px}
+.item span{display:grid;gap:4px}.selected{background:#dcebea;color:#174551;box-shadow:inset 3px 0 #235965}.item small{font-size:12px}
+.split{display:grid;grid-template-columns:minmax(230px,34%) 1fr;gap:18px}.list{background:var(--paper);border-radius:10px;overflow:auto;max-height:565px}
+.history{background:#1c323a;color:#fffdf8;padding:32px;border-radius:14px}.history h2{font-size:46px;margin:10px 0 25px}.history .grid{display:flex;overflow:auto;padding-bottom:13px;gap:0}.draft{flex:1;min-width:245px;border-top:1px solid #98b5b9;margin-top:12px;padding:26px 12px 0 0;position:relative}.draft:before{content:"";position:absolute;top:-7px;left:0;background:#ffdc92;border-radius:50%;width:12px;height:12px}
+.draft button{width:100%;height:100%;display:block;text-align:left;padding:20px;color:#242e37;border-radius:3px}.draft .verse{font-size:20px}.draft .selected{background:#fff0cc;box-shadow:inset 0 0 0 2px #e7aa5f}
+.book{padding:3% 5%;background:#405451 url(../assets/turner-temeraire.jpg) center/cover;border-radius:12px;display:grid;grid-template-columns:42% 58%}
+.book .sheet,.book .list{border:0;border-radius:3px;box-shadow:0 5px #e0d6c0,0 8px #f9f2df,0 13px 24px #25170966;padding:8%;max-height:none}
+.book .list{background:linear-gradient(90deg,#fffdf8 84%,#ebe3d3)}.book .sheet{background:linear-gradient(90deg,#ddd2bc,#fffdf8 9%);padding-left:12%}.book .item{padding:10px 0;border:0}.book .item strong{font-size:20px}.book h3{font-style:italic;margin-bottom:18px}
+.board{background:#ddd6c7;padding:20px;border-radius:12px;align-items:start}.column h3{padding:0 5px 12px}.note{padding:18px;text-align:left;display:block;width:100%;margin:9px 0 16px;border-radius:2px;box-shadow:0 3px 5px #3723101c;background:var(--color);border:0}.note:nth-child(even){transform:rotate(-1deg)}.note strong{display:block;font:32px Mano,cursive}.note p{font:19px Mesa;margin:8px 0 16px}.note.selected{outline:2px solid #235965}
+.group{background:var(--paper);border-radius:10px;overflow:hidden}.group summary{cursor:pointer;padding:13px 16px;background:#e7e1d6;font-weight:600}
+.line{display:grid;grid-template-columns:2fr 1fr 1fr 1fr auto;gap:12px;padding:14px;align-items:center;border-bottom:1px solid var(--rule)}
+.line button{text-align:left}.line .flat{padding:0}.line select{width:100%}
+dialog{background:#f2eee6;border:0;border-radius:14px;padding:18px;color:inherit;width:min(630px,96%);max-height:94dvh}dialog::backdrop{background:#14212ddb}dialog>.row{margin-bottom:12px}
+textarea{width:100%;font:23px/1.5 Mesa;margin:15px 0;min-height:260px}.compare{display:grid;grid-template-columns:1fr 1fr;gap:15px}.compare .verse{font-size:19px}
+mark{background:#f9e3b3;color:inherit}.hint{margin-top:16px;text-align:center;font:12px system-ui;color:#67635a}
+@media(max-width:800px){.grid{gap:9px}.board{padding:10px}.note{padding:10px}.sheet .foot{gap:12px}.hero{grid-template-columns:38% 58%;padding:4%}.cover h2{font-size:32px}.item{padding:12px}.line{grid-template-columns:2fr 1fr 1fr auto}.line .date{display:none}}
+@media(max-width:670px){
+nav{justify-content:start;overflow:auto;flex-wrap:nowrap;gap:2px}nav button{white-space:nowrap;padding:9px}header{margin:0 4%}.logo{font-size:25px}main{padding:15px 4%}h1{font-size:35px}.tabs button{font-size:13px;padding:8px}.tools{margin:12px 0}.tools input{flex-basis:100%}.tools select{flex:1;max-width:52%;font-size:13px;padding:10px 6px}.tools .primary{flex-basis:100%}.tools button{font-size:13px}
+.hero,.grid,.book,.split,.compare{grid-template-columns:1fr}.hero{gap:18px;padding:21px 18px 30px}.hero h2{font-size:46px;margin:12px 0}.hero em{font-size:21px}.arrows{margin-top:15px}.hero .sheet{padding:18px}.verse{font-size:21px;margin:16px 0}.sheet h2{font-size:30px}.foot{margin-top:14px}.cover{height:120px}.list{max-height:215px}.book{padding:15px 12px 24px;gap:12px}.book .list,.book .sheet{padding:19px;background:#fffdf8}.book .list{max-height:170px}.history{padding:18px}.history h2{font-size:36px}.draft{min-width:83%}.board{padding:18px}.note{padding:16px}.line{grid-template-columns:1fr auto;gap:8px}.line.head{display:none}.line .date{display:none}.line small{grid-column:1;grid-row:2}.line select{grid-column:2;grid-row:1}.line strong{font-size:20px}.line button:last-child{font-size:12px}.pair button{padding:9px}.item strong{font-size:21px}}
+</style>
+<nav aria-label="Cinco prototipos"></nav>
+<header><div class="logo">Mesa <i>de</i> Poesía<b>.</b></div><div class="dim">Taller　/　<b>Biblioteca</b></div></header>
+<main><div class="row"><h1>Biblioteca</h1><div class="tabs"><button id="special"></button><button id="plain"></button></div></div>
+<div class="tools"><input type="search" placeholder="Buscar un título o un verso entre versiones…" aria-label="Buscar en todas las versiones"><select id="filter" aria-label="Cuaderno"></select><select id="sort" aria-label="Orden"><option>Recientes</option><option>Título A–Z</option></select><button class="primary" data-act="new">＋ Nuevo poema</button></div>
+<div id="content"></div><p class="hint">Prototipo · Los cambios duran hasta que cierres o recargues esta página.</p></main>
+<dialog><div class="row"><b id="heading"></b><button data-act="close">Cerrar ×</button></div><div id="detail"></div></dialog>
+<script>
+const $=s=>document.querySelector(s), names=['Pradera','Cuadernos','Borradores','Antología','Pendientes'],plain=['Listado','Carpetas','Historial','Lectura','Tabla'],tags=['Costa','La casa','Montevideo'],states=['En borrador','En revisión','Terminados'],arts=['turner-temeraire','zimmermann-pradera','van-gogh-cipreses'];
+const poems=[
+['La orilla',0,1,'El río dobla el cielo|y lo guarda en un bote.|Un remo, al retirarse,|le devuelve la noche.','El río copia el cielo','El río parte el cielo','y lo lleva en un bote.'],
+['La mesa puesta',1,0,'Dejé tu vaso en la mesa.|El sol lo llenó despacio.|Ahora que cae la tarde|hay un verano en el vaso.','Tu vaso sigue en la mesa.','Olvidé tu vaso en la mesa.','El sol entró muy despacio.'],
+['Cordón',2,2,'Un ómnibus vacío|lleva la luz del día.|Nadie toca el timbre.|La luz sigue de largo.','Pasa un ómnibus solo','Un ómnibus sin gente','se lleva la mañana.'],
+['Bajamar',0,0,'Donde se fue el agua|quedó temblando el sol.|La arena todavía|recuerda su rumor.','Al retirarse el agua','Cuando se fue el agua','se quedó solo el sol.'],
+['El patio',1,1,'La sombra del limonero|sigue creciendo de noche.|Qué larga se hizo la casa|desde que nadie la corre.','La sombra de aquel árbol','La sombra del limón','crece aun de noche.'],
+['Rambla sur',2,0,'Cruzo la calle despacio.|El viento cruza primero.|Al otro lado me espera|con mi bufanda en el suelo.','Camino por la rambla.','Cruzo la calle sin prisa.','El aire llega primero.'],
+['Sal',0,2,'En el doblez de la carta|un grano de sal marina.|El mar llegó antes que vos|y todavía me escribe.','Dentro de tu carta','Entre las hojas dobladas','quedó la sal del mar.'],
+['Mudanza',1,2,'La casa quedó vacía.|Se oye mejor la lluvia.|No sé en qué caja puse|el ruido de tus pasos.','Ya no queda nada.','La casa se quedó sola.','La lluvia suena más fuerte.'],
+['Tristán Narvaja',2,1,'Por dos monedas compré|un mapa de otra ciudad.|Me perdí entre las páginas|a tres cuadras de casa.','Encontré en la feria','Compré por pocas monedas','un plano de París.']
+].map(([title,t,s,text,a,b,c],id)=>{let [first,second,...rest]=text.split('|');return {id,title,t,s,vs:[[a,c],[b,second,...rest],text.split('|')].map((lines,i)=>({text:lines.join('\n'),date:(14-id-(2-i)*2)+' dic',name:['Apunte','Segunda lectura','Última revisión'][i]}))}});
+const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+const norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+let mode=0,classic=false,p=poems[0],v=2,rows=poems.slice();
+const opts=(values,sel)=>values.map((x,i)=>'<option value="'+i+'" '+(i===sel?'selected':'')+'>'+esc(x)+'</option>').join('');
+$('#filter').innerHTML='<option value="">Todos los cuadernos</option>'+opts(tags,-1);
+$('nav').innerHTML=names.map((n,i)=>`<button data-act="mode" data-i="${i}">0${i+1}　${n}</button>`).join('');
+const btn=(act,label,cl='',id='')=>`<button class="${cl}" data-act="${act}" data-i="${id}">${label}</button>`;
+const first=q=>esc(q.vs.at(-1).text.split('\n')[0]);
+const match=q=>q.vs.findLastIndex(x=>norm(x.text+' '+x.name).includes(norm($('input').value.trim())));
+function pick(q){p=q;v=match(p);if(v<0)v=p.vs.length-1}
+const versions=()=>`<div class="pair">${p.vs.map((x,i)=>btn('version','V'+(i+1),i===v?'on':'',i)).join('')}${v?btn('compare','Comparar','flat'):''}</div>`;
+const edit=()=>btn('edit','Llevar V'+(v+1)+' al taller →','primary');
+const assign=q=>`<select aria-label="Cuaderno de ${esc(q.title)}" data-tag="${q.id}">${opts(tags,q.t)}</select>`;
+const status=q=>`<select aria-label="Estado de ${esc(q.title)}" data-state="${q.id}">${opts(states,q.s)}</select>`;
+function sheet(full=false){let x=p.vs[v];return `<div class="sheet"><div class="row"><span class="cap rust">${tags[p.t]}　/　V${v+1}</span><small>${x.date} · ${esc(x.name)}</small></div><h2>${esc(p.title)}</h2><p class="verse">${esc(x.text)}</p>${versions()}<div class="foot">${full?assign(p)+status(p):btn('detail','Organizar','flat')}${edit()}</div></div>`}
+const item=(q,act='pick',index=false)=>btn(act,`<span><strong>${esc(q.title)}</strong>${index?'':'<small>'+q.vs.length+' versiones · '+q.vs.at(-1).date+'</small>'}</span>${index?String(rows.indexOf(q)+1).padStart(2,'0'):'↗'}`,'item '+(p===q?'selected':''),q.id);
+const strip=()=>'<div class="strip">'+rows.map(q=>btn('pick',esc(q.title),q===p?'on':'',q.id)).join('')+'</div>';
+const arrows=()=>`<div class="arrows">${btn('prev','←')}${btn('next','→')}</div>`;
+function render(){
+[...$('nav').children].forEach((b,i)=>b.className=mode===i?'on':'');
+$('#special').textContent=names[mode];$('#plain').textContent=plain[mode];$('#special').className=classic?'':'on';$('#plain').className=classic?'on':'';
+const query=norm($('input').value.trim());rows=poems.filter(q=>(!$('#filter').value||q.t===+$('#filter').value)&&(norm(q.title).includes(query)||match(q)>=0));
+if($('#sort').selectedIndex)rows.sort((a,b)=>a.title.localeCompare(b.title,'es'));
+if(!rows.length){$('#content').innerHTML='<div class="sheet">No encontramos ese poema. '+btn('clear','Limpiar filtros')+'</div>';return}
+if(!rows.includes(p))pick(rows[0]);
+let html='';
+if(classic&&[0,4].includes(mode)){
+html='<div class="group"><div class="line head cap"><span>Poema</span><span>Versiones</span><span class="date">Modificado</span><span>'+(mode?'Estado':'Cuaderno')+'</span><span>Abrir</span></div>'+rows.map(q=>`<div class="line ${q===p?'selected':''}">${btn('read','<strong>'+esc(q.title)+'</strong>','flat',q.id)}<small>${q.vs.length} versiones</small><span class="date">${q.vs.at(-1).date}</span>${mode?status(q):assign(q)}${btn('read','Ver →','',q.id)}</div>`).join('')+'</div>';
+}else if(mode===0){
+html=`<div class="hero"><img src="../assets/zimmermann-pradera.jpg" alt=""><div><span class="cap">Poema ${rows.indexOf(p)+1} de ${rows.length}</span><h2>${esc(p.title)}</h2><em>${tags[p.t]} · ${p.vs.length} versiones</em>${arrows()}</div>${sheet()}</div>${strip()}`;
+}else if(mode===1){
+html='<div class="'+(classic?'group':'grid')+'">'+tags.map((tag,i)=>{let group=rows.filter(q=>q.t===i);if(!group.length)return '';let list=group.map(q=>item(q,'read')).join('');return classic?`<details open><summary>${tag} · ${group.length}</summary>${list}</details>`:`<div class="folder" style="--color:${['#995934','#4e6537','#395577'][i]}"><div class="cover"><img src="../assets/${arts[i]}.jpg" alt=""><h2>${tag}</h2><span>${group.length} poemas · ${group.reduce((n,q)=>n+q.vs.length,0)} versiones</span></div>${list}</div>`}).join('')+'</div>';
+}else if(mode===2){
+html=strip()+(classic?`<div class="split"><div class="list">${p.vs.map((x,i)=>btn('version','<span><strong>V'+(i+1)+' · '+esc(x.name)+'</strong><small>'+x.date+'</small></span>','item '+(i===v?'selected':''),i)).reverse().join('')}</div>${sheet()}</div>`:`<div class="history"><span class="cap">Historia del poema　 /　 ${p.vs.length} versiones</span><h2>${esc(p.title)}</h2><div class="grid">${p.vs.map((x,i)=>'<div class="draft">'+btn('version','<div class="row"><b>V'+(i+1)+'</b><small>'+x.date+'</small></div><p class="verse">'+esc(x.text)+'</p><small>'+esc(x.name)+'</small>',v===i?'selected':'',i)+'</div>').join('')}</div><div class="foot">${btn('detail','Organizar','flat')}${v?btn('compare','Comparar con V'+v,'flat'):''}${edit()}</div></div>`);
+}else if(mode===3){
+html=`<div class="${classic?'split':'book'}"><div class="list">${classic?'':'<h3>Índice</h3>'}${rows.map(q=>item(q,'pick',!classic)).join('')}</div>${sheet()}</div><div class="row">${btn('prev','← Anterior')}<small>${rows.indexOf(p)+1} / ${rows.length}</small>${btn('next','Siguiente →')}</div>`;
+}else{
+html='<div class="grid board">'+states.map((s,i)=>{const group=rows.filter(q=>q.s===i);return '<div class="column" style="--color:'+['#fff1c1','#f9e0d3','#e2eddc'][i]+'"><h3>'+s+' · '+group.length+'</h3>'+group.map(q=>btn('read','<strong>'+esc(q.title)+'</strong><p>'+first(q)+'</p><small>'+tags[q.t]+'　·　'+q.vs.length+' versiones ↗</small>','note '+(p===q?'selected':''),q.id)).join('')+'</div>'}).join('')+'</div>';
+}
+$('#content').innerHTML=html;
+if(mode===2&&!classic){const d=$('.draft .selected');if(d){const rail=d.closest('.grid');rail.scrollLeft=d.getBoundingClientRect().left-rail.getBoundingClientRect().left}}
+}
+function modal(title,html){$('#heading').textContent=title;$('#detail').innerHTML=html;if(!$('dialog').open)$('dialog').showModal()}
+const detail=()=>modal('Poema y versiones',sheet(true));
+function editor(fresh){
+modal('Taller　 /　 '+(fresh?'Nuevo poema':'Desde V'+(v+1)),`<form class="sheet"><input aria-label="Título" style="width:100%" required placeholder="Título" value="${fresh?'':esc(p.title)}" ${fresh?'':'readonly'}><textarea required aria-label="Poema" placeholder="Escribí tu primer verso…">${fresh?'':esc(p.vs[v].text)}</textarea><div class="row">${fresh?'<select aria-label="Cuaderno">'+opts(tags,0)+'</select>':'<small>La versión original se conserva.</small>'}<button class="primary">Guardar ${fresh?'poema':'como V'+(p.vs.length+1)}</button></div></form>`);
+$('form').onsubmit=e=>{e.preventDefault();let text=$('textarea').value.trim(),title=$('form input').value.trim();if(!text||!title)return;
+if(fresh)p={id:poems.length,title,t:+$('form select').value,s:0,vs:[]};else poems.splice(poems.indexOf(p),1);
+poems.unshift(p);p.vs.push({text,date:'Hoy',name:fresh?'Apunte':'Edición de V'+(v+1)});v=p.vs.length-1;$('input').value=$('#filter').value='';render();detail()}
+}
+$('#special').onclick=()=>{classic=false;render()};$('#plain').onclick=()=>{classic=true;render()};
+$('.tools input').oninput=()=>{pick(p);render()};$('#filter').onchange=$('#sort').onchange=render;
+document.addEventListener('change',e=>{const el=e.target;for(const key of ['tag','state'])if(el.dataset[key]!=null){const q=poems.find(q=>q.id===+el.dataset[key]);q[key==='tag'?'t':'s']=+el.value;if($('dialog').open)$('#filter').value='';render();if($('dialog').open)detail()}});
+document.addEventListener('click',e=>{
+let b=e.target.closest('[data-act]');if(!b)return;let a=b.dataset.act,i=+b.dataset.i;
+if(a==='close')return $('dialog').close();
+if(a==='mode')mode=i;
+if(a==='clear')$('input').value=$('#filter').value='';
+if(a==='pick'||a==='read'){const q=poems.find(q=>q.id===i);if(p!==q)pick(q)}
+if(a==='prev'||a==='next')pick(rows[(rows.indexOf(p)+(a==='next'?1:-1)+rows.length)%rows.length]);
+if(a==='version')v=i;
+if(a==='new'||a==='edit')return editor(a==='new');
+if(a==='compare')return modal(p.title,`<div class="sheet"><div class="compare">${[v-1,v].map(j=>'<div><b>V'+(j+1)+' · '+p.vs[j].date+'</b><p class="verse">'+p.vs[j].text.split('\n').map((l,k)=>p.vs[j===v?v-1:v].text.split('\n')[k]===l?esc(l):'<mark>'+esc(l)+'</mark>').join('\n')+'</p>'+btn('version','Elegir V'+(j+1),j===v?'on':'',j)+'</div>').join('')}</div></div>`);
+render();if(a==='read'||a==='detail'||$('dialog').open)detail();
+});
+render()
+</script></html>

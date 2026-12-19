@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "include": [
+    "/*"
+  ],
+  "exclude": [
+    "/taller/*",
+    "/assets/*",
+    "/vendor/*",
+    "/opendyslexic-0.92/*",
+    "/licenses/*",
+    "/*.css",
+    "/*.js",
+    "/*.ico",
+    "/*.png",
+    "/*.svg",
+    "/*.jpg",
+    "/*.jpeg",
+    "/*.webp",
+    "/*.woff2",
+    "/*.woff",
+    "/*.ttf",
+    "/*.webmanifest",
+    "/robots.txt",
+    "/THIRD-PARTY-LICENSES.md",
+    "/FLEXOKI-LICENSE.txt"
+  ]
+}

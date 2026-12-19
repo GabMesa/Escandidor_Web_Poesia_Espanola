@@ -424,7 +424,7 @@ document.getElementById('newPageBtn').addEventListener('click', () => {
 });
 
 onAdminAction(document.getElementById('resetPagesBtn'), async () => {
-  if (!canLeavePage() || !confirm('¿Restaurar el contenido inicial de /recursos, /formas-poeticas y /concursos-de-poesia?')) return;
+  if (!canLeavePage() || !confirm('¿Restaurar el contenido inicial de /recursos y /formas-poeticas?')) return;
   try {
     await api('/api/admin/pages/reset', { method: 'POST', body: '{}' });
     creatingNewPage = false;

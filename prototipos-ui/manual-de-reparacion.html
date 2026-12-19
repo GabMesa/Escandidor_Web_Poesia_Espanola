@@ -2,73 +2,76 @@
 <html lang="es">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Mesa de Poesía · Manual de taller (inspirado en The Poetry Home Repair Manual)</title>
+<title>Mesa de Poesía · Estudio y taller de verso</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet">
 <style>
 :root{
- --serif:'Iowan Old Style','Palatino Linotype',Palatino,Georgia,serif;
- --ui:system-ui,-apple-system,'Segoe UI',sans-serif;
- --mono:ui-monospace,'Cascadia Mono','Consolas',monospace;
- --poem-font:Georgia,'Times New Roman',serif;
+ --serif:'Newsreader','Iowan Old Style',Georgia,serif;
+ --ui:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;
+ --mono:'JetBrains Mono',ui-monospace,Consolas,monospace;
+ --poem-font:'Newsreader',Georgia,'Times New Roman',serif;
  --scale:1;
 }
 body{
- --desk:#efe8db;
- --desk-2:#e5dccb;
- --paper:#fbf8f1;
- --folio:#f5f0e4;
- --ink:#231d18;
- --muted:#6b6054;
- --line:#dad0be;
- --line-strong:#b8aa92;
- --accent:#ad4227;
- --accent-soft:#f5e5df;
- --on-accent:#fffaf5;
- --slate:#2c5673;
- --slate-soft:#e4edf3;
- --sage:#2f684a;
- --sage-soft:#e1efe6;
- --brass:#b4812d;
- --brass-soft:#f6edd9;
- --danger:#b03527;
- --danger-soft:#fae4e1;
- --shadow-sm:0 1px 2px rgba(42,31,20,.05),0 4px 14px rgba(42,31,20,.04);
- --shadow-md:0 2px 4px rgba(42,31,20,.06),0 14px 32px rgba(42,31,20,.07);
+ --desk:#f5f2eb;
+ --desk-2:#efeae0;
+ --paper:#ffffff;
+ --folio:#faf8f4;
+ --ink:#1b1815;
+ --muted:#746c62;
+ --line:rgba(27,24,21,.10);
+ --line-strong:rgba(27,24,21,.18);
+ --accent:#b2442a;
+ --accent-soft:rgba(178,68,42,.09);
+ --on-accent:#ffffff;
+ --slate:#275678;
+ --slate-soft:rgba(39,86,120,.10);
+ --sage:#226447;
+ --sage-soft:rgba(34,100,71,.10);
+ --brass:#9a7436;
+ --brass-soft:rgba(154,116,54,.10);
+ --danger:#b5382a;
+ --danger-soft:rgba(181,56,42,.10);
+ --shadow-sm:0 1px 2px rgba(27,24,21,.04),0 4px 14px rgba(27,24,21,.03);
+ --shadow-md:0 1px 3px rgba(27,24,21,.05),0 10px 28px rgba(27,24,21,.045);
 }
 body.dark{
- --desk:#161311;
- --desk-2:#201b17;
- --paper:#241f1b;
- --folio:#1d1916;
- --ink:#ece4d6;
- --muted:#aba092;
- --line:#3a322a;
- --line-strong:#574b3f;
- --accent:#e07b5a;
- --accent-soft:#3a231c;
- --on-accent:#1c120d;
- --slate:#7fb0cf;
- --slate-soft:#1d2e3a;
- --sage:#7bc09a;
- --sage-soft:#1c3226;
- --brass:#dfa552;
- --brass-soft:#352919;
- --danger:#ec8374;
- --danger-soft:#3d1f1c;
- --shadow-sm:0 1px 2px rgba(0,0,0,.25),0 6px 18px rgba(0,0,0,.2);
- --shadow-md:0 2px 6px rgba(0,0,0,.35),0 18px 40px rgba(0,0,0,.3);
+ --desk:#121110;
+ --desk-2:#221f1c;
+ --paper:#1a1816;
+ --folio:#151412;
+ --ink:#f1ede6;
+ --muted:#8f877d;
+ --line:rgba(255,248,236,.09);
+ --line-strong:rgba(255,248,236,.17);
+ --accent:#de7454;
+ --accent-soft:rgba(222,116,84,.15);
+ --on-accent:#1a110d;
+ --slate:#7ab2d6;
+ --slate-soft:rgba(122,178,214,.15);
+ --sage:#6ec498;
+ --sage-soft:rgba(110,196,152,.14);
+ --brass:#d4a559;
+ --brass-soft:rgba(212,165,89,.14);
+ --danger:#eb7f70;
+ --danger-soft:rgba(235,127,112,.15);
+ --shadow-sm:0 1px 2px rgba(0,0,0,.3),0 6px 16px rgba(0,0,0,.22);
+ --shadow-md:0 2px 6px rgba(0,0,0,.38),0 14px 32px rgba(0,0,0,.28);
 }
 body.tinted{
  --accent:var(--poem-tint);
- --accent-soft:color-mix(in srgb,var(--poem-tint) 14%,var(--paper));
- --desk:color-mix(in srgb,var(--poem-tint) 5%,var(--base-desk,#efe8db));
+ --accent-soft:color-mix(in srgb,var(--poem-tint) 11%,transparent);
+ --desk:color-mix(in srgb,var(--poem-tint) 3%,#f5f2eb);
 }
 body.dark.tinted{
- --desk:color-mix(in srgb,var(--poem-tint) 6%,#161311);
- --accent-soft:color-mix(in srgb,var(--poem-tint) 22%,var(--paper));
+ --desk:color-mix(in srgb,var(--poem-tint) 4%,#121110);
+ --accent-soft:color-mix(in srgb,var(--poem-tint) 18%,transparent);
 }
 *{box-sizing:border-box}
 html{background:var(--desk);scroll-behavior:smooth}
-body{margin:0;background:var(--desk);color:var(--ink);font:14px/1.55 var(--ui);transition:background .25s,color .25s}
+body{margin:0;background:var(--desk);color:var(--ink);font:14px/1.55 var(--ui);transition:background .25s,color .25s;-webkit-font-smoothing:antialiased}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
 a{color:inherit}
@@ -92,26 +95,27 @@ a{color:inherit}
 .pill.sage{background:var(--sage-soft);color:var(--sage)}
 .pill.slate{background:var(--slate-soft);color:var(--slate)}
 
-/* Hairline calibrated pica/meter rule (subtle bookbinder / craft motif) */
-.ruler-hairline{height:7px;background:repeating-linear-gradient(90deg,var(--line-strong) 0 1px,transparent 1px 12px),repeating-linear-gradient(90deg,var(--brass) 0 1px,transparent 1px 48px);background-size:100% 4px,100% 7px;background-position:bottom left,bottom left;background-repeat:repeat-x;border-bottom:1px solid var(--line);opacity:.7}
+/* Architectural precision scale hairline */
+.ruler-hairline{height:18px;background:repeating-linear-gradient(90deg,var(--line) 0 1px,transparent 1px 12px),repeating-linear-gradient(90deg,var(--line-strong) 0 1px,transparent 1px 60px),var(--folio);background-size:100% 3px,100% 6px,100% 100%;background-position:bottom left,bottom left,top left;background-repeat:repeat-x,repeat-x,no-repeat;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:center;font:500 9.5px/1 var(--mono);letter-spacing:.1em;color:var(--muted)}
+.ruler-hairline:after{content:'SÍLABAS · SINALEFAS · ACENTOS · MEDIDA'}
 
-/* Top bar */
+/* Clean studio top bar */
 .topbar{position:sticky;top:0;z-index:30;background:color-mix(in srgb,var(--paper) 94%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
 .topbar-inner{display:flex;align-items:center;gap:14px;padding:11px clamp(14px,3vw,32px);max-width:1600px;margin:auto}
-.brand{display:inline-flex;align-items:center;gap:10px;background:none;border:0;padding:0;text-align:left;text-decoration:none}
-.brand-mark{width:30px;height:30px;border-radius:6px;background:var(--accent);color:var(--on-accent);display:grid;place-items:center;flex:none;box-shadow:inset 0 0 0 1px rgba(255,255,255,.2)}
-.brand-mark svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-.brand-text b{display:block;font:600 18px/1.05 var(--serif);letter-spacing:-.02em}
-.brand-text small{display:block;font:italic 11.5px/1.2 var(--serif);color:var(--muted)}
+.brand{display:inline-flex;align-items:center;gap:10px;background:none;border:0;padding:0;text-align:left;text-decoration:none;color:var(--ink)}
+.brand-mark{width:28px;height:28px;border-radius:6px;background:var(--ink);color:var(--paper);display:grid;place-items:center;flex:none}
+.brand-mark svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.brand-text b{display:block;font:600 17px/1.05 var(--serif);letter-spacing:-.02em}
+.brand-text small{display:block;font:italic 11px/1.2 var(--serif);color:var(--muted)}
 .top-nav{display:flex;align-items:center;gap:4px;margin-left:12px}
 .top-nav button{background:none;border:0;border-radius:6px;padding:7px 12px;font:500 13px var(--ui);color:var(--muted)}
-.top-nav button:hover{color:var(--ink);background:var(--desk)}
-.top-nav button[aria-current=page]{color:var(--ink);background:var(--desk);font-weight:600;box-shadow:inset 0 -2px 0 var(--accent)}
+.top-nav button:hover{color:var(--ink);background:var(--desk-2)}
+.top-nav button[aria-current=page]{color:var(--ink);background:var(--desk-2);font-weight:600}
 .top-right{margin-left:auto;display:flex;align-items:center;gap:8px}
 .sync-pill{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);padding:5px 10px;border-radius:999px;background:var(--folio);border:1px solid var(--line)}
 .sync-pill i{width:7px;height:7px;border-radius:50%;background:var(--sage);display:block}
-.back-gallery{font-size:12px;color:var(--muted);text-decoration:none;padding:6px 10px;border-radius:6px;border:1px dashed var(--line-strong)}
-.back-gallery:hover{color:var(--ink);border-style:solid}
+.back-gallery{font-size:12px;color:var(--muted);text-decoration:none;padding:6px 10px;border-radius:6px;border:1px solid var(--line)}
+.back-gallery:hover{color:var(--ink);border-color:var(--line-strong)}
 
 /* ==================== LANDING (INICIO) ==================== */
 .landing{max-width:1180px;margin:0 auto;padding:0 clamp(16px,4vw,44px) 64px}
@@ -189,20 +193,20 @@ a{color:inherit}
 .workshop-shell.collapsed{grid-template-columns:64px minmax(0,1fr)}
 .sidebar{background:var(--folio);border-right:1px solid var(--line);padding:18px 12px;display:flex;flex-direction:column;gap:16px;min-width:0}
 .sb-head{display:flex;align-items:center;justify-content:space-between;padding:0 6px}
-.sb-head .eyebrow{font:600 10px var(--ui);letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin:0}
-.sb-nav{display:grid;gap:4px}
-.sb-nav button{display:flex;align-items:center;gap:10px;width:100%;border:1px solid transparent;background:transparent;border-radius:7px;padding:9px 10px;text-align:left;font:500 13.5px var(--ui);color:var(--muted);transition:background .15s,color .15s}
-.sb-nav button svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round;flex:none}
-.sb-nav button:hover{background:var(--desk);color:var(--ink)}
+.sb-head .eyebrow{font:600 10px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:0}
+.sb-nav{display:grid;gap:3px}
+.sb-nav button{display:flex;align-items:center;gap:10px;width:100%;border:1px solid transparent;background:transparent;border-radius:7px;padding:8px 10px;text-align:left;font:500 13.5px var(--ui);color:var(--muted);transition:background .15s,color .15s}
+.sb-nav button svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.sb-nav button:hover{background:var(--desk-2);color:var(--ink)}
 .sb-nav button.active{background:var(--paper);border-color:var(--line);color:var(--ink);font-weight:600;box-shadow:var(--shadow-sm)}
 .sb-nav button.active svg{color:var(--accent)}
-.sb-count{margin-left:auto;font:600 11px var(--mono);padding:1px 7px;border-radius:999px;background:var(--desk-2);color:var(--muted)}
+.sb-count{margin-left:auto;font:500 11px var(--mono);padding:1px 7px;border-radius:999px;background:var(--desk-2);color:var(--muted)}
 .sb-nav button.active .sb-count{background:var(--accent-soft);color:var(--accent)}
 .sb-resources{margin-top:auto;border-top:1px solid var(--line);padding-top:14px}
-.sb-resources summary{cursor:pointer;font:600 10.5px var(--ui);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);padding:4px 6px}
-.sb-links{display:grid;gap:4px;margin-top:8px}
+.sb-resources summary{cursor:pointer;font:600 10px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);padding:4px 6px}
+.sb-links{display:grid;gap:3px;margin-top:8px}
 .sb-links a{font-size:12.5px;color:var(--muted);text-decoration:none;padding:5px 8px;border-radius:5px}
-.sb-links a:hover{background:var(--desk);color:var(--accent)}
+.sb-links a:hover{background:var(--desk-2);color:var(--ink)}
 .workshop-shell.collapsed .sb-head .eyebrow,
 .workshop-shell.collapsed .sb-label,
 .workshop-shell.collapsed .sb-count,
@@ -248,11 +252,16 @@ a{color:inherit}
 .rhyme-chip:hover{border-color:var(--accent);background:var(--accent-soft);color:var(--accent)}
 
 /* Quick bar */
-.quick-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:6px 2px}
+.quick-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:4px 2px}
 .quick-left,.quick-right{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .q-group{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--muted)}
-.q-group select{border:1px solid var(--line-strong);background:var(--paper);border-radius:6px;padding:5px 9px;font-size:12.5px}
+.q-group select{border:1px solid var(--line-strong);background:var(--paper);color:var(--ink);border-radius:6px;padding:5px 9px;font-size:12.5px}
 .scale-val{font:600 11.5px var(--mono);min-width:38px;text-align:center;color:var(--ink)}
+.poem-textarea{width:100%;flex:1;min-height:360px;border:0;background:var(--paper);color:var(--ink);font-family:var(--poem-font);font-size:calc(18px * var(--scale));line-height:1.9;padding:20px 24px;resize:vertical}
+.sub-head{display:flex;justify-content:space-between;align-items:end;gap:14px;flex-wrap:wrap;padding-bottom:14px;border-bottom:1px solid var(--line)}
+.sub-head h1{font:normal 30px/1.1 var(--serif);margin:0}
+.sub-head p{margin:4px 0 0;font-size:13.5px;color:var(--muted)}
+.lib-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
 
 /* Two-page open manuscript workspace (Real UX: Escritura left, Analisis right) */
 .spread{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);gap:16px;align-items:stretch}
@@ -273,7 +282,7 @@ a{color:inherit}
 .mem-group select{border:1px solid var(--line);background:var(--paper);border-radius:5px;padding:4px 8px;font-size:12px;max-width:170px}
 .capture-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 16px;border-bottom:1px dotted var(--line)}
 .capture-status{font-size:11.5px;color:var(--muted);margin-left:auto}
-.poem-textarea{width:100%;flex:1;min-height:360px;border:0;background:linear-gradient(90deg,transparent 0 26px,color-mix(in srgb,var(--accent) 16%,transparent) 26px 27px,transparent 27px),var(--paper);color:var(--ink);font-family:var(--poem-font);font-size:calc(18px * var(--scale));line-height:1.95;padding:18px 20px 24px 40px;resize:vertical}
+.poem-textarea{width:100%;flex:1;min-height:360px;border:0;background:linear-gradient(90deg,transparent 0 26px,color-mix(in srgb,var(--accent) 22%,transparent) 26px 27px,transparent 27px),repeating-linear-gradient(180deg,transparent 0 34px,color-mix(in srgb,var(--line) 45%,transparent) 34px 35px),var(--paper);background-position:0 0,0 18px,0 0;color:var(--ink);font-family:var(--poem-font);font-size:calc(18px * var(--scale));line-height:35px;padding:18px 20px 24px 40px;resize:vertical}
 .poem-textarea:focus{outline:none}
 
 /* Analysis Pane (Right page of the craft manual) */
@@ -317,10 +326,7 @@ body.dark .rhyme-tag.rA{background:#1d3347;color:#8cc0eb}body.dark .rhyme-tag.rB
 .craft-note strong{color:var(--ink);font-weight:600}
 
 /* ==================== LIBRARY & CONTESTS & REMINDERS ==================== */
-.sub-head{display:flex;justify-content:space-between;align-items:end;gap:14px;flex-wrap:wrap;padding-bottom:14px;border-bottom:1px solid var(--line)}
-.sub-head h1{font:normal 32px/1.1 var(--serif);margin:0}
-.sub-head p{margin:4px 0 0;font-size:13.5px;color:var(--muted)}
-.lib-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+
 .poem-card{background:var(--paper);border:1px solid var(--line);border-top:4px solid var(--card-c,var(--accent));border-radius:9px;padding:18px;box-shadow:var(--shadow-sm);display:flex;flex-direction:column;gap:10px}
 .poem-card h3{font:600 18px var(--serif);margin:0}
 .poem-card pre{margin:0;font:italic 14px/1.6 var(--serif);color:var(--muted);white-space:pre-wrap;flex:1}
@@ -639,8 +645,8 @@ function renderLanding(){
 
   <section class="l-hero">
    <div>
-    <p class="section-tag">Sin IA · Gratis · Para escritores y estudiantes</p>
-    <h1>Tu poema,<br><em>en una mesa de oficio.</em></h1>
+    <p class="section-tag">Gratis · Para escritores y estudiantes</p>
+    <h1>Tu poema,<br><em>sobre el banco de trabajo.</em></h1>
     <p class="l-copy">Inspirada en la tradición de los manuales prácticos de poesía: un lugar sereno donde <strong>escribir, medir y reparar versos</strong> sin perder tu voz.</p>
     <p class="l-copy">Separá sílabas métricas, ajustá sinalefas y hemistiquios con un clic, compará acentos y rimas, guardá cada versión y prepará entregas y plicas para concursos.</p>
     <div class="l-actions">
@@ -717,7 +723,7 @@ function renderLanding(){
     <div><p class="section-tag">Antes de empezar</p><h2 style="font:normal 32px/1.1 var(--serif);margin:0">Lo que conviene saber.</h2></div>
     <div class="faq-list">
      <details open><summary>¿Necesito una cuenta para usar el Escandidor?</summary><p>No. Podés escribir, analizar y guardar tus poemas localmente desde el navegador. La cuenta solo es necesaria si querés sincronizar tu biblioteca y concursos entre dispositivos.</p></details>
-     <details><summary>¿Usa inteligencia artificial para escribir?</summary><p>No. Mesa de Poesía es un taller de escritura propia: analiza la fonética y la métrica de tus versos con reglas transparentes, sin generar poemas por vos.</p></details>
+     <details><summary>¿El análisis decide cómo tiene que ser mi poema?</summary><p>No. Mesa de Poesía muestra la medida, las sinalefas y los acentos con reglas transparentes para ayudarte a escuchar mejor cada verso; la decisión poética siempre es tuya.</p></details>
      <details><summary>¿Sirve para clases de literatura y talleres?</summary><p>Sí. Podés alternar entre vista visual y modo texto copiable, cargar formas poéticas clásicas y mostrar en vivo cómo cambia la medida al romper una sinalefa o mover un acento.</p></details>
     </div>
    </div>
@@ -853,7 +859,7 @@ function renderEditorView(){
  return `
   <section class="drawer-row" aria-label="Herramientas de configuración y consulta">
    <details class="craft-drawer" id="cfgDrawer" ${S.configOpen?'open':''}>
-    <summary><span class="d-left">${ic('ruler')}Configuración métrica</span><span class="d-hint">${FORMS[p.form]?.name||'Personalizada'} · ${p.pattern||'libre'} · ${p.rhymeMode}${ic('chev','chev')}</span></summary>
+    <summary><span class="d-left">${ic('ruler')}Escuadra y medida</span><span class="d-hint">${FORMS[p.form]?.name||'Personalizada'} · ${p.pattern||'libre'} · ${p.rhymeMode}${ic('chev','chev')}</span></summary>
     <div class="drawer-body">
      <div class="cfg-grid">
       <div class="cfg-field"><label for="cfgForm">Forma o estrofa</label><select id="cfgForm">${Object.entries(FORMS).map(([k,f])=>`<option value="${k}" ${p.form===k?'selected':''}>${f.name}</option>`).join('')}</select></div>
@@ -881,8 +887,7 @@ function renderEditorView(){
     <span class="q-group"><label for="viewSelect">Vista</label><select id="viewSelect"><option value="both" ${S.viewMode==='both'?'selected':''}>Escritura + análisis</option><option value="writing" ${S.viewMode==='writing'?'selected':''}>Solo escritura</option><option value="analysis" ${S.viewMode==='analysis'?'selected':''}>Solo análisis</option></select></span>
    </div>
    <div class="quick-right">
-    <span class="pill accent">${FORMS[p.form]?.name||'Medida libre'}</span>
-    <span class="pill">Sin IA · Escritura propia</span>
+    <span class="pill" style="background:var(--accent-soft);color:var(--accent)">${FORMS[p.form]?.name||'Medida libre'}</span>
    </div>
   </div>
 

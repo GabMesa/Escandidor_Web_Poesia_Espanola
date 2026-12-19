@@ -76,17 +76,21 @@ applicationState.runtime.syncImportedPoems = async (details,onProgress) => {
   await cloudSync.syncImportedVersions(details,progress=>{uploaded=progress.completed;onProgress(progress);});
   return {uploaded,pending:details.length-uploaded,error:uploaded<details.length?applicationState.sync.error?.message||'Sincronización pendiente.':''};
 };
-let lastBackgroundRefresh = 0;
-const refreshInBackground = () => {
-  if (applicationState.auth.user && applicationState.runtime.authInitialized && !document.hidden && Date.now()-lastBackgroundRefresh >= 25_000) {
-    lastBackgroundRefresh = Date.now();
-    synchronizePoems({force:false}).catch(() => {});
-  }
+let lastBackgroundRefresh = Date.now();
+const LONG_IDLE_REFRESH_MS = 6 * 60 * 60 * 1000;
+const refreshAfterIdleOrPending = () => {
+  if (!applicationState.auth.user || !applicationState.runtime.authInitialized || document.hidden) return;
+  const hasPending = cloudSync.pendingCount() > 0;
+  if (!hasPending && Date.now() - lastBackgroundRefresh < LONG_IDLE_REFRESH_MS) return;
+  lastBackgroundRefresh = Date.now();
+  synchronizePoems({ force: false }).catch(() => {});
 };
-window.addEventListener('online', () => {lastBackgroundRefresh=0;refreshInBackground();});
-window.addEventListener('focus', refreshInBackground);
-document.addEventListener('visibilitychange', refreshInBackground);
-window.setInterval(refreshInBackground, 30_000);
+window.addEventListener('online', () => {
+  if (!applicationState.auth.user || !applicationState.runtime.authInitialized) return;
+  lastBackgroundRefresh = Date.now();
+  synchronizePoems({ force: false }).catch(() => {});
+});
+document.addEventListener('visibilitychange', refreshAfterIdleOrPending);
 
 async function apiRequest(path, options = {}) {
   const response = await fetch(path, {
@@ -113,7 +117,6 @@ function renderUser(user) {
   accountIdentity.textContent = user ? user.username : '';
   adminLink?.classList.toggle('hidden', user?.role !== 'admin');
   if (loadDataFromServer) loadDataFromServer.disabled = !user;
-  if (user && user.id !== previousId) cloudSync.loadTrashPolicy();
 }
 
 function showSessionConflict(otherSessions) {
@@ -139,10 +142,13 @@ async function handleAuthState(payload) {
   const wasAnonymous = !applicationState.auth.user;
   const previousUserId = applicationState.auth.user?.id;
   renderUser(payload.user);
+  if (payload.user && typeof payload.sync?.autoCleanup === 'boolean') {
+    window.dispatchEvent(new CustomEvent('escandidor:trash-policy', { detail: { policy: { autoCleanup: payload.sync.autoCleanup } } }));
+  }
   if(new URLSearchParams(location.search).get('real')==='1'){
     if(!applicationState.runtime.authInitialized || previousUserId!==payload.user?.id){
       reportEditorLoading('library',payload.user?'Descargando tus poemas y versiones guardados en el servidor.':'Recuperando los poemas guardados en este navegador.');
-      if(payload.user) await cloudSync.loadFromServer();
+      if(payload.user) await cloudSync.loadFromServer({ syncStatus: payload.sync || null });
       reportEditorLoading('preferences',applicationState.sync.error?'No se pudo actualizar el servidor. Preparando la biblioteca local.':'Biblioteca recuperada. Preparando el editor y tus preferencias.');
       applicationState.runtime.authInitialized=true;
       window.dispatchEvent(new CustomEvent('escandidor:auth-ready'));
@@ -159,7 +165,7 @@ async function handleAuthState(payload) {
     if (localCount > 0) {
       offerLocalImport();
     } else {
-      cloudSync.loadFromServer();
+      cloudSync.loadFromServer({ syncStatus: payload.sync || null });
     }
   }
 }
@@ -238,20 +244,28 @@ window.addEventListener('escandidor:versions-compressed', (event) => {
   }
 });
 
+// A bulk delete emits one event per poem. Fetch the server's trash IDs once
+// after the batch, before the library can offer to restore any of its rows.
+let trashRefresh;
 window.addEventListener('escandidor:poem-deleted', (event) => {
   cloudSync.deleteSavedVersions(event.detail);
+  trashRefresh ??= Promise.resolve().then(() => {
+    trashRefresh = null;
+    return cloudSync.refreshTrash();
+  });
 });
+applicationState.runtime.waitForTrash = () => trashRefresh ?? cloudSync.whenIdle();
 
 window.addEventListener('escandidor:trash-auto-cleanup', event => cloudSync.setTrashAutoCleanup(event.detail.autoCleanup));
 
-window.addEventListener('escandidor:trash-emptied', () => {
-  cloudSync.emptyTrash();
-});
-
-window.addEventListener('escandidor:trash-restored', async (event) => {
-  await cloudSync.restoreTrashEntry(event.detail?.trashId);
-  await cloudSync.loadFromServer();
-});
+applicationState.runtime.emptyTrash = () => cloudSync.emptyTrash();
+applicationState.runtime.restoreTrash = async trashId => {
+  const result = await cloudSync.restoreTrashEntry(trashId);
+  if (!result?.poemId) throw Error('No se pudo restaurar el poema.');
+  await cloudSync.loadFromServer({force:true});
+  if (applicationState.sync.error) throw applicationState.sync.error;
+  return result;
+};
 
 loadDataFromServer?.addEventListener('click', async () => {
   loadDataFromServer.disabled = true;
@@ -313,34 +327,35 @@ closeOtherSessions.addEventListener('click', async () => {
   }
 });
 
-async function checkCurrentSession() {
-  if (!applicationState.auth.user || document.hidden) return;
-  try {
-    const payload = await apiRequest('/api/auth/me');
-    if (!payload.user) {
-      renderUser(null);
-      if (sessionConflictDialog.open) sessionConflictDialog.close();
-      openAuth('login');
-      authStatus.textContent = 'Esta sesión se cerró desde otro navegador. Inicia sesión de nuevo.';
-      return;
-    }
-    await handleAuthState(payload);
-  } catch {}
+async function loadInitialAuthState() {
+  if (window.parent !== window && new URLSearchParams(location.search).get('taller') === '1') {
+    try {
+      let pending = window.parent.__workshopBootstrap;
+      if (!pending) {
+        pending = await new Promise((resolve) => {
+          const onReady = () => { clearTimeout(timer); resolve(window.parent.__workshopBootstrap); };
+          const timer = setTimeout(() => { window.parent.removeEventListener('workshop:bootstrap-ready', onReady); resolve(null); }, 1500);
+          window.parent.addEventListener('workshop:bootstrap-ready', onReady, { once: true });
+        });
+      }
+      const bootstrap = await pending;
+      if (bootstrap && Object.prototype.hasOwnProperty.call(bootstrap, 'user')) return bootstrap;
+    } catch {}
+  }
+  return apiRequest('/api/auth/me');
 }
 
 const IS_DEMO_EMBED = window.parent !== window && new URLSearchParams(location.search).has('demo');
 
 if (!IS_DEMO_EMBED) {
   reportEditorLoading('session');
-  apiRequest('/api/auth/me')
+  loadInitialAuthState()
     .then(handleAuthState)
     .catch((error) => {
       reportEditorLoading('error',error.message||'No se pudo recuperar la biblioteca.');
       cloudSaveStatus.textContent = error.message || 'No se pudo cargar la biblioteca local.';
       cloudSaveStatus.classList.add('is-error');
     });
-
-  window.setInterval(checkCurrentSession, 60_000);
 }
 
 const authError = new URL(window.location.href).searchParams.get('auth_error');

@@ -97,7 +97,7 @@ import { COLOR_PICKER_PALETTE, COLOR_INTENSITIES, showPoemColorPicker } from './
   ];
   const clamp = n => Math.max(0, Math.min(1, n));
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-  const motion = () => (document.body.dataset.motion || (reduced.matches ? 'off' : 'on')) === 'on';
+  const motion = () => document.body.dataset.motion !== 'off';
   const offset = () => root === window ? 0 : root.getBoundingClientRect().top;
   const distance = () => story.offsetHeight - view.offsetHeight;
   let ready = false, previous = '', scheduled = false;
@@ -107,20 +107,19 @@ import { COLOR_PICKER_PALETTE, COLOR_INTENSITIES, showPoemColorPicker } from './
     const t = clamp((offset() - story.getBoundingClientRect().top) / distance());
     const step = limits.slice(1,-1).filter(v => v <= t).length;
     const progress = clamp((t-limits[step])/(limits[step+1]-limits[step]));
-    story.style.setProperty('--travel', t);
+    const moving = motion();
     // Quantized frames keep the ink strokes aligned to the pixel grid.
     const tick = Math.floor(t * 240);
     const line = Math.min(2, Math.floor(t * 3));
     const pen = (t * 3 - line) * 8;
-    const stroke = t * 80 * Math.PI;
+    const stroke = t * (reduced.matches ? 20 : 80) * Math.PI;
     // The notebook advances with the page even when motion is reduced.
     ink.forEach((row,i) => row.setAttribute('width',i < line ? 8 : i === line ? pen : 0));
-    const moving = motion();
     poet.style.setProperty('--stroke', (2 + pen + (moving ? Math.sin(stroke) : 0)) + 'px');
     poet.style.setProperty('--reach',1 + (2 + pen) / 13);
     poet.style.setProperty('--lift', (line * 2 - 2 - (moving ? Math.abs(Math.cos(stroke)) : 0)) + 'px');
     poet.style.setProperty('--nod', moving && tick%16 >= 8 ? '1px' : '0px');
-    poet.style.setProperty('--angle', (moving ? 19 * Math.sin(stroke) : 0)+'deg');
+    poet.style.setProperty('--angle', (moving ? (reduced.matches ? 5 : 19) * Math.sin(stroke) : 0)+'deg');
     poet.style.setProperty('--wind', moving && tick%12 >= 6 ? '-1px' : '0px');
     if (step !== current) {
       current = step;
@@ -130,7 +129,7 @@ import { COLOR_PICKER_PALETTE, COLOR_INTENSITIES, showPoemColorPicker } from './
       author.hidden = step !== 0;
       action.hidden = step !== 1 && step !== 3 && step !== 4;
       go.hidden = !action.hidden;
-      go.href = ['/taller/?view=editor&focus=1','','/taller/','','','/taller/?view=library','/taller/?view=contests','/taller/'][step] || '/taller/';
+      go.href = ['/taller/?view=editor','','/taller/','','','/taller/?view=library','/taller/?view=contests','/taller/'][step] || '/taller/';
       go.textContent = (['Empezar a escribir','','Probar con mi verso','','','Abrir la biblioteca','Ver mis concursos','Abrir el taller'][step])+'  →';
       sample.hidden = step < 5;
       frame.hidden = !sample.hidden;
@@ -198,7 +197,8 @@ import { COLOR_PICKER_PALETTE, COLOR_INTENSITIES, showPoemColorPicker } from './
     if (!paper || frame.hidden) { holder.style.height = "";return; }
     const natural = Math.ceil(paper.getBoundingClientRect().height)+2;
     const mobile = matchMedia('(max-width:680px) and (min-height:481px)').matches;
-    const room = mobile ? view.clientHeight*.73 - story.querySelector('.meadow-copy').offsetHeight - 30 : view.clientHeight*.73;
+    const available=story.querySelector('.meadow-layout').clientHeight;
+    const room = mobile ? available - story.querySelector('.meadow-copy').offsetHeight - 30 : available;
     const scale = Math.min(1,Math.max(.4,room/natural));
     frame.style.height = natural+'px';
     frame.style.transform = 'scale('+scale+')';
@@ -225,7 +225,7 @@ import { COLOR_PICKER_PALETTE, COLOR_INTENSITIES, showPoemColorPicker } from './
   frame.addEventListener('load',connect);
   steps.forEach((button,i) => button.onclick = () => {
     const top = story.getBoundingClientRect().top - offset() + distance()*stops[i];
-    root.scrollBy({top,behavior:motion() ? 'smooth' : 'instant'});
+    root.scrollBy({top,behavior:motion() && !reduced.matches ? 'smooth' : 'instant'});
   });
   root.addEventListener('scroll',schedule,{passive:true});
   window.addEventListener('resize',() => { fit();schedule(); });
@@ -234,3 +234,13 @@ import { COLOR_PICKER_PALETTE, COLOR_INTENSITIES, showPoemColorPicker } from './
   connect();
   render();
 })();
+
+const menuButton=document.querySelector('.home-menu');
+if(menuButton){
+  const closeMenu=()=>menuButton.setAttribute('aria-expanded','false');
+  menuButton.onclick=()=>menuButton.setAttribute('aria-expanded',String(menuButton.getAttribute('aria-expanded')!=='true'));
+  document.addEventListener('click',e=>{if(!menuButton.contains(e.target)&&(!e.target.closest('#home-links')||e.target.closest('a')))closeMenu()});
+  document.addEventListener('keydown',e=>{
+    if(e.key==='Escape'&&menuButton.getAttribute('aria-expanded')==='true'){closeMenu();menuButton.focus()}
+  });
+}

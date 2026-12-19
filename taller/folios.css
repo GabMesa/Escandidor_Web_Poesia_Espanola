@@ -1,6 +1,6 @@
 .folios{
-#stage{container-type:inline-size;touch-action:pan-y;position:relative;max-width:1040px;margin:auto}
-#scene{height:43cqw;position:relative}
+#stage{container-type:inline-size;touch-action:pan-y;position:relative;margin:auto}
+#scene{position:relative}
 .vol{--w:26cqw;--h:34cqw;--d:1.6cqw;position:absolute;inset:0;margin:auto;width:var(--w);height:var(--h);transform-style:preserve-3d;cursor:pointer;transform:perspective(116cqw) translate3d(calc(var(--side)*29cqw),0,calc(var(--dist)*-21cqw)) rotateY(calc(var(--side)*-38deg - 5deg)) rotateX(4deg);transition:transform .7s cubic-bezier(.21,.8,.28,1);color:#fff0c7}
 .vol[data-kind="1"]{--w:32cqw;--h:25cqw;--d:1cqw}
 .vol>*{position:absolute;inset:0;pointer-events:none}
@@ -44,7 +44,11 @@
   isolation:isolate;position:relative;color:#fffbed;margin:14px 0;
   & .painting{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 
-  & #stage{max-width:min(1100px,112vh);overflow:clip}
+  & #stage{overflow:clip}
+  @media(min-width:761px){
+    /* The scene uses 44% of the stage width. Leave room for the header and navigation. */
+    & #stage{max-width:clamp(112vh,calc((100dvh - 230px) / .44),160vh)}
+  }
   & #scene{height:44cqw}
   & .vol{--cloth:#204450;z-index:calc(5 - var(--dist))}
   & .vol[data-variant="1"]{--cloth:#783d38}
@@ -92,6 +96,7 @@
 .folio-order{display:grid;grid-template-columns:1fr auto auto;gap:6px;margin:6px 0;align-items:center}
 #library-folio-form input[hidden]{display:none}
 @media(max-width:760px){
+  .folios #stage{max-width:112vh}
 
   .folios .folio-tools{gap:6px}
   .folios button,.folios select{padding:8px 10px;font-size:13px}

@@ -159,7 +159,7 @@
  & .phone-index{display:block}
  & .sheet-actions{display:grid;background:var(--paper);z-index:3;border-radius:14px;box-shadow:0 6px 22px #201a1626}
  & .sheet-actions button{display:flex;align-items:center;gap:12px;min-height:46px}
- & .sheet-actions [data-lib=sheet-delete]{color:#903e30}
+ & .sheet-actions [data-lib=sheet-delete][data-trash=true]{color:#903e30}
  & .sheet-actions svg{flex:none}
  & .reading-steps :is([data-lib=folio-step],span){grid-area:2/2;align-self:end;justify-self:center;background:var(--paper);height:44px;display:grid;place-items:center;z-index:4}
  & .reading-steps [data-lib=folio-step]{width:44px;justify-self:start;border-radius:12px 0 0 12px}
@@ -203,12 +203,56 @@
    }
  }
 }
-#modal :is(.sheet-history,.sheet-delete){display:grid;gap:12px;overflow-wrap:anywhere}
-#modal :is(.sheet-history,.sheet-delete) h3{font:26px "Mesa Serif",Georgia;margin:0}
-#modal .sheet-history button{display:grid;gap:5px;text-align:left;padding:14px;white-space:normal}
-#modal .sheet-history button[aria-pressed=true]{border-color:var(--action);background:var(--surface-2)}
-#modal .sheet-history small{color:var(--muted)}
-#modal .sheet-history span{font:18px/1.4 "Mesa Serif",Georgia;white-space:pre-line;max-height:4.2em;overflow:hidden}
+#modal[open]:has(.sheet-history){
+ display:flex;flex-direction:column;overflow:hidden;box-sizing:border-box;
+ width:min(840px,calc(100vw - 32px));max-height:min(88dvh,720px);padding:20px 22px
+}
+#modal:has(.sheet-history) .dialog-head{margin:0 0 10px;align-items:center;flex:none}
+#modal:has(.sheet-history) .eyebrow{display:none}
+#modal:has(.sheet-history) .dialog-head h2{font:normal 28px/1.1 "Mesa Serif",Georgia;margin:0}
+#modal .sheet-history{display:flex;flex-direction:column;gap:12px;min-height:0;flex:1;overflow:hidden}
+#modal .sheet-history .history-title{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex:none}
+#modal .sheet-history .history-title h3{font:500 22px/1.2 "Mesa Serif",Georgia;margin:0;overflow-wrap:anywhere}
+#modal .sheet-history .history-title span{font-size:13px;color:var(--muted);white-space:nowrap}
+#modal .sheet-history .history-split{display:grid;grid-template-columns:minmax(220px,280px) minmax(0,1fr);gap:14px;min-height:0;flex:1;overflow:hidden}
+#modal .sheet-history .history-list{display:flex;flex-direction:column;gap:8px;overflow:auto;overscroll-behavior:contain;padding:2px 4px 2px 2px;scrollbar-width:thin}
+#modal .sheet-history .history-item{display:grid;gap:4px;text-align:left;padding:11px 12px;white-space:normal;border:1px solid var(--line);border-radius:11px;background:var(--surface);color:var(--text);cursor:pointer;box-shadow:none}
+#modal .sheet-history .history-item:hover{background:var(--surface-2)}
+#modal .sheet-history .history-item[aria-selected=true]{border-color:var(--action);background:color-mix(in srgb,var(--action) 10%,var(--surface));box-shadow:inset 3px 0 0 var(--action)}
+#modal .sheet-history .history-item-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#modal .sheet-history .history-item-head strong{font-size:14px;overflow-wrap:anywhere}
+#modal .sheet-history .history-tag{font:600 11px/1.2 system-ui;font-style:normal;padding:3px 7px;border-radius:999px;background:var(--surface-2);color:var(--muted);white-space:nowrap}
+#modal .sheet-history .history-tag.current{background:color-mix(in srgb,var(--action) 16%,var(--surface));color:var(--action)}
+#modal .sheet-history .history-item small{font-size:12px;color:var(--muted)}
+#modal .sheet-history .history-snippet{font:14px/1.35 "Mesa Serif",Georgia;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#modal .sheet-history .history-preview{display:flex;flex-direction:column;min-height:0;border:1px solid var(--line);border-radius:14px;background:var(--surface-2);overflow:hidden}
+#modal .sheet-history .history-preview-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;padding:12px 16px;border-bottom:1px solid var(--line);background:var(--surface);flex:none}
+#modal .sheet-history .history-preview-head strong{display:block;font-size:15px}
+#modal .sheet-history .history-preview-head small{display:block;font-size:12px;color:var(--muted);margin-top:2px}
+#modal .sheet-history .history-badge{font:600 11px/1.2 system-ui;padding:4px 9px;border-radius:999px;white-space:nowrap;flex:none}
+#modal .sheet-history .history-badge.current{background:color-mix(in srgb,var(--action) 16%,var(--surface));color:var(--action)}
+#modal .sheet-history .history-badge.preview{background:var(--surface-2);color:var(--muted);border:1px solid var(--line)}
+#modal .sheet-history .history-preview-paper{flex:1;min-height:180px;overflow:auto;overscroll-behavior:contain;padding:20px 22px;font:20px/1.55 "Mesa Serif",Georgia;color:var(--text);scrollbar-width:thin}
+#modal .sheet-history .history-preview-paper .verse{min-height:1.5em;overflow-wrap:anywhere}
+#modal .sheet-history .history-preview-paper blockquote{margin:0 0 1em;padding-left:14px;border-left:2px solid var(--line);font-style:italic;color:var(--muted);white-space:pre-line}
+#modal .sheet-history .history-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding-top:10px;border-top:1px solid var(--line);flex:none}
+#modal .sheet-history .history-foot .hint{margin:0;font-size:12px;flex:1;min-width:180px}
+#modal .sheet-history .history-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#modal .sheet-history .history-actions button{min-height:42px;padding:8px 14px;font-size:14px}
+#modal .sheet-history .history-actions button:disabled{opacity:.65;cursor:default}
+@media(max-width:760px){
+ #modal[open]:has(.sheet-history){width:100%!important;max-width:100%;margin:auto 0 0;padding:14px 14px max(16px,env(safe-area-inset-bottom));border-radius:18px 18px 0 0;max-height:92dvh}
+ #modal .sheet-history .history-split{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);gap:10px}
+ #modal .sheet-history .history-list{flex-direction:row;overflow-x:auto;overflow-y:hidden;padding:2px 2px 4px;scrollbar-width:thin}
+ #modal .sheet-history .history-item{flex:0 0 auto;min-width:168px;max-width:240px;padding:8px 10px}
+ #modal .sheet-history .history-snippet{display:none}
+ #modal .sheet-history .history-preview-paper{min-height:150px;padding:14px 16px;font-size:18px}
+ #modal .sheet-history .history-foot{flex-direction:column;align-items:stretch;gap:8px}
+ #modal .sheet-history .history-actions{display:grid;grid-template-columns:1fr 1fr}
+ #modal .sheet-history .history-actions [data-lib=folio-version]{grid-column:1/-1}
+}
+#modal .sheet-delete{display:grid;gap:12px;overflow-wrap:anywhere}
+#modal .sheet-delete h3{font:26px "Mesa Serif",Georgia;margin:0}
 #modal .sheet-delete [data-lib=sheet-trash]{color:#a4332b}
 
 /* Keep the index actions outside the scrolling list. */
@@ -505,14 +549,14 @@
  & .table-status .create-folder{margin-right:auto;font-weight:600;white-space:nowrap}
  & .poem-tools{display:flex;gap:8px;margin-top:10px}
  & .poem-tools button{display:flex;align-items:center;justify-content:center;gap:6px;flex:auto;font-size:14px;padding:6px;min-height:44px;background:transparent;box-shadow:none}
- & .poem-tools [data-lib=sheet-delete]{color:var(--destructive,#ab493d)}
+ & .poem-tools :is([data-lib=sheet-delete],[data-lib=delete-one]){color:var(--destructive,#ab493d)}
 }
 @media(max-width:520px){
  #main .catalog-table .folder-tools{display:grid;grid-template-columns:1fr 1fr}
  #main .catalog-table .table-status:has(.create-folder) button{padding-inline:3px;font-size:12px}
 }
 
-:root[data-theme="dark"] #main .catalog-table .poem-tools [data-lib=sheet-delete],
+:root[data-theme="dark"] #main .catalog-table .poem-tools :is([data-lib=sheet-delete],[data-lib=delete-one]),
 :root[data-theme="dark"] #modal .sheet-delete [data-lib=sheet-trash]{color:#ffaaa2}
 #library-move-form .sheet-targets label span:not(.folio-mini){min-width:0}
 #library-move-form label.check{min-height:42px;display:flex;align-items:center;gap:8px}
@@ -615,10 +659,29 @@
  #modal[open]:has(.table-transfer,.sheet-delete){width:100%;max-width:100%;margin:auto 0 0;padding:16px 16px max(14px,env(safe-area-inset-bottom));border-radius:20px 20px 0 0}
 }
 
-#main .catalog-table .related-folders{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:6px 0}
-#main .catalog-table .related-folders button{display:flex;gap:8px;align-items:center;font-size:14px;min-height:44px;padding:6px 10px;overflow-wrap:anywhere;max-width:100%;background:var(--surface-2);color:var(--text);border-radius:10px;box-shadow:none}
-.related-folders .folio-mini{zoom:.65}
-#main .catalog-table .shared-note{font-size:13px;line-height:1.4;color:var(--muted);margin:10px 0}
+#main .catalog-table .folio-membership{display:grid;gap:10px;margin:8px 0 4px}
+#main .catalog-table .folio-bucket{display:grid;gap:6px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--surface-2)}
+#main .catalog-table .folio-bucket[data-bucket=out]{background:transparent;border-style:dashed}
+#main .catalog-table .folio-bucket>small{font:600 11px/1.2 system-ui;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+#main .catalog-table .folio-chips{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+#main .catalog-table .folio-empty{margin:2px 0;font-size:13px;color:var(--muted)}
+#main .catalog-table .folio-chip{display:inline-flex;gap:8px;align-items:center;font-size:14px;min-height:42px;padding:5px 10px 5px 7px;overflow-wrap:anywhere;max-width:100%;border-radius:10px;box-shadow:none;transition:background-color .15s,border-color .15s,opacity .15s}
+#main .catalog-table .folio-chip.in-folio{background:var(--surface);color:var(--text);border:1px solid color-mix(in srgb,var(--action) 42%,var(--line))}
+#main .catalog-table .folio-chip.in-folio.current-folio{border-color:var(--action);box-shadow:0 0 0 1px color-mix(in srgb,var(--action) 25%,transparent)}
+#main .catalog-table .folio-chip.in-folio:hover{border-color:var(--destructive,#ab493d);background:color-mix(in srgb,var(--destructive,#ab493d) 7%,var(--surface))}
+#main .catalog-table .folio-chip.out-folio{background:transparent;color:var(--muted);border:1px dashed var(--line)}
+#main .catalog-table .folio-chip.out-folio:hover{color:var(--text);border-style:solid;border-color:var(--action);background:var(--surface-2)}
+#main .catalog-table .folio-chip.add-folio{background:none;border:1px dashed var(--line);color:var(--action);padding-inline:12px;font-weight:500}
+#main .catalog-table .folio-chip.add-folio:hover{background:var(--surface-2);border-style:solid;border-color:var(--action)}
+#main .catalog-table .folio-chip .chip-name{text-align:left;line-height:1.2}
+#main .catalog-table .folio-chip .chip-mark{font:600 13px/1 system-ui;color:var(--action);margin-left:2px}
+#main .catalog-table .folio-chip.in-folio:hover .chip-mark{color:var(--destructive,#ab493d)}
+#main .catalog-table .folio-chip.out-folio .chip-mark{color:var(--muted)}
+#main .catalog-table .folio-chip.out-folio:hover .chip-mark{color:var(--action)}
+.folio-chip .folio-mini{zoom:.65}
+.folio-chip.out-folio .folio-mini{opacity:.72}
+.folio-chip.out-folio:hover .folio-mini{opacity:1}
+#main .catalog-table .shared-note{font-size:12px;line-height:1.4;color:var(--muted);margin:0}
 #modal .sheet-delete .trash-everywhere{color:#a4332b}
 :root[data-theme="dark"] #modal .sheet-delete .trash-everywhere{color:#ffaaa2}
 

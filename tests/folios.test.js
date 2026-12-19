@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {folioList,imageSource,validFolios,rekeyFolioPoems,restorePoemLinks} from '../taller/folio-model.js';
+import {folioList,imageSource,validFolios,rekeyFolioPoems,restorePoemLinks,splitPoemFolios,togglePoemFolio} from '../taller/folio-model.js';
 import {updateTagEverywhere} from '../taller/tag-library.js';
 
 const prefs=()=>({background:'field',items:[{id:'tag:costa',kind:'classic',variant:1,image:'river',order:['b','a']}]});
@@ -215,4 +215,25 @@ test('Los concursos conservan su versión fija al restaurar una versión o la ob
   restorePoemLinks(data,'poem:1',to,[],[{from:2,to:4}]);
   assert.deepEqual(selections,[{poemId:to,versionId:'cloud-'+to.slice(5)+'-4'},{poemId:to,versionId:'latest'}]);
  }
+});
+
+test('La vista de tabla separa folios activos y disponibles y alterna pertenencia sin borrar el poema',()=>{
+ const poem={id:'poem:1',tags:['costa','nocturnos']};
+ const groups=folioList(['costa','nocturnos','viajes'],[poem],prefs());
+ const split=splitPoemFolios(groups,poem);
+ assert.deepEqual(split.inFolios.map(f=>f.tag),['costa','nocturnos']);
+ assert.deepEqual(split.outFolios.map(f=>f.tag),['viajes']);
+
+ const data={localTags:{'poem:1':['costa','nocturnos']}};
+ const added=togglePoemFolio(data,poem,'viajes');
+ assert.equal(added.added,true);
+ assert.deepEqual(data.localTags['poem:1'],['costa','nocturnos','viajes']);
+
+ const removed=togglePoemFolio(data,poem,'costa');
+ assert.equal(removed.added,false);
+ assert.deepEqual(data.localTags['poem:1'],['nocturnos','viajes']);
+
+ togglePoemFolio(data,poem,'nocturnos');
+ togglePoemFolio(data,poem,'viajes');
+ assert.deepEqual(data.localTags['poem:1'],[]);
 });

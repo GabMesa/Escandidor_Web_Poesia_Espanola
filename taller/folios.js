@@ -112,15 +112,21 @@ export function createFolios({state,persist,render,showDialog,toast,chosen,selec
   });
   function sheetActions(p){
     if(!p)return '';
+    const sendsToTrash=!current.tag&&!p.tags.length;
+    const removeShort=sendsToTrash?'Papelera':'Quitar';
+    const removeLabel=current.tag?`Quitar de «${current.name}»`:p.tags.length?'Quitar de folios':'Enviar a la papelera';
+    const removePath=sendsToTrash
+      ?'M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7'
+      :'M3 7V4h6l2 3h10v13H3v-5 M14 13h6';
     const commands=[
-      ['sheet-history','Historial','Historial de versiones','M3 4v6h6 M3 10a9 9 0 1 1 2 8 M12 7v5l4 2'],
-      ['open-version','Taller','Llevar al taller','M14 5l5 5 M4 20l5-1L21 7a2 2 0 0 0-5-5L4 14z M13 21h8'],
-      ['folio-move','Mover','Mover o copiar','M3 7V4h6l2 3h10v13H3v-5 M2 12h12m-4-4 4 4-4 4'],
-      ['sheet-delete','Borrar','Borrar poema','M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7']
+      ['sheet-history','Historial','Historial de versiones','M3 4v6h6 M3 10a9 9 0 1 1 2 8 M12 7v5l4 2',false],
+      ['open-version','Taller','Llevar al taller','M14 5l5 5 M4 20l5-1L21 7a2 2 0 0 0-5-5L4 14z M13 21h8',false],
+      ['folio-move','Mover','Mover o copiar','M3 7V4h6l2 3h10v13H3v-5 M2 12h12m-4-4 4 4-4 4',false],
+      ['sheet-delete',removeShort,removeLabel,removePath,sendsToTrash]
     ];
     return `<div class="sheet-actions" role="group" aria-label="Acciones del poema">
       <div class="sheet-caption"><small>${h(current.name)}</small><strong>${h(p.title)}</strong></div>
-      ${commands.map(([action,short,label,path])=>`<button data-lib="${action}" aria-label="${label}" title="${label}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${path}"/></svg><span>${short}</span><span>${label}</span></button>`).join('')}
+      ${commands.map(([action,short,label,path,danger])=>`<button data-lib="${action}"${danger?' data-trash="true"':''} aria-label="${h(label)}" title="${h(label)}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${path}"/></svg><span>${h(short)}</span><span>${h(label)}</span></button>`).join('')}
     </div>`;
   }
   function sheetColor(p){
@@ -654,9 +660,12 @@ export function createFolios({state,persist,render,showDialog,toast,chosen,selec
     }
     if(a==='version'){
       const poem=current.rows.find(p=>p.id===page);
-      if(!poem?.versions.some(v=>v.id===value))return;
+      const chosenVersion=poem?.versions.find(v=>v.id===value);
+      if(!chosenVersion)return;
       document.querySelector('#modal').close();
-      selectVersion(poem,value);leaf=0;render();remember();return;
+      selectVersion(poem,value);leaf=0;render();remember();
+      toast('Mostrando «'+(chosenVersion.label||`Versión ${chosenVersion.versionNumber||1}`)+'» en tus folios.');
+      return;
     }
     if(a==='loose'){
       const loose=groups.find(f=>f.id==='none');

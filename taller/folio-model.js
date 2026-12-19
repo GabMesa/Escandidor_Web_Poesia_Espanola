@@ -122,6 +122,22 @@ export function renameFolio(data,old,next){
 }
 
 // A partial restore must not roll back organization done since the deletion.
+export function splitPoemFolios(groups,poem){
+  const custom=(groups||[]).filter(f=>f.tag);
+  const tags=new Set(poem?.tags||[]);
+  return {
+    inFolios:custom.filter(f=>tags.has(f.tag)),
+    outFolios:custom.filter(f=>!tags.has(f.tag))
+  };
+}
+export function togglePoemFolio(data,poem,tag){
+  if(!poem||!tag)return {added:false,tags:[]};
+  const current=data.localTags[poem.id]??poem.tags??[];
+  const present=current.includes(tag);
+  const next=present?current.filter(t=>t!==tag):[...current,tag];
+  data.localTags[poem.id]=next;
+  return {added:!present,tags:next};
+}
 export function restorePoemLinks(data,from,to,fallbackTags=[],restoredVersions=[]){
   if(!to)return;
   if(from?.startsWith('poem:')&&to.startsWith('poem:')){

@@ -1,9 +1,42 @@
 import {validFolios} from '../../../taller/folio-model.js';
-import {jsonResponse,errorResponse,requireUser} from '../../_lib/helpers.js';
+import {jsonResponse,errorResponse,requireUser,getSessionUser,parseCookies,publicUser,SESSION_COOKIE_NAME} from '../../_lib/helpers.js';
+import {buildSyncStatus,syncRevisionQueries} from '../../_lib/sync-revision.js';
 import {visualPreferences} from '../../../visual-preferences.js';
 const reply=(data,status=200)=>jsonResponse(data,{status,headers:{'Cache-Control':'no-store','Vary':'Cookie'}});
 const contestFields=['id','name','organizer','country','deadline','deadlineTime','timezone','resultsDate','resultsNote','resultsUrl','sourceUrl','originalUrl','status','delivery','rules','maxPoems','maxVerses','minTotal','maxTotal','selections','snapshots','profile','reminders','agendaEnabled','reviewed','lastPrepared','verseCounting','plicaRequired','aiPlacement','attachments','coverRequirements','provenance','extraction','extractedAt','pdfRead','aiRequirement','minPoemVerses'];
+async function loadWorkshopData(db,userId){
+ const [contests,tags,assignments,prefs]=await db.batch([
+  db.prepare('SELECT data_json FROM contests WHERE user_id=?').bind(userId),
+  db.prepare('SELECT name,color FROM poem_tags WHERE user_id=?').bind(userId),
+  db.prepare('SELECT poem_key,tag_name FROM poem_tag_assignments WHERE user_id=?').bind(userId),
+  db.prepare('SELECT data_json FROM workshop_preferences WHERE user_id=?').bind(userId)
+ ]);
+ const localTags={};for(const row of assignments.results)(localTags[row.poem_key]??=[]).push(row.tag_name);
+ return {schemaVersion:1,poems:[],contests:contests.results.map(r=>JSON.parse(r.data_json)),tagCatalog:tags.results.map(r=>r.name),tagColors:Object.fromEntries(tags.results.map(r=>[r.name,r.color])),localTags,preferences:JSON.parse(prefs.results[0]?.data_json||'{}')};
+}
 export async function onRequestGet({request,env}){
+ const url=new URL(request.url);
+ const bootstrap=url.searchParams.get('bootstrap')==='1';
+ if(bootstrap){
+  const user=await getSessionUser(request,env);
+  if(!user)return reply({ok:true,user:null,otherSessions:0});
+  const db=env.escandidor_db,token=parseCookies(request)[SESSION_COOKIE_NAME]||'';
+  const [others,rev,libRev,trashSettings,expiredTrash]=await db.batch([
+   db.prepare("SELECT COUNT(*) AS count FROM sessions WHERE user_id=? AND token<>? AND expires_at>datetime('now')").bind(user.id,token),
+   db.prepare('SELECT revision FROM workshop_revisions WHERE user_id=?').bind(user.id),
+   ...syncRevisionQueries(db,user.id)
+  ]);
+  const revision=rev.results[0]?.revision??0;
+  const knownParam=url.searchParams.get('revision');
+  const uidParam=url.searchParams.get('uid');
+  const knownRevision=knownParam!==null&&/^\d+$/.test(knownParam)?Number(knownParam):null;
+  const unchanged=knownRevision!==null&&knownRevision===revision&&(uidParam===null||uidParam===String(user.id));
+  const sync=buildSyncStatus(user.id,libRev.results[0],trashSettings.results[0],expiredTrash.results[0]);
+  const otherSessions=Number(others.results[0]?.count)||0;
+  if(unchanged)return reply({ok:true,user:publicUser(user),otherSessions,revision,unchanged:true,sync});
+  const data=await loadWorkshopData(db,user.id);
+  return reply({ok:true,user:publicUser(user),otherSessions,revision,unchanged:false,data,sync});
+ }
  const {user,error}=await requireUser(request,env);if(error)return error;
  const db=env.escandidor_db;
  const [rev,contests,tags,assignments,prefs]=await db.batch([

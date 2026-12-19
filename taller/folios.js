@@ -1,4 +1,5 @@
 import {openSheetTransfer} from './sheet-transfer.js';
+import {applicationState} from '../application-state.js';
 import {fingerprint,formatPoem} from './poem-format.js';
 import {enableIndexDrag,moveSection} from './index-drag.js';
 import {layoutControls,applyLayout,pageCount} from './page-design.js';
@@ -47,8 +48,16 @@ export function createFolios({state,persist,render,showDialog,toast,chosen,selec
     if(focused)document.querySelector('[data-lib=folio-motion]').focus({preventScroll:true});
   }
   const prefs=()=>state.data.preferences.folios||{background:'field',items:[]};
+  const bookmarkKey=()=>`escandador.folioBookmarks.v1:${applicationState.runtime.workshopPersistence?.user?.id||'guest'}`;
+  function readBookmarks(){
+    try{const raw=JSON.parse(localStorage.getItem(bookmarkKey())||'{}');return raw&&typeof raw==='object'?raw:{};}catch{return {};}
+  }
+  function writeBookmarks(map){
+    try{localStorage.setItem(bookmarkKey(),JSON.stringify(map));}catch{}
+  }
   function bookmark(f){
-    const id=prefs().items.find(item=>item.id===f.id)?.bookmark;
+    const local=readBookmarks()[f.id]?.bookmark;
+    const id=local??prefs().items.find(item=>item.id===f.id)?.bookmark;
     return f.rows.find(p=>p.id===id);
   }
   function save(f,order){
@@ -59,13 +68,14 @@ export function createFolios({state,persist,render,showDialog,toast,chosen,selec
   }
   function remember(){
     if(!page)return;
-    const item=prefs().items.find(f=>f.id===current.id);
-    if(item?.bookmark===page&&(item.leaf||0)===leaf)return;
-    Object.assign(save(current),{bookmark:page,leaf});
-    persist();
+    const map=readBookmarks(),entry=map[current.id];
+    if(entry?.bookmark===page&&(entry.leaf||0)===leaf)return;
+    map[current.id]={bookmark:page,leaf};
+    writeBookmarks(map);
   }
   function resumeLeaf(){
-    return prefs().items.find(f=>f.id===current.id)?.leaf||0;
+    const local=readBookmarks()[current.id]?.leaf;
+    return local??prefs().items.find(f=>f.id===current.id)?.leaf??0;
   }
   function cover(f,side,slot=side){
     const i=type(f),creating=f===createCover;
@@ -523,7 +533,7 @@ export function createFolios({state,persist,render,showDialog,toast,chosen,selec
     slot.style.setProperty('--reading-size',current.size+'px');
     slot.style.setProperty('--reading-font',font==='sans'?'system-ui':font==='classic'?'Georgia':'"Mesa Serif",Georgia');
     document.querySelector('#reading-size').textContent=current.size+' px';
-    paginate();save(current).leaf=page?leaf:resumeLeaf();persist();
+    paginate();save(current);if(page)remember();persist();
     document.fonts.ready.then(paginate);
   }
   function switchFolio(f){

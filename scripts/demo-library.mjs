@@ -11,7 +11,7 @@ createServer((req,res)=>{
     res.setHeader('Content-Type','application/json');
     return res.end(JSON.stringify({ok:true,count:0,supporter:false}));
   }
-  if(req.method==='GET'&&path==='/api/auth/me'){
+  if(req.method==='GET'&&(path==='/api/auth/me'||(path==='/api/workshop'&&new URL(req.url,'http://localhost').searchParams.get('bootstrap')==='1'))){
     res.setHeader('Content-Type','application/json');
     return res.end(JSON.stringify({ok:true,demo:true,user:null,otherSessions:0}));
   }

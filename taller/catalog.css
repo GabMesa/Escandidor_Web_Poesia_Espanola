@@ -17,8 +17,10 @@
 .catalog-filters>div{padding:8px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .catalog-filters .filters{margin:0}
 .catalog-history{border-top:1px solid var(--line)}
-#main .library-poem-preview{font:20px/1.5 "Mesa Serif",Georgia,serif;background:var(--surface-2);border:0}
-#main .library-poem-preview .verse{min-height:1.5em}
+#main .catalog-head .library-classic-switch{min-height:42px;padding:6px 13px;border-radius:10px;font-size:13px;background:var(--surface);border:1px solid var(--line);color:var(--muted)}
+#main .catalog-head .library-classic-switch:hover{color:var(--text);background:var(--surface-2)}
+#main[data-library-ui="new"] .library-poem-preview{font:20px/1.5 "Mesa Serif",Georgia,serif;background:var(--surface-2);border:0}
+#main[data-library-ui="new"] .library-poem-preview .verse{min-height:1.5em}
 #main .format-picker{max-width:760px;margin:24px auto}
 #main .format-picker input{width:100%;margin:12px 0}
 #main .format-picker button{display:flex;align-items:center;width:100%;gap:14px;padding:15px 10px;border:0;border-bottom:1px solid var(--line);background:transparent;border-radius:0}
@@ -39,6 +41,7 @@
  #main .catalog-menu .catalog-links{display:block}
  #main .catalog-head{gap:6px;margin-bottom:14px}
  #main .catalog-head h1{font-size:29px}
+ #main .catalog-head .library-classic-switch{display:none}
  #main .catalog-head nav{order:4;width:100%;margin-top:6px}
  #main .catalog-head nav button{flex:1;padding:5px;font-size:13px}
  .catalog-menu summary{padding:6px 11px}
@@ -83,7 +86,7 @@
  #main .folios #scene{width:min(210%,142dvh);left:50%;translate:-50% 0;height:min(94cqw,63dvh)}
  #main .folios #folio-nav{margin:4px auto 22px}
  #main .folios #folio-nav #folio-picker{width:min(200px,calc(100vw - 166px));max-width:none;font-weight:500}
- #main .library-toolbar #poem-search::placeholder{font-size:13px}
+ #main[data-library-ui="new"] .library-toolbar #poem-search::placeholder{font-size:13px}
  #main .catalog-head nav button{font-weight:500}
  #main .catalog-menu>div{z-index:2}
  #main .catalog-head .catalog-menu:first-of-type summary{font-weight:500}
@@ -102,8 +105,8 @@
  body:has(#workshop-save-status[data-state=error]) [data-lib=folio-tools]::after{content:"";position:absolute;right:4px;top:4px;width:8px;height:8px;background:#b73320;border-radius:50%}
  #main .folio-layout aside.reader-panel.expanded .reading-options{top:50px;bottom:auto}
  #main .folio-layout aside.reader-panel.expanded .reading-options{width:min(320px,100%);padding:12px;gap:5px;box-shadow:0 10px 44px #1e241e44}
- #main .library-toolbar #poem-search{min-width:0;width:50%;font-size:14px}
- #main .library-toolbar .catalog-filters summary{font-size:13px;padding:10px 4px}
+ #main[data-library-ui="new"] .library-toolbar #poem-search{min-width:0;width:50%;font-size:14px}
+ #main[data-library-ui="new"] .library-toolbar .catalog-filters summary{font-size:13px;padding:10px 4px}
  #main .poem-table :is(th,td):is(:nth-child(2),:nth-child(6)){display:none}
  #main .poem-table .tag-row{display:none}
  #main .poem-table .library-row-title{font-size:18px}

@@ -705,6 +705,43 @@ test('persists every poem version and user configuration in D1', { timeout: 45_0
     const compressedTrash=await jsonRequest(baseUrl,'/api/trash',{cookie:firstCookie});assert.ok(compressedTrash.payload.compressedVersions.some(v=>v.poemId===compressionId&&v.clientId==='compression-1'));
     assert.equal((await jsonRequest(baseUrl,`/api/poems/${compressionId}`,{method:'DELETE',cookie:firstCookie})).response.status,200);
 
+    // Bootstrap endpoint consolidates auth, workshop and sync-status into 1 request.
+    const guestBootstrap = await jsonRequest(baseUrl, '/api/workshop?bootstrap=1');
+    assert.equal(guestBootstrap.response.status, 200);
+    assert.equal(guestBootstrap.payload.user, null);
+    const fullBootstrap = await jsonRequest(baseUrl, '/api/workshop?bootstrap=1', { cookie: firstCookie });
+    assert.equal(fullBootstrap.response.status, 200, JSON.stringify(fullBootstrap.payload));
+    assert.equal(fullBootstrap.payload.user.username, 'primera');
+    assert.equal(fullBootstrap.payload.unchanged, false);
+    assert.ok(fullBootstrap.payload.data && typeof fullBootstrap.payload.revision === 'number');
+    assert.ok(typeof fullBootstrap.payload.sync?.revision === 'string');
+    const cachedBootstrap = await jsonRequest(
+      baseUrl,
+      `/api/workshop?bootstrap=1&revision=${fullBootstrap.payload.revision}&uid=${fullBootstrap.payload.user.id}`,
+      { cookie: firstCookie },
+    );
+    assert.equal(cachedBootstrap.response.status, 200);
+    assert.equal(cachedBootstrap.payload.unchanged, true);
+    assert.equal(cachedBootstrap.payload.data, undefined);
+
+    // autoCompress:true folds server compression into the save request itself.
+    const autoCompCreate = await jsonRequest(baseUrl, '/api/poems', {
+      method: 'POST',
+      cookie: firstCookie,
+      body: { title: 'AutoComp', content: 'Uno', autoCompress: true, sync: { id: 'ac-1', kind: 'manual', versionNumber: 1 } },
+    });
+    assert.equal(autoCompCreate.response.status, 201, JSON.stringify(autoCompCreate.payload));
+    assert.equal(autoCompCreate.payload.autoCompressed, true);
+    const autoCompId = autoCompCreate.payload.poem.id;
+    const autoCompPut = await jsonRequest(baseUrl, `/api/poems/${autoCompId}`, {
+      method: 'PUT',
+      cookie: firstCookie,
+      body: { title: 'AutoComp', content: 'Dos', autoCompress: true, sync: { id: 'ac-2', kind: 'manual', versionNumber: 2 } },
+    });
+    assert.equal(autoCompPut.response.status, 200, JSON.stringify(autoCompPut.payload));
+    assert.equal(autoCompPut.payload.autoCompressed, true);
+    assert.equal((await jsonRequest(baseUrl, `/api/poems/${autoCompId}`, { method: 'DELETE', cookie: firstCookie })).response.status, 200);
+
   } finally {
     if (server) stopProcess(server);
   }

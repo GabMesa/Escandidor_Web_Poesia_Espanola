@@ -2,7 +2,7 @@ import { poemValidationError,poemTitleKey } from '../../../poem-policy.js';
 import {existingPoemTitle,canonicalPoemId} from '../../_lib/poem-identity.js';
 import {onRequestPut} from './[id].js';
 import { versionSyncMetadata } from '../../_lib/version-sync.js';
-import {compressedAliases,compressedVersionConflict} from '../../_lib/poem-compression.js';
+import {compressedAliases,compressedVersionConflict,compressServerPoem} from '../../_lib/poem-compression.js';
 import {
   jsonResponse, errorResponse, safeJson, requireUser, serializePoem, normalizeFontFamily,
 } from '../../_lib/helpers.js';
@@ -128,11 +128,22 @@ export async function onRequestPost(context) {
   ]);
   const poem=await env.escandidor_db.prepare('SELECT id FROM poems WHERE user_id=? AND title_key=?').bind(user.id,titleKey).first();
 
+  let autoCompressed = false;
+  if (body.autoCompress === true) {
+    const countRow = await env.escandidor_db.prepare('SELECT COUNT(*) AS count FROM poem_versions WHERE poem_id=?').bind(poem.id).first();
+    if (Number(countRow?.count) > 1) {
+      const compression = await compressServerPoem(env.escandidor_db, user.id, poem.id);
+      autoCompressed = !compression.more;
+    } else {
+      autoCompressed = true;
+    }
+  }
+
   const row = await env.escandidor_db
     .prepare('SELECT * FROM current_poems WHERE id = ?')
     .bind(poem.id)
     .first();
 
   const saved=await env.escandidor_db.prepare('SELECT version FROM poem_versions WHERE poem_id=? AND client_id=?').bind(poem.id,clientId).first();
-  return jsonResponse({ ok: true, poem: serializePoem(row),syncedVersion:saved.version }, { status: 201 });
+  return jsonResponse({ ok: true, poem: serializePoem(row),syncedVersion:saved.version,...(autoCompressed ? { autoCompressed: true } : {}) }, { status: 201 });
 }

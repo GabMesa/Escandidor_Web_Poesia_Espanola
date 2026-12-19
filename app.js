@@ -3739,13 +3739,14 @@ function buildCurrentSnapshot() {
   };
 }
 
-function dispatchPoemSaved(poemKey, title, version, previousTitle = '') {
+function dispatchPoemSaved(poemKey, title, version, previousTitle = '', compressedVersionIds = []) {
   window.dispatchEvent(new CustomEvent('escandidor:poem-saved', {
     detail: {
       poemKey,
       title,
       previousTitle,
-      version: structuredClone(version)
+      version: structuredClone(version),
+      ...(compressedVersionIds.length ? { compressedVersionIds } : {}),
     }
   }));
 }
@@ -4073,9 +4074,12 @@ function saveCurrentPoemVersion(options = {}) {
   if (notify) {
     showToast('Poema guardado.', 'success');
   }
-  dispatchPoemSaved(poemKey, title, nextVersion, previousTitle !== title ? previousTitle : '');
+  const compressedVersionIds = compression.removed.map((version) => String(version.id));
+  dispatchPoemSaved(poemKey, title, nextVersion, previousTitle !== title ? previousTitle : '', compressedVersionIds);
   for (const removed of compression.removed) selectedVersionIds.delete(makeVersionSelectionKey(poemKey, String(removed.id)));
-  dispatchVersionsCompressed(poemKey, title, compression);
+  const syncHandlesAutoCompress = state.autoCompressVersions === true
+    && (new URLSearchParams(location.search).get('taller') !== '1' || applicationState.runtime.compressionPreferenceReady === true);
+  if (!syncHandlesAutoCompress) dispatchVersionsCompressed(poemKey, title, compression);
   return true;
 }
 

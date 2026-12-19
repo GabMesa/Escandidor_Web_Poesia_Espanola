@@ -224,6 +224,7 @@ export function createLibrary({state,allPoems,persist,showDialog,toast,command,o
     return `<header class="catalog-head">
       <h1>Biblioteca</h1>
       <nav aria-label="Vistas de biblioteca">${views.map(([id,name,path])=>`<button data-lib="tab" data-tab="${id}" aria-pressed="${ui.tab===id}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${path}"/></svg>${name}</button>`).join('')}</nav>
+      <button type="button" class="library-classic-switch" data-action="switch-library-ui" data-library-ui="classic" title="Volver a la Biblioteca clásica">Vista clásica</button>
       <details class="catalog-menu"><summary>＋ Nuevo</summary><div>
         <button data-action="new-poem">Nuevo poema</button>
         <button data-lib="folio-new">Nuevo folio</button>
@@ -234,6 +235,7 @@ export function createLibrary({state,allPoems,persist,showDialog,toast,command,o
         <button data-action="manage-tags">Gestionar folios</button>
         <button data-lib="settings">Preferencias</button>
         <button data-lib="tab" data-tab="trash">Papelera · ${trash.length}</button>
+        <button type="button" data-action="switch-library-ui" data-library-ui="classic">Volver a la biblioteca clásica</button>
         <button class="catalog-links" data-lib="resources">Comunidad y recursos</button>
       </div></details>
     </header>`+
@@ -620,5 +622,5 @@ ui.tab==='folios'?folios.html():ui.tab==='trash'?renderTrash(trash):
       list.onscroll=()=>{if(list.isConnected){ui.tableScroll=list.scrollTop;ui.tableLeft=list.scrollLeft}};
     }
   }
-  return {mount,renderHtml,click,change,submit,importFile:importer.open};
+  return {mount,close:()=>folios.close(),renderHtml,click,change,submit,importFile:importer.open};
 }

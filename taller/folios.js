@@ -179,6 +179,7 @@ export function createFolios({state,persist,render,showDialog,toast,chosen,selec
           <div class="options-label">Folio</div>
           ${p?btn('read',menuIcon('index')+'Volver al índice'):
             `${last?btn('resume-page','Retomar «'+h(last.title)+'»','','class="primary"'):''}<button class="${last?'':'primary'}" data-action="new-poem">${menuIcon('add')}Nuevo poema</button>`}
+          ${!p&&rows.length?btn('transfer',menuIcon('book')+(current.id==='all'?'Agregar a folio':'Mover poemas')):''}
           ${rows.length?btn('order',menuIcon('order')+'Secciones y orden'):''}
           ${btn('inspect',menuIcon('table')+'Ver en tabla')}
           ${!p&&rows.length?`<button data-lib="prepare-folio">${menuIcon('book')}Preparar poemario</button>`:''}
@@ -304,15 +305,52 @@ export function createFolios({state,persist,render,showDialog,toast,chosen,selec
     else delete state.data.localTags[poem.id];
     return false;
   }
+  function transferIndex(){
+    const targets=groups.filter(f=>f.tag&&f.id!==current.id);
+    const verb=current.id==='all'?'Agregar':'Mover';
+    showDialog(verb+' poemas a otro folio',`<form id="library-move-form" class="index-transfer" data-source="${h(current.id)}">
+      <label><input type="checkbox" name="all">Seleccionar todos (${current.rows.length})</label>
+      <div class="transfer-list">${current.rows.map(p=>`<label><input type="checkbox" name="poem" value="${h(p.id)}">${h(p.title)}</label>`).join('')}</div>
+      <label>Folio de destino<select name="target" required>
+        ${targets.length?'<option value="">Elegí un folio</option>':''}
+        ${targets.map(f=>option(f.tag,f.name,'')).join('')}
+        <option value="" data-new>＋ Crear folio</option>
+      </select></label>
+      <label>Nombre del nuevo folio<input type="text" name="create" maxlength="60" required></label>
+      <output aria-live="polite"></output>
+      <button class="primary" type="submit"></button>
+    </form>`);
+    const form=document.querySelector('#library-move-form');
+    const {all,target,create}=form.elements;
+    const boxes=[...form.querySelectorAll('[name=poem]')];
+    const submit=form.querySelector('[type=submit]');
+    function update(event){
+      if(event?.target===all)boxes.forEach(box=>box.checked=all.checked);
+      const n=boxes.filter(box=>box.checked).length;
+      all.checked=n===boxes.length;
+      all.indeterminate=n>0&&!all.checked;
+      const fresh=target.selectedOptions[0].hasAttribute('data-new');
+      target.required=!fresh;
+      create.disabled=create.parentElement.hidden=!fresh;
+      submit.disabled=!n;
+      submit.textContent=verb+' '+n+(n===1?' poema':' poemas');
+    }
+    form.onchange=update;
+    update();
+  }
   function placeSheet(form,values,copy=false){
-    const poem=groups.find(f=>f.id==='all').rows.find(p=>p.id===form.dataset.page);
-    const origin=values.get('origin');
-    const memberships=state.data.localTags[poem?.id]??poem?.tags??[];
-    if(!poem||(!values.has('keep')&&memberships.length&&!memberships.includes(origin))){
+    const batch=form.hasAttribute('data-source');
+    const ids=new Set(batch?values.getAll('poem'):[form.dataset.page]);
+    const source=batch?current:groups.find(f=>f.id==='all');
+    const poems=source.rows.filter(p=>ids.has(p.id));
+    const origin=batch?current.tag:values.get('origin');
+    const memberships=p=>state.data.localTags[p.id]??p.tags??[];
+    const stale=p=>!values.has('keep')&&memberships(p).length&&!memberships(p).includes(origin);
+    if(!poems.length||ids.size!==poems.length||(batch&&form.dataset.source!==current.id)||
+      (source.id!=='all'||!batch)&&poems.some(stale)){
       document.querySelector('#modal').close();toast('Volvé a abrir la hoja para moverla.');return;
     }
-    const targets=values.getAll('target').filter(t=>(state.data.tagCatalog.includes(t)||groups.some(f=>f.tag===t))&&!memberships.includes(t));
-    const tags=[...memberships.filter(t=>values.has('keep')||t!==origin),...targets];
+    const targets=values.getAll('target').filter(t=>t&&(state.data.tagCatalog.includes(t)||groups.some(f=>f.tag===t))&&(batch||!memberships(poems[0]).includes(t)));
     const name=normalizeTag(values.get('create')||'');
     const error=message=>{form.querySelector('output').textContent=message};
     if(!name&&!targets.length)return error('Elegí un destino.');
@@ -324,13 +362,21 @@ export function createFolios({state,persist,render,showDialog,toast,chosen,selec
     state.data.tagColors={...previous.tagColors};
     if(name){
       createTag(state.data,name,groups.find(f=>f.id==='all').rows,'#3d7164');
-      tags.push(name);
     }
-    state.data.localTags[poem.id]=tags;
+    const destinations=name?[...targets,name]:targets;
+    for(const p of poems){
+      const retained=memberships(p).filter(t=>values.has('keep')||t!==origin);
+      state.data.localTags[p.id]=[...new Set([...retained,...destinations])];
+    }
     if(!persist()){Object.assign(state.data,previous);return error('No se pudo guardar la hoja.')}
     const next=name||targets[0];
     if(copy)return next;
     document.querySelector('#modal').close();
+    if(batch){
+      leaf=0;render();
+      toast(`${poems.length} ${poems.length===1?'poema':'poemas'} en «${next}».`);
+      return;
+    }
     if(ui.tab==='poems'){
       ui.detail=false;ui.detailFolio=null;
       ui.revealGroup='tag:'+next;
@@ -657,6 +703,7 @@ export function createFolios({state,persist,render,showDialog,toast,chosen,selec
       if(index>=-1&&index<current.rows.length)turn(current.rows[index]?.id||'',Number(value),null,Number(value)<0?Infinity:0);
       return;
     }
+    if(a==='transfer')return transferIndex();
     if(a==='move')return moveSheet();
     if(a==='remove-here'){
       const source=groups.find(f=>f.id===value);

@@ -306,35 +306,32 @@ export function createFolios({state,persist,render,showDialog,toast,chosen,selec
     return false;
   }
   function transferIndex(){
-    const targets=groups.filter(f=>f.tag&&f.id!==current.id);
     const verb=current.id==='all'?'Agregar':'Mover';
-    showDialog(verb+' poemas a otro folio',`<form id="library-move-form" class="index-transfer" data-source="${h(current.id)}">
+    showDialog(verb+' poemas a otro folio',`<div class="index-transfer">
       <label><input type="checkbox" name="all">Seleccionar todos (${current.rows.length})</label>
       <div class="transfer-list">${current.rows.map(p=>`<label><input type="checkbox" name="poem" value="${h(p.id)}">${h(p.title)}</label>`).join('')}</div>
-      <label>Folio de destino<select name="target" required>
-        ${targets.length?'<option value="">Elegí un folio</option>':''}
-        ${targets.map(f=>option(f.tag,f.name,'')).join('')}
-        <option value="" data-new>＋ Crear folio</option>
-      </select></label>
-      <label>Nombre del nuevo folio<input type="text" name="create" maxlength="60" required></label>
-      <output aria-live="polite"></output>
-      <button class="primary" type="submit"></button>
-    </form>`);
-    const form=document.querySelector('#library-move-form');
-    const {all,target,create}=form.elements;
+      <button class="primary" type="button"></button>
+    </div>`);
+    const form=document.querySelector('#modal .index-transfer');
+    const all=form.querySelector('[name=all]');
     const boxes=[...form.querySelectorAll('[name=poem]')];
-    const submit=form.querySelector('[type=submit]');
+    const submit=form.querySelector('button');
     function update(event){
       if(event?.target===all)boxes.forEach(box=>box.checked=all.checked);
       const n=boxes.filter(box=>box.checked).length;
       all.checked=n===boxes.length;
       all.indeterminate=n>0&&!all.checked;
-      const fresh=target.selectedOptions[0].hasAttribute('data-new');
-      target.required=!fresh;
-      create.disabled=create.parentElement.hidden=!fresh;
       submit.disabled=!n;
-      submit.textContent=verb+' '+n+(n===1?' poema':' poemas');
+      submit.textContent=n?'Continuar con '+n+(n===1?' hoja':' hojas'):'Elegí los poemas';
     }
+    submit.onclick=()=>{
+      const ids=new Set(boxes.filter(box=>box.checked).map(box=>box.value));
+      const poems=current.rows.filter(p=>ids.has(p.id));
+      if(!poems.length)return;
+      openSheetTransfer({selection:poems,source:current,color:sheetColor(poems[0]),
+        folders:()=>groups.filter(f=>f.tag&&f.id!==current.id),
+        showDialog,folioThumbnail,save:placeSheet});
+    };
     form.onchange=update;
     update();
   }

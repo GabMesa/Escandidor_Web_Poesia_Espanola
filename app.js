@@ -42,7 +42,12 @@ if (!DEMO_EMBED_MODE && window.parent !== window && new URLSearchParams(location
         }
       }
       if (command.action === 'prepare-open') {
-        if (isCurrentDraftDirtyAgainstLoadedVersion()) saveCurrentPoemVersion({ notify: false });
+        if (isCurrentDraftDirtyAgainstLoadedVersion() || (!state.loadedVersionId && poemInput.value.trim())) {
+          saveCurrentPoemVersion({ notify: false });
+          if (!state.loadedVersionId || isCurrentDraftDirtyAgainstLoadedVersion()) {
+            throw Error('No se pudo guardar el borrador. Revisalo antes de cambiar de poema.');
+          }
+        }
       } else if (command.action === 'open-version') {
         const version = command.versionId && command.versionId !== 'latest'
           ? versions.find(v => String(v.id) === String(command.versionId)) : sortPoemVersions(versions).at(-1);
@@ -2979,7 +2984,7 @@ window.addEventListener('escandidor:library-changed', event => {
   updateVersionManagerStatus();
 });
 
-function loadVersionById(poemKey, versionId) {
+function loadVersionById(poemKey, versionId, {remember=true}={}) {
   let selectedPoemKey = String(poemKey ?? '').trim();
   const selectedVersionId = String(versionId ?? '').trim();
   if (!selectedPoemKey || !selectedVersionId) {
@@ -3056,7 +3061,7 @@ function loadVersionById(poemKey, versionId) {
     : {};
   state.loadedVersionTitle = selectedPoemKey;
   state.loadedVersionId = selectedVersionId;
-  saveLastWorkedPoemReference(selectedPoemKey, selectedVersionId);
+  if(remember)saveLastWorkedPoemReference(selectedPoemKey, selectedVersionId);
   state.openAdvancedByLine = {};
 
   updateAnalysis();
@@ -8338,10 +8343,25 @@ if (!DEMO_EMBED_MODE && window.parent !== window && new URLSearchParams(location
   toggle.hidden = false;
   toggle.addEventListener('click', () => {
     const enabled = !root.classList.contains('focus-writing');
+    if (!enabled && !parent.dispatchEvent(new parent.Event('workshop:exit-focus', {cancelable:true}))) return;
     setFocusWriting(enabled);
+    parent.dispatchEvent(new parent.Event('workshop:panel'));
     if (enabled) poemInput.focus({preventScroll:true});
   });
+  function unsavedDraft(){
+    return applicationState.editor.autoSavePending ||
+      (state.loadedVersionId ? isCurrentDraftDirtyAgainstLoadedVersion() : !!poemInput.value.trim());
+  }
+  window.addEventListener('beforeunload',event=>{
+    if(unsavedDraft()){event.preventDefault();event.returnValue='';}
+  });
   mountWorkbench({
+    documentRef:()=>({key:state.loadedVersionTitle,id:state.loadedVersionId}),
+    restoreDocument:({key,id})=>{
+      if(!key||!id||(key===state.loadedVersionTitle&&id===state.loadedVersionId))return;
+      if(unsavedDraft())return showToast('Se conserva el borrador abierto. Guardalo antes de cambiar de versi\u00f3n.', 'warning');
+      if(!loadVersionById(key,id,{remember:false}))showToast('La versi\u00f3n ya no est\u00e1 disponible.', 'warning');
+    },
     poem: poemInput, lookup: lookupShell, search: selectedLookupWord,
     mode: panelViewMode, focus: toggle, selectWord: setSelectedLookupWord, setFocus: setFocusWriting
   });

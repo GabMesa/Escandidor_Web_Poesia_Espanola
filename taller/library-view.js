@@ -18,7 +18,7 @@ import {createPoemImportDialog} from './poem-import-dialog.js';
 const versionKey=(poemId,versionId)=>JSON.stringify([poemId,String(versionId)]);
 const label=v=>v.label||`Versión ${v.versionNumber||1}`;
 const date=v=>v.savedAt?new Date(v.savedAt).toLocaleDateString('es-UY',{day:'numeric',month:'short'}):'Sin fecha';
-export function createLibrary({state,allPoems,persist,showDialog,toast,command,openEditor,render}){
+export function createLibrary({state,allPoems,persist,showDialog,toast,command,openEditor,render,changed,backTo}){
   enableLibrarySelect();
   const importer=createPoemImportDialog({allPoems,showDialog,command,render,toast});
 
@@ -28,7 +28,10 @@ export function createLibrary({state,allPoems,persist,showDialog,toast,command,o
   function checkedVersions(){return allPoems().flatMap(poem=>poem.versions.filter(version=>ui.checkedVersions.includes(versionKey(poem.id,version.id))).map(version=>({poem,version})));}
   function selected(){return allPoems().find(p=>p.id===ui.poemId);}
   const activeVersion=p=>sharedVersion(p,state.data.preferences.folios);
+  // Traversal previews the historical choice without rewriting shared preferences.
+  let preview;
   function chosen(p){
+    if(preview?.poem===p.id)return p.versions.find(v=>v.id===preview.version)||activeVersion(p);
     // Search may preview an older match without changing the shared selection.
     if(ui.tab==='poems'&&state.query.trim()&&ui.poemId===p.id&&ui.versionId!=='latest'){
       return p.versions.find(v=>v.id===ui.versionId)||activeVersion(p);
@@ -36,13 +39,14 @@ export function createLibrary({state,allPoems,persist,showDialog,toast,command,o
     return activeVersion(p);
   }
   function selectVersion(p,id){
+    preview=null;
     const prefs=state.data.preferences.folios??={background:'field',items:[]};
     const previous=prefs.versionChoices;
     chooseSharedVersion(p,id,prefs);
     if(!persist())prefs.versionChoices=previous;
     ui.versionId='latest';
   }
-  const folios=createFolios({state,persist,render,showDialog,toast,chosen,selectVersion,
+  const folios=createFolios({state,persist,render,showDialog,toast,chosen,selectVersion,changed,
     confirmTrash:poems=>confirm('delete-poems',poems)});
   function trashEntries(){
     let native={};try{native=JSON.parse(poemStorage.getItem('escandador.poemMemory.v1')||'{}').trash||{};}catch{}
@@ -211,6 +215,7 @@ export function createLibrary({state,allPoems,persist,showDialog,toast,command,o
     state.checked=state.checked.filter(id=>poems.some(p=>p.id===id));
     if(ui.tab!=='folios'&&!filtered.some(p=>p.id===ui.poemId)){ui.detailFolio=null;ui.detail=false;ui.poemId=filtered[0]?.id||'';ui.versionId='latest';}
     const p=selected();
+    if(preview?.poem!==p?.id||ui.searchTerm!==q)preview=null;
     if(ui.tab==='poems'&&p&&q&&(ui.searchTerm!==q||ui.searchPoem!==p.id)){
       const active=activeVersion(p);
       const match=matches(p,active)?active:sortPoemVersions(p.versions).reverse().find(v=>matches(p,v));
@@ -366,6 +371,9 @@ ui.tab==='folios'?folios.html():ui.tab==='trash'?renderTrash(trash):
   async function click(button){
     const action=button.dataset.lib,p=selected(),picked=allPoems().filter(p=>state.checked.includes(p.id));
     try{
+      if(action==='back-list'&&backTo(action))return;
+      if(action==='folio-back'&&backTo(action))return;
+      if(action==='folio-read'&&!button.dataset.value&&backTo('folio-index'))return;
       if(action==='grouping'){
         ui.grouped=button.dataset.mode==='folders';ui.detail=false;ui.detailFolio=null;ui.tableScroll=0;
         render();return;
@@ -419,6 +427,7 @@ ui.tab==='folios'?folios.html():ui.tab==='trash'?renderTrash(trash):
             const ver=versions.find(v=>v.id===id);
             if(!ver)return;
             previewId=ver.id;
+            changed();
             for(const item of root.querySelectorAll('[data-history-select]'))item.setAttribute('aria-selected',String(item.dataset.historySelect===previewId));
             const pane=root.querySelector('.history-preview');
             pane.innerHTML=renderPreview(ver);
@@ -733,13 +742,18 @@ ui.tab==='folios'?folios.html():ui.tab==='trash'?renderTrash(trash):
     const history=document.querySelector('.catalog-history');
     if(history){
       history.open=ui.historyId===ui.poemId;
-      history.ontoggle=()=>{if(history.isConnected)ui.historyId=history.open?ui.poemId:null};
+      history.ontoggle=()=>{if(history.isConnected){ui.historyId=history.open?ui.poemId:null;changed()}};
     }
     folios.mount();
     const list=document.querySelector('.library-list');
     if(list){
       for(const folder of list.querySelectorAll('.table-folder')){
-        folder.ontoggle=()=>{if(folder.isConnected)(ui.searchTerm||state.tags.length||ui.tableFolio==='none'?filteredExpansion:expanded).set(folder.dataset.group,folder.open)};
+        folder.ontoggle=()=>{
+          if(!folder.isConnected)return;
+          const groups=ui.searchTerm||state.tags.length||ui.tableFolio==='none'?filteredExpansion:expanded;
+          groups.set(folder.dataset.group,folder.open);
+          changed();
+        };
       }
       for(const master of list.querySelectorAll('[data-lib-all]')){
         const boxes=master.closest('table').querySelectorAll('[data-check-poem]');
@@ -756,5 +770,20 @@ ui.tab==='folios'?folios.html():ui.tab==='trash'?renderTrash(trash):
       list.onscroll=()=>{if(list.isConnected){ui.tableScroll=list.scrollTop;ui.tableLeft=list.scrollLeft}};
     }
   }
-  return {mount,close:()=>folios.close(),renderHtml,click,change,submit,importFile:importer.open};
+  function position(){
+    const reader=folios.position();
+    const p=selected();
+    return {reader,expanded:[...expanded],filtered:[...filteredExpansion],
+      choice:p&&{poem:p.id,version:chosen(p).id}};
+  }
+  function restore(saved){
+    if(!saved)return;
+    folios.restore(saved.reader);
+    preview=saved.choice;
+    for(const [map,entries] of [[expanded,saved.expanded],[filteredExpansion,saved.filtered]]){
+      map.clear();
+      for(const [key,value] of entries)map.set(key,value);
+    }
+  }
+  return {position,restore,mount,close:()=>folios.close(),renderHtml,click,change,submit,importFile:importer.open};
 }

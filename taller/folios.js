@@ -32,7 +32,7 @@ const menuPaths={
 };
 const menuIcon=name=>`<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${menuPaths[name]}"/></svg>`;
 
-export function createFolios({state,persist,render,showDialog,toast,chosen,selectVersion,confirmTrash}){
+export function createFolios({state,persist,render,showDialog,toast,chosen,selectVersion,changed,confirmTrash}){
   const ui=state.library;
   let groups=[],current,opened=false,page='',editing,gesture;
   const createCover={id:'create',name:'Crear folio',kind:'spiral',variant:0,rows:[]};
@@ -195,6 +195,14 @@ export function createFolios({state,persist,render,showDialog,toast,chosen,selec
         <div class="reading-steps" data-empty="${!rows.length}">${btn('step','←',-1,'aria-label="Hoja anterior"')}<span aria-live="polite" id="reading-counter"></span>${btn('step','→',1,'aria-label="Hoja siguiente"')}${p&&classic?btn('move','Mover','','aria-label="Mover hoja"'):''}${btn('tools','<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>','','aria-controls="reading-options" aria-label="Opciones de lectura" aria-expanded="false"')}</div>
       </aside></div></div>`;
   }
+  function position(){
+    return {id:current?.id,opened,page,leaf};
+  }
+  function restore(saved){
+    initialSheet=null;
+    current={id:saved.id};
+    ({opened,page,leaf}=saved);
+  }
   let initialSheet=new URLSearchParams(location.search);
   function refresh(tags,poems){
     groups=folioList(tags,poems,prefs());
@@ -206,7 +214,7 @@ export function createFolios({state,persist,render,showDialog,toast,chosen,selec
       const target=groups.find(f=>f.id===initialSheet.get('folio'));
       const poem=target?.rows[Number(initialSheet.get('hoja'))-1];
       initialSheet=null;
-      if(poem){current=target;page=poem.id;opened=true}
+      if(target){current=target;page=poem?.id||'';opened=true}
     }
   }
   function html(){
@@ -230,6 +238,7 @@ export function createFolios({state,persist,render,showDialog,toast,chosen,selec
   }
   function updatePicker(f){
     document.querySelector('#folio-picker').value=f.id;
+    changed();
   }
   function pictureField(name,label,value){
     return `<label>${label}<select name="${name}">${pictures.map(([k,l])=>option(k,l,value)).join('')}${option('url','Pegar enlace HTTPS',pictures.some(([k])=>k===value)?'':'url')}</select></label>
@@ -812,5 +821,5 @@ export function createFolios({state,persist,render,showDialog,toast,chosen,selec
     const {id,name,kind,image,variant,layout,font,size}=group;
     return {folioId:id,poemId,layout:{...layout,font,size},initialItem:{id,label:name,kind,image,variant,order:[],size,font,layout}};
   }
-  return {moveSheet,transferSelection,layoutTarget,groups:()=>groups,current:()=>current===createCover?groups[0]:current,design:()=>layoutTarget(current===createCover?groups[0]:current,page),mount,refresh,html,action,submit,close(){opened=false;page=''}};
+  return {position,restore,moveSheet,transferSelection,layoutTarget,groups:()=>groups,current:()=>current===createCover?groups[0]:current,design:()=>layoutTarget(current===createCover?groups[0]:current,page),mount,refresh,html,action,submit,close(){opened=false;page=''}};
 }

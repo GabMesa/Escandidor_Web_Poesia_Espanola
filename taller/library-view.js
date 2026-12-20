@@ -148,8 +148,8 @@ export function createLibrary({state,allPoems,persist,showDialog,toast,command,o
         <button class="primary" data-lib="open-version">Ir al taller ↗</button>
       </div>
       <div class="poem-tools">
-        <button data-lib="table-move">${icon('M3 9V5h7l2 2h9v13H3v-4 M2 12h12m-4-4 4 4-4 4')}${source.tag?'Mover o copiar':'Agregar a folio'}</button>
-        <button data-lib="sheet-delete">${icon('M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7')}Quitar o borrar</button>
+        <button data-lib="table-move">${icon('M3 9V5h7l2 2h9v13H3v-4 M2 12h12m-4-4 4 4-4 4')}${source.tag?'Mover o agregar a folio':'Agregar a folio'}</button>
+        <button data-lib="sheet-delete">${icon('M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7')}Quitar o eliminar</button>
       </div>
       <div class="library-poem-preview">${poemBlocks(v.poemText).map(b=>b.type==='quote'?`<blockquote>${h(b.lines.join('\n'))}</blockquote>`:`<div class="verse">${h(b.lines[0])||'&nbsp;'}</div>`).join('')}</div>
       <div class="preview-tags">
@@ -167,7 +167,7 @@ export function createLibrary({state,allPoems,persist,showDialog,toast,command,o
         <div class="folio-bucket" data-bucket="out">
           <small>No está en</small>
           <div class="folio-chips">
-            ${outFolios.map(f=>`<button type="button" class="folio-chip out-folio" data-lib="toggle-folio" data-folio="${h(f.tag)}" aria-pressed="false" title="Sumar a «${h(f.name)}»">${folioThumbnail(f)}<span class="chip-name">${h(f.name)}</span><span class="chip-mark" aria-hidden="true">＋</span></button>`).join('')}
+            ${outFolios.map(f=>`<button type="button" class="folio-chip out-folio" data-lib="toggle-folio" data-folio="${h(f.tag)}" aria-pressed="false" title="Agregar a «${h(f.name)}»">${folioThumbnail(f)}<span class="chip-name">${h(f.name)}</span><span class="chip-mark" aria-hidden="true">＋</span></button>`).join('')}
             <button type="button" class="folio-chip add-folio" data-lib="choose-targets" title="Elegir varios destinos o crear un folio">＋ Destinos y nuevo folio</button>
           </div>
         </div>
@@ -352,7 +352,7 @@ ui.tab==='folios'?folios.html():ui.tab==='trash'?renderTrash(trash):
         <p>La papelera local admite hasta ${TRASH_MAX_COPIES} copias y ${TRASH_MAX_BYTES/1024} KB en total. Si no hay espacio, se detendrá la operación antes de modificar los poemas.`;
     }else{
       const item=extra.entries?amount(extra.entries.length,'versión','versiones'):extra.versionId?'esta versión':'«'+h(poems[0].title)+'» con todas sus versiones';
-      message=`Se guardará una copia recuperable de ${item}. Las entregas ya registradas conservarán su texto.`;
+      message=`Se enviará a la papelera ${item}. Las entregas ya registradas conservarán su texto.`;
     }
     showDialog(permanent?'¿Vaciar la papelera?':'Enviar a la papelera',`<p>${message}</p>
       <div class="form-foot"><button data-action="close">Cancelar</button><button class="primary" data-lib="confirm-delete">${permanent?'Vaciar definitivamente':'Enviar a la papelera'}</button></div>`);
@@ -476,7 +476,7 @@ ui.tab==='folios'?folios.html():ui.tab==='trash'?renderTrash(trash):
         if(inspector)inspector.scrollTop=inspectorTop;
         const toggled=[...document.querySelectorAll('.folio-chip[data-folio]')].find(el=>el.dataset.folio===tag);
         toggled?.focus({preventScroll:true});
-        toast(added?`Sumado a «${tag}».`:`Quitado de «${tag}». El poema sigue en la biblioteca.`);
+        toast(added?`Agregado a «${tag}».`:`Quitado de «${tag}». El poema sigue en la biblioteca.`);
         return;
       }
       if(action==='locate-poem'&&p){
@@ -501,13 +501,12 @@ ui.tab==='folios'?folios.html():ui.tab==='trash'?renderTrash(trash):
       }
       if(action==='sheet-delete'&&p){
         const f=ui.tab==='poems'?tableSource(p):folios.current();
-        const table=ui.tab==='poems';
         const removable=f.tag?[f]:folios.groups().filter(group=>group.tag&&p.tags.includes(group.tag));
-        showDialog(table?'Borrar poema':removable.length?'Quitar hoja':'Enviar a la papelera',`<div class="sheet-delete"><h3>${h(p.title)}</h3>
+        showDialog(removable.length?'Quitar o eliminar':'Enviar a la papelera',`<div class="sheet-delete"><h3>${h(p.title)}</h3>
           ${removable.length?`<p>Al quitar la hoja, el poema se conserva en la biblioteca.</p>
           ${removable.map(group=>`<button data-lib="folio-remove-here" data-value="${h(group.id)}">Quitar solo de «${h(group.name)}»</button>`).join('')}`:
           `<p>Podés recuperar el poema y sus versiones desde la papelera.</p>`}
-          ${table&&removable.length?'<button class="trash-everywhere" data-lib="delete-one">Borrar de todos los folios y la biblioteca</button>':
+          ${removable.length?'<button class="trash-everywhere" data-lib="delete-one">Eliminar poema de la biblioteca</button>':
             !removable.length?`<button data-lib="sheet-trash" data-id="${h(p.id)}">Enviar a la papelera</button>`:''}
           <button data-action="close">Cancelar</button></div>`);
         return;
@@ -583,7 +582,7 @@ ui.tab==='folios'?folios.html():ui.tab==='trash'?renderTrash(trash):
 
         const hidden=picked.length-tableRows.filter(r=>state.checked.includes(r.poem.id)).length;
         showDialog(amount(picked.length,'poema','poemas'),`${hidden?'<p>La selección incluye '+hidden+' fuera del filtro actual.</p>':''}${source}<div class="table-actions">
-          <button data-lib="transfer-checked">Mover o copiar hojas</button>
+          <button data-lib="transfer-checked">${origins.length?'Mover o agregar a folio':'Agregar a folio'}</button>
           <button data-action="bulk-tags">Agregar o quitar en varios folios</button>
           <button data-lib="book">Preparar poemario</button>
           <button data-lib="export-selection">Descargar</button><button data-lib="compress-selection">Comprimir versiones</button>

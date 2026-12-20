@@ -332,11 +332,29 @@ document.addEventListener('click',async event=>{
   if(action==='delete-tag'&&state.libraryUi==='new'){
     const tag=button.dataset.tag;
     const count=allPoems().filter(p=>p.tags.includes(tag)).length;
-    showDialog('¿Eliminar este folio?',`<p>Se eliminará «${h(tag)}» con sus secciones y orden. ${count===1?'El poema seguirá':count+' poemas seguirán'} en la biblioteca.</p>
-      <div class="form-foot"><button data-action="manage-tags">Cancelar</button><button data-action="confirm-delete-tag" data-tag="${h(tag)}" class="danger">Eliminar folio</button></div>`);
+    const reader=button.hasAttribute('data-from-reader');
+    showDialog('¿Eliminar este folio?',`<p>Se eliminará «${h(tag)}» con su portada, secciones y orden. ${count===0?'El folio está vacío.':count===1?'El poema seguirá en la biblioteca.':count+' poemas seguirán en la biblioteca.'}</p>
+      <div class="form-foot"><button data-action="${reader?'close':'manage-tags'}">Cancelar</button><button data-action="confirm-delete-tag" ${reader?'data-from-reader':''} data-tag="${h(tag)}" class="danger">Eliminar folio</button></div>`);
     return;
   }
-  if(action==='delete-tag'||action==='confirm-delete-tag'){state.data.tagCatalog=tagCatalog(state.data,allPoems());updateTagEverywhere(state.data,button.dataset.tag);state.tags=state.tags.filter(t=>t!==button.dataset.tag);if(persist()){manageTagsDialog();render();toast('Folio eliminado. Se conservaron sus poemas.');}return;}
+  if(action==='delete-tag'||action==='confirm-delete-tag'){
+    const tag=button.dataset.tag;
+    const previous=structuredClone(state.data);
+    state.data.tagCatalog=tagCatalog(state.data,allPoems());
+    updateTagEverywhere(state.data,tag);
+    if(!persist()){
+      Object.assign(state.data,previous);
+      return;
+    }
+    state.tags=state.tags.filter(t=>t!==tag);
+    if(button.hasAttribute('data-from-reader')){
+      modernLibrary.close();
+      modal.close();
+    }else manageTagsDialog();
+    render();
+    toast('Folio eliminado. Se conservaron sus poemas.');
+    return;
+  }
   if(action==='open-contest-poem'){const p=allPoems().find(p=>p.id===button.dataset.id),selection=currentContest()?.selections.find(s=>s.poemId===p?.id);openEditor(p,selection?.versionId||'latest');return;}
   if(action==='edit-poem'){openEditor(allPoems().find(p=>p.id===button.dataset.id));return;}
   if(action==='new-poem'){openEditor();return;}

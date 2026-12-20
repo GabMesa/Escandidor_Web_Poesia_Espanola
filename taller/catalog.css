@@ -6,12 +6,12 @@
 #main .catalog-head nav button:is([aria-pressed=true],:hover){background:var(--surface);box-shadow:0 1px 4px #221c161a}
 .catalog-head svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linejoin:round}
 .catalog-menu summary::-webkit-details-marker{display:none}
+.catalog-menu{position:relative}
 .catalog-menu summary{background:var(--surface);min-height:42px}
 .catalog-menu:first-of-type summary{background:var(--action);color:var(--on-action)}
 .catalog-menu>div{position:absolute;right:0;top:calc(100% + 6px);width:min(260px,90vw);padding:6px;background:var(--surface);border:1px solid var(--line);box-shadow:0 12px 36px #221a1333;border-radius:14px}
 #main .catalog-menu button{width:100%;border:0;background:none;justify-content:flex-start;text-align:left;min-height:44px;padding:10px 14px;font-size:14px}
 #main .catalog-menu button:hover,.format-picker button:hover{background:var(--surface-2)}
-#main .catalog-menu .catalog-links{display:none}
 .catalog-filters summary,.catalog-history summary{padding:12px;cursor:pointer;font-size:14px}
 .catalog-filters[open]{flex-basis:100%}
 .catalog-filters>div{padding:8px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
@@ -37,8 +37,6 @@
 #main .leaf-flow button .index-title{font:inherit;color:inherit;overflow-wrap:anywhere}
 #main .folio-layout aside.reader-panel .reader-workshop{display:none}
 @media(max-width:760px){
- body:has(.catalog-head) .sidebar-resources{display:none}
- #main .catalog-menu .catalog-links{display:block}
  #main .catalog-head{gap:6px;margin-bottom:14px}
  #main .catalog-head h1{font-size:29px}
  #main .catalog-head .library-classic-switch{display:none}
@@ -46,6 +44,8 @@
  #main .catalog-head nav button{flex:1;padding:5px;font-size:13px}
  .catalog-menu summary{padding:6px 11px}
  .catalog-menu>div{top:47px}
+ :root.workbench-shell body:has(.catalog-head)>.workspace{display:flex;flex-direction:column}
+ :root.workbench-shell body:has(.catalog-head) #workshop-sidebar{order:2}
  :root.workbench-shell body:has(.catalog-head) .topbar #workshop-save-status:is([data-state=local],[data-state=saved]){position:absolute;clip-path:inset(50%);overflow:hidden;width:1px;height:1px}
  :root.workbench-shell body:has(.catalog-head) .topbar .brand{font-size:clamp(17px,5.2vw,23px)}
  :root.workbench-shell body:has(.catalog-head) .topbar #workshop-account{gap:6px}
@@ -81,7 +81,7 @@
  @media(prefers-reduced-motion:no-preference){
    body:has(.folio-read) #workshop-header,.reader-panel.expanded .reading-options{animation:reveal-reader-menu .16s ease-out}
  }
- #main .folios:has(#stage){min-height:calc(100dvh - 257px - env(safe-area-inset-bottom));display:flex;flex-direction:column;justify-content:center}
+ #main .folios:has(#stage){min-height:calc(100dvh - 301px - env(safe-area-inset-bottom));display:flex;flex-direction:column;justify-content:center}
  #main .folios #stage{width:100%;margin:auto}
  #main .folios #scene{width:min(210%,142dvh);left:50%;translate:-50% 0;height:min(94cqw,63dvh)}
  #main .folios #folio-nav{margin:4px auto 22px}
@@ -152,10 +152,10 @@
  & .reading-head{justify-self:start;width:80px;grid-template-columns:1fr;border-radius:12px 0 0 12px;border-right:1px solid var(--rule)}
  & .reading-head [data-lib=folio-read]{display:none}
  & .reading-head button{font:500 13px system-ui;text-align:center}
- & .switch-folio{justify-self:start;width:calc(100% - 124px);margin-left:80px;grid-template-columns:36px minmax(0,1fr) 36px;border-radius:0}
+ & .switch-folio{justify-self:start;width:calc(100% - 140px);margin-left:80px;grid-template-columns:36px minmax(0,1fr) 36px;border-radius:0}
  & .switch-folio select{font:500 18px/1.1 "Mesa Serif",Georgia;text-align:center}
  & .reading-steps{display:contents}
- & .reading-steps [data-lib=folio-tools]{display:grid;justify-self:end;place-items:center;width:44px;border-left:1px solid var(--rule);border-radius:0 12px 12px 0}
+ & .reading-steps [data-lib=folio-tools]{display:grid;justify-self:end;place-items:center;width:60px;font:500 13px system-ui;border-left:1px solid var(--rule);border-radius:0 12px 12px 0}
  & .reading-steps [aria-expanded=true]{background:#21463e;color:white}
  & .reading-options{display:none}
  &.expanded .reading-options{display:grid;position:relative;grid-area:2/1;align-self:start;justify-self:end;top:calc(6px + var(--head-offset,0px));right:0;z-index:20;bottom:auto;width:min(284px,100%);max-height:calc(100% - 12px - var(--head-offset,0px));padding:8px;gap:0;background:var(--paper);box-shadow:0 10px 36px #201a1640;border-radius:14px}
@@ -204,7 +204,7 @@
    }
    & aside.reader-panel:has(.sheet-actions) .switch-folio select{padding:0 0 11px;min-height:42px}
    & aside.reader-panel:has(.sheet-actions) .reading-steps #reading-counter{
-     grid-area:1/1;align-self:end;justify-self:start;translate:0 var(--head-offset,0px);margin:0 0 3px 80px;width:calc(100% - 124px);
+     grid-area:1/1;align-self:end;justify-self:start;translate:0 var(--head-offset,0px);margin:0 0 3px 80px;width:calc(100% - 140px);
      height:14px;background:none;font:10px system-ui;color:#756650;z-index:8;pointer-events:none
    }
  }
@@ -458,7 +458,8 @@
 @media(max-width:760px){
  #main .catalog-table{
   & .catalog-search button{font-size:13px;padding:7px 9px}
-  & .catalog-search [data-lib=book]{display:none}
+  & .catalog-search{flex-wrap:wrap}
+  & .catalog-search [data-lib=book]{flex-basis:100%;justify-content:center}
   & #poem-search{font-size:16px}
   & #poem-search::placeholder{font-size:14px}
   & .table-status{gap:4px;margin:2px 0}
@@ -479,7 +480,6 @@
  }
 }
 
-@media(min-width:761px){#main .catalog-menu .phone-book{display:none}}
 @media(max-width:760px){
  #main .catalog-table .poem-table thead th{position:static}
  #main .catalog-table.selecting .poem-table :is(td,th):last-child{display:none}
@@ -502,7 +502,6 @@
 }
 
 /* Table grouping and folio actions */
-.catalog-menu:last-of-type summary svg{stroke-width:4;width:22px}
 .topbar .demo-label{background:var(--surface-2);padding:4px 7px;border-radius:7px;font-size:12px}
 #main .catalog-table{
  & .table-scope{display:flex;gap:18px;margin-bottom:12px;border-bottom:1px solid var(--line)}
@@ -809,4 +808,18 @@ body:has(#main[data-library-ui="new"]) #modal:not(:has(.transfer-desk)){
     & .form-foot .primary{flex-basis:100%}
     & .form-foot .muted{flex-basis:100%}
   }
+}
+
+#main .catalog-actions{display:flex;flex-wrap:wrap;align-items:center;gap:4px}
+#main .catalog-actions button{background:transparent;border:0;box-shadow:none;font-size:14px;min-height:40px;padding:6px 10px}
+#main .catalog-actions button:is(:hover,[aria-pressed=true]){background:var(--surface-2)}
+#main .folio-layout aside.reader-panel .reading-options .delete-folio{color:#933d2c}
+#main .folio-layout aside.reader-panel .reading-options .delete-folio:hover{background:#f6e4d9}
+@media(min-width:761px){
+ #modal .phone-classic{display:none}
+ #main .catalog-actions{margin-left:auto}
+}
+@media(max-width:760px){
+ #main .catalog-actions{order:5;width:100%;justify-content:space-between;gap:0}
+ #main .catalog-actions button{padding-inline:3px;font-size:13px}
 }

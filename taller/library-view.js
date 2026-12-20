@@ -19,7 +19,7 @@ import {createPoemImportDialog} from './poem-import-dialog.js';
 const versionKey=(poemId,versionId)=>JSON.stringify([poemId,String(versionId)]);
 const label=v=>v.label||`Versión ${v.versionNumber||1}`;
 const date=v=>v.savedAt?new Date(v.savedAt).toLocaleDateString('es-UY',{day:'numeric',month:'short'}):'Sin fecha';
-export function createLibrary({state,allPoems,persist,showDialog,toast,command,openEditor,render,changed,backTo}){
+export function createLibrary({state,allPoems,persist,showDialog,toast,command,openEditor,render,changed,backTo,resume}){
   enableLibrarySelect();
   const importer=createPoemImportDialog({allPoems,showDialog,command,render,toast});
 
@@ -193,6 +193,7 @@ export function createLibrary({state,allPoems,persist,showDialog,toast,command,o
       expanded.set(ui.revealGroup,true);
     }
     const poems=sortPoemsByLastUpdate(allPoems()),allTags=tagCatalog(state.data,poems),q=state.query.trim().toLocaleLowerCase('es');
+    state.tags=state.tags.filter(tag=>allTags.includes(tag));
     folios.refresh(allTags,poems);
     const validVersionKeys=new Set(poems.flatMap(p=>p.versions.map(v=>versionKey(p.id,v.id))));ui.checkedVersions=ui.checkedVersions.filter(key=>validVersionKeys.has(key));
     ui.sort??='index';
@@ -214,7 +215,7 @@ export function createLibrary({state,allPoems,persist,showDialog,toast,command,o
       tableRows=rows;
     }
     state.checked=state.checked.filter(id=>poems.some(p=>p.id===id));
-    if(ui.tab!=='folios'&&!filtered.some(p=>p.id===ui.poemId)){ui.detailFolio=null;ui.detail=false;ui.poemId=filtered[0]?.id||'';ui.versionId='latest';}
+    if(ui.tab!=='folios'&&!filtered.some(p=>p.id===ui.poemId)){ui.detailFolio=null;ui.detail=false;ui.historyId=null;ui.poemId=filtered[0]?.id||'';ui.versionId='latest';}
     const p=selected();
     if(preview?.poem!==p?.id||ui.searchTerm!==q)preview=null;
     if(ui.tab==='poems'&&p&&q&&(ui.searchTerm!==q||ui.searchPoem!==p.id)){
@@ -617,6 +618,7 @@ ui.tab==='folios'?folios.html():ui.tab==='trash'?renderTrash(trash):
           folios.layoutTarget(group,target.id));
         return;
       }
+      if(action==='tab'&&resume(button.dataset.tab))return;
       if(action==='tab'&&(ui.tab==='format'||button.dataset.tab==='format'))state.query='';
       if(action==='tab'){ui.detail=false;ui.selecting=false;folios.close();ui.tab=button.dataset.tab;render();return;}
       if(action==='select'){

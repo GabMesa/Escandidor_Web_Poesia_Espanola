@@ -1,6 +1,16 @@
 ﻿import test from 'node:test';
 import assert from 'node:assert/strict';
-import {destination, publicRoute} from '../taller/navigation.js';
+import {destination, publicRoute, panelPosition} from '../taller/navigation.js';
+
+test('Notas conserva la pestaña y la referencia sin serializar el contenido',()=>{
+  const document={key:'A',id:'v1',text:'privado'};
+  const panel=panelPosition({document,tab:'notes',notes:'privado',query:'privado'});
+  assert.deepEqual(panel.document,{key:'A',id:'v1'});
+  assert.equal(panel.tab,'notes');
+  assert.doesNotMatch(JSON.stringify(panel),/privado/);
+  const screen={view:'editor'};
+  assert.notEqual(destination({screen,panel}),destination({screen,panel:{tab:'rhymes'}}));
+});
 
 test('Enfoque tiene su propio destino y salir recupera el panel anterior',()=>{
   const editor={screen:{view:'editor'},panel:{mode:'both'}};

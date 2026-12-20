@@ -49,8 +49,8 @@ function libraryCommand(command,onProgress){return new Promise((resolve,reject)=
   const requestId=crypto.randomUUID();const timeout=setTimeout(()=>{delete state.library.pending[requestId];reject(Error('No se pudo completar la acción de Biblioteca.'));},['restore','empty-trash','sync','save','import-memory','import','import-planned'].includes(command.action)?600000:10000);
   state.library.pending[requestId]={resolve,reject,timeout,command,onProgress};document.querySelector('#workshop-editor').contentWindow.postMessage({type:'workshop:library-command',requestId,command},location.origin);
 });}
-const navigation=workshopHistory({state,owner:workshopStore.key,modern:()=>modernLibrary,render,modal,frame:document.querySelector('#workshop-editor')});
-const libraryDeps={backTo:navigation.backTo,changed:navigation.changed,state,allPoems,persist,showDialog,toast,command:libraryCommand,openEditor,render};
+const navigation=workshopHistory({state,owner:workshopStore.key,modern:()=>modernLibrary,render,toast,modal,frame:document.querySelector('#workshop-editor')});
+const libraryDeps={resume:navigation.resume,backTo:navigation.backTo,changed:navigation.changed,state,allPoems,persist,showDialog,toast,command:libraryCommand,openEditor,render};
 const legacyLibrary=createLegacyLibrary(libraryDeps);
 let modernLibrary=null,modernLibraryPromise=null;
 async function ensureModernLibrary(){
@@ -277,7 +277,9 @@ async function importUrl(url,editing=false){
 document.addEventListener('click',async event=>{
   if(event.target.closest('[data-account=appearance],[data-lib=appearance-preferences]')){appearance.open();return;}
   const lib=event.target.closest('[data-lib]');if(lib){await activeLibrary().click(lib);return;}
-  const view=event.target.closest('[data-view]');if(view){if(state.startupComplete)editorLoading.finish();state.openingEditorId=null;state.pendingOpen=null;state.returnToExport=null;main.removeAttribute('aria-busy');state.view=view.dataset.view;render();return;}
+  const view=event.target.closest('[data-view]');if(view){if(state.startupComplete)editorLoading.finish();state.openingEditorId=null;state.pendingOpen=null;state.returnToExport=null;main.removeAttribute('aria-busy');
+    if(view.dataset.view==='library'&&navigation.resume(state.library.tab))return;
+    state.view=view.dataset.view;render();return;}
   const card=event.target.closest('[data-contest-poem]');if(card&&!event.target.closest('button,input,select,label,a')){contestFilters().previewId=card.dataset.contestPoem;renderDetail();document.querySelector('.contest-poem-preview')?.scrollIntoView({block:'nearest',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});return;}
   const button=event.target.closest('[data-action]');if(!button)return;const action=button.dataset.action;
   if(action==='poem-notes'){

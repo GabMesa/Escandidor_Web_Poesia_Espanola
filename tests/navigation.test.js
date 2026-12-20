@@ -2,6 +2,15 @@
 import assert from 'node:assert/strict';
 import {destination, publicRoute} from '../taller/navigation.js';
 
+test('Enfoque tiene su propio destino y salir recupera el panel anterior',()=>{
+  const editor={screen:{view:'editor'},panel:{mode:'both'}};
+  const original=destination(editor);
+  editor.panel.focus=true;
+  assert.notEqual(destination(editor),original);
+  editor.panel.focus=false;
+  assert.equal(destination(editor),original);
+});
+
 const entry=()=>({
   screen:{view:'library',libraryUi:'new',query:'verso privado',tags:['inédito']},
   ui:{tab:'folios',poemId:'local:título'},

@@ -17,7 +17,7 @@ export function destination({screen,ui,modern,panel,dialog,version,pane}){
       path.push(ui.grouped,ui.detail,ui.detailFolio,ui.poemId,ui.historyId,modern?.choice?.version??ui.versionId);
     }
   }
-  if(view==='editor')path.push(panel?.mode,panel?.tab,panel?.settings);
+  if(view==='editor')path.push(panel?.mode,panel?.tab,panel?.settings,!!panel?.focus);
   if(view==='detail'||view==='export')path.push(contestId,view==='export'&&preview);
   return JSON.stringify([...path,dialog,version,pane]);
 }
@@ -61,7 +61,7 @@ export function workshopHistory({state,owner,modern,render,modal,frame}){
     const previous=history.state?.workshop;
     next.parent=push?{
       view:current.screen.view,tab:current.ui.tab,detail:current.ui.detail,
-      reader:current.modern?.reader,dialog:current.dialog
+      reader:current.modern?.reader,dialog:current.dialog,focus:current.panel?.focus
     }:previous?.parent;
     if(active){
       const nested=active===current?.dialog;
@@ -139,7 +139,11 @@ export function workshopHistory({state,owner,modern,render,modal,frame}){
     if(!pendingPanel||!frame.workshopPanel)return;
     const panel=pendingPanel;
     pendingPanel=null;
-    frame.workshopPanel.restore(panel,state.view==='editor');
+    // A focus transition stays in the live buffer, even after an autosave
+    // has advanced the version since the preceding entry was recorded.
+    const sameEditor=current?.screen.view==='editor'&&state.view==='editor';
+    const focusChange=sameEditor&&!!current.panel?.focus!==!!panel.focus;
+    frame.workshopPanel.restore(panel,state.view==='editor',focusChange);
   }
   function restore(entry){
     restoring=true;
@@ -171,6 +175,13 @@ export function workshopHistory({state,owner,modern,render,modal,frame}){
       const entry=event.state?.workshop;
       if(valid(entry))restore(entry);
     });
+    window.addEventListener('workshop:exit-focus',event=>{
+      const parent=current.parent;
+      if(current.panel?.focus&&parent?.view==='editor'&&!parent.focus&&!parent.dialog){
+        event.preventDefault();
+        history.back();
+      }
+    });
     window.addEventListener('workshop:panel',()=>{
       if(restoring)return;
       if(pendingPanel){
@@ -178,7 +189,10 @@ export function workshopHistory({state,owner,modern,render,modal,frame}){
         try{applyPanel();}finally{restoring=false;}
         save(true);
       }
-      else if(state.view==='editor')save(!current.panel||!state.startupComplete);
+      else if(state.view==='editor'){
+        const leavingFocus=current.panel?.focus&&!frame.workshopPanel.read().focus;
+        save(leavingFocus||!current.panel||!state.startupComplete);
+      }
     });
     document.addEventListener('click',()=>{
       if(scrollTimer){clearTimeout(scrollTimer);scrollTimer=null;save(true);}

@@ -182,9 +182,12 @@ export function mountWorkbench({ documentRef, restoreDocument, poem, lookup, sea
   }
   // Only expose view controls. Restoring a panel must leave the live draft intact.
   frame.workshopPanel = {
-    read: () => ({document:documentRef(),mode:mode.value, tab:lookup.open ? lookup.dataset.tab : '', settings:settings.open, query:search.value}),
-    restore(saved,editor) {
-      if(editor&&saved.document)restoreDocument(saved.document);
+    read: () => ({document:documentRef(),mode:mode.value, focus:root.classList.contains('focus-writing'),
+      tab:lookup.open ? lookup.dataset.tab : '', settings:settings.open, query:search.value}),
+    restore(saved,editor,focusChange) {
+      if(editor&&!focusChange&&saved.document)restoreDocument(saved.document);
+      const focused=editor&&!!saved.focus;
+      if(focused!==root.classList.contains('focus-writing'))setFocus(focused);
       if (mode.value !== saved.mode) {
         mode.value = saved.mode;
         mode.dispatchEvent(new Event('change',{bubbles:true}));
@@ -284,7 +287,10 @@ export function mountWorkbench({ documentRef, restoreDocument, poem, lookup, sea
   side.addEventListener('click',event => { if (event.target.closest('button,a')) dismissMenus(); });
   function escape(event) {
     if (event.key !== 'Escape' || document.querySelector('dialog[open]') || parent.document.querySelector('dialog[open]')) return;
-    if (root.classList.contains('focus-writing')) { setFocus(false);tool('focus').focus(); }
+    if (root.classList.contains('focus-writing')) {
+      event.preventDefault();
+      if (!event.repeat) focus.click();
+    }
     else if (outer.matches('.nav-open,.views-open')) dismissMenus();
     else if (lookup.open) types.querySelector('button').click();
     else if (settings.open) configure();

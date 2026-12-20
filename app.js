@@ -8343,7 +8343,9 @@ if (!DEMO_EMBED_MODE && window.parent !== window && new URLSearchParams(location
   toggle.hidden = false;
   toggle.addEventListener('click', () => {
     const enabled = !root.classList.contains('focus-writing');
+    if (!enabled && !parent.dispatchEvent(new parent.Event('workshop:exit-focus', {cancelable:true}))) return;
     setFocusWriting(enabled);
+    parent.dispatchEvent(new parent.Event('workshop:panel'));
     if (enabled) poemInput.focus({preventScroll:true});
   });
   function unsavedDraft(){

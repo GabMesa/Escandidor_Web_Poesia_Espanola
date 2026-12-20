@@ -70,6 +70,7 @@ export const applicationState = {
 
 export function replaceLibraryState(memory) {
   applicationState.library = {
+    ...memory,
     schemaVersion: 2,
     poems: memory?.poems && typeof memory.poems === 'object' ? memory.poems : {},
     trash: memory?.trash && typeof memory.trash === 'object' ? memory.trash : {},

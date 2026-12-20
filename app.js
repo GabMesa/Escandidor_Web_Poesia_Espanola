@@ -4110,12 +4110,12 @@ function saveCurrentPoemVersion(options = {}) {
   setPoemTitleDisplay(title);
 
   const loadedPoemKey = String(state.loadedVersionTitle ?? '').trim();
-  const loadedVersionId = String(state.loadedVersionId ?? '').trim();
-  const store = loadPoemMemoryStore();
-  if (workshopDrafts && !loadedPoemKey && existingPoemTitles(store).has(importTitleKey(title))) {
+  if (workshopDrafts && !loadedPoemKey && existingPoemTitles(loadPoemMemoryStore()).has(importTitleKey(title))) {
     reportDraft('Ya existe ese título. Elegí otro para guardar el nuevo poema.', true);
     return false;
   }
+  const loadedVersionId = String(state.loadedVersionId ?? '').trim();
+  const store = loadPoemMemoryStore();
   const matchingPoemKey = Object.keys(store.poems).find(key => importTitleKey(getStoredPoemTitle(key,store.poems[key])) === importTitleKey(title));
   if(matchingPoemKey&&loadedPoemKey&&matchingPoemKey!==loadedPoemKey){
     if(notify)showToast('Ya existe un poema con ese título. Abrilo desde la biblioteca para agregar una versión.', 'warning');

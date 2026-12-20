@@ -65,6 +65,7 @@ export const applicationState = {
     analysis: [],
     selectedVersionIds: new Set(),
     timers: {},
+    textDraft: { owner: null, store: null, revision: 0, pending: false, durable: false },
   },
 };
 

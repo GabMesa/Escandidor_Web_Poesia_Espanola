@@ -27,6 +27,7 @@ const menuPaths={
   order:'M6 19V5m-3 3 3-3 3 3m9-3v14m-3-3 3 3 3-3',
   table:'M3 4h18v16H3zM3 10h18M3 15h18M10 10v10',
   layout:'M4 3h16v18H4zM8 8h8m-8 4h8m-8 4h4',
+  trash:'M4 6h16M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7',
   cover:'M5 3h14v18H5zM9 3v18m3-13h4',
   account:'M16 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0M4 21a8 7 0 0 1 16 0',
   add:'M12 5v14M5 12h14',book:'M3 4q5-1 9 2 4-3 9-2v15q-5-1-9 2-4-3-9-2zM12 6v15'
@@ -190,10 +191,11 @@ export function createFolios({state,persist,render,showDialog,toast,chosen,selec
           <label>Tipografía<select id="reading-font" aria-label="Tipografía del folio">${[['mesa','Garamond'],['classic','Georgia'],['sans','Sans serif']].map(([value,label])=>option(value,label,current.font||'mesa')).join('')}</select></label>
           ${layoutControls(current.layout)}</div></details>
           ${btn('custom',menuIcon('cover')+'Personalizar folio')}
+          ${current.tag?`<button class="delete-folio" data-action="delete-tag" data-from-reader data-tag="${h(current.tag)}">${menuIcon("trash")}Eliminar folio</button>`:''}
           <button class="reader-workshop" aria-expanded="false" aria-controls="workshop-header" data-lib="folio-workshop">${menuIcon('account')}Cuenta y taller</button>
         </div>
         </div>
-        <div class="reading-steps" data-empty="${!rows.length}">${btn('step','←',-1,'aria-label="Hoja anterior"')}<span aria-live="polite" id="reading-counter"></span>${btn('step','→',1,'aria-label="Hoja siguiente"')}${p&&classic?btn('move','Mover','','aria-label="Mover hoja"'):''}${btn('tools','<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>','','aria-controls="reading-options" aria-label="Opciones de lectura" aria-expanded="false"')}</div>
+        <div class="reading-steps" data-empty="${!rows.length}">${btn('step','←',-1,'aria-label="Hoja anterior"')}<span aria-live="polite" id="reading-counter"></span>${btn('step','→',1,'aria-label="Hoja siguiente"')}${p&&classic?btn('move','Mover','','aria-label="Mover hoja"'):''}${btn('tools','Menú','','aria-controls="reading-options" aria-label="Menú del folio" aria-expanded="false"')}</div>
       </aside></div></div>`;
   }
   function position(){

@@ -9,7 +9,7 @@ const layoutKey='mesa.zen.layout';
 export function openPageFormat(initial,context){
   const editor=document.querySelector('#workshop-editor').contentDocument;
   const source=editor.getElementById('poemInput');
-  if(!source||document.querySelector('#zen'))return;
+  if(!source||document.querySelector('#zen[open]'))return;
   let saved;
   try{saved=JSON.parse(localStorage.getItem(layoutKey))}catch{}
   const layout={...defaultLayout,font:'mesa',points:15,...(validLayout(saved)?saved:{}),...initial};
@@ -92,6 +92,7 @@ export function openPageFormat(initial,context){
     const pane=e.target.closest('[data-pane]');
     if(pane){
       bar.dataset.active=pane.dataset.pane;
+      context.changed?.();
       for(const tab of bar.querySelectorAll('[data-pane]'))tab.setAttribute('aria-pressed',String(tab===pane));
       return;
     }
@@ -168,6 +169,7 @@ export function openPageFormat(initial,context){
   };
   const observer=new ResizeObserver(fit);
   dialog.onclose=()=>{
+    if(dialog.returnValue==='history'){dialog.returnValue='';return;}
     document.removeEventListener('selectionchange',followCaret);
     observer.disconnect();
     const {value,runs}=readDraft(text);
@@ -178,7 +180,19 @@ export function openPageFormat(initial,context){
     dialog.remove();
     if(dialog.returnValue==='library')document.querySelector('#workshop-sidebar [data-view="library"]').click();
   };
-  dialog.showModal();fit();observer.observe(stage);
+  dialog.suspend=()=>{
+    document.removeEventListener('selectionchange',followCaret);
+    observer.disconnect();
+    dialog.close('history');
+    dialog.remove();
+  };
+  dialog.resume=()=>{
+    document.body.append(dialog);
+    document.addEventListener('selectionchange',followCaret);
+    dialog.showModal();
+    fit();observer.observe(stage);
+  };
+  dialog.showModal();context.opened?.(dialog);fit();observer.observe(stage);
   if(matchMedia('(pointer:coarse)').matches)dialog.focus({preventScroll:true});
   else text.focus({preventScroll:true});
   updateTools();

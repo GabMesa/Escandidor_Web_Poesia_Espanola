@@ -1,3 +1,4 @@
+import {workshopHistory} from './navigation.js';
 import {openPageFormat} from './zen.js';
 import {rekeyFolioPoems} from './folio-model.js';
 import { poemStorage } from '../poem-storage.js';
@@ -31,9 +32,10 @@ state.contestPoemFilters={};
 window.addEventListener('workshop:read-contests',event=>event.detail.respond(state.data.contests));
 function contestFilters(){return state.contestPoemFilters[state.contestId]??={query:'',tags:[],tagMode:'all',selectedOnly:false,previewId:''};}
 const isLocalWorkshop=['localhost','127.0.0.1'].includes(location.hostname);
-const requestedView=new URLSearchParams(location.search).get('view');if(['editor','library','contests','reminders'].includes(requestedView))state.view=requestedView;
+const params=new URLSearchParams(location.search);
+const requestedView=params.get('view')||(params.has('folio')||params.has('modo')?'library':null);if(['editor','library','contests','reminders'].includes(requestedView))state.view=requestedView;
 ensureTagColors(state.data,allPoems());
-state.libraryUi=resolveInitialLibraryUi({search:location.search,userId:workshopStore.user?.id});
+state.libraryUi=!params.has('biblioteca')&&(params.has('folio')||params.has('modo'))?'new':resolveInitialLibraryUi({search:location.search,userId:workshopStore.user?.id});
 state.library={tab:state.libraryUi==='new'?'folios':'poems',poemId:'',versionId:'latest',settings:{},pending:{},confirmation:null};
 const main=document.querySelector('#main'),modal=document.querySelector('#modal');
 const sidebarToggle=document.querySelector('#sidebar-toggle');
@@ -46,7 +48,8 @@ function libraryCommand(command,onProgress){return new Promise((resolve,reject)=
   const requestId=crypto.randomUUID();const timeout=setTimeout(()=>{delete state.library.pending[requestId];reject(Error('No se pudo completar la acción de Biblioteca.'));},['restore','empty-trash','sync','save','import-memory','import','import-planned'].includes(command.action)?600000:10000);
   state.library.pending[requestId]={resolve,reject,timeout,command,onProgress};document.querySelector('#workshop-editor').contentWindow.postMessage({type:'workshop:library-command',requestId,command},location.origin);
 });}
-const libraryDeps={state,allPoems,persist,showDialog,toast,command:libraryCommand,openEditor,render};
+const navigation=workshopHistory({state,owner:workshopStore.key,modern:()=>modernLibrary,render,modal,frame:document.querySelector('#workshop-editor')});
+const libraryDeps={backTo:navigation.backTo,changed:navigation.changed,state,allPoems,persist,showDialog,toast,command:libraryCommand,openEditor,render};
 const legacyLibrary=createLegacyLibrary(libraryDeps);
 let modernLibrary=null,modernLibraryPromise=null;
 async function ensureModernLibrary(){
@@ -54,7 +57,7 @@ async function ensureModernLibrary(){
   modernLibraryPromise??=import('./library-view.js').then(({createLibrary})=>{modernLibrary=createLibrary(libraryDeps);return modernLibrary;});
   return modernLibraryPromise;
 }
-if(state.libraryUi==='new')await ensureModernLibrary();
+if(state.libraryUi==='new'||navigation.initial?.screen.libraryUi==='new')await ensureModernLibrary();
 const activeLibrary=()=>state.libraryUi==='new'&&modernLibrary?modernLibrary:legacyLibrary;
 const appearance=createAppearancePreferences({state,showDialog,persist,apply:applyAppearance,toast});
 async function applyAppearance(){
@@ -139,6 +142,7 @@ function selectedEntries(c){return resolveSelection(allPoems(),c.selections).fil
 function persist(){try{workshopStore.save(state.data);reminderNotifications.check();return true;}catch{toast('No se pudo guardar: el almacenamiento del navegador está lleno.');return false;}}
 function toast(message){clearTimeout(state.toastTimer);const e=document.querySelector('#toast');e.textContent=message;e.style.display='block';state.toastTimer=setTimeout(()=>e.style.display='none',5000);}
 function showDialog(title,content,wide=false){modal.style.width=wide?'min(820px, calc(100vw - 32px))':'';modal.innerHTML=`<div class="dialog-head"><div><p class="eyebrow">MESA DE POESÍA</p><h2 id="dialog-title">${h(title)}</h2></div><button data-action="close" aria-label="Cerrar">×</button></div>${content}`;if(!modal.open)modal.showModal();
+  navigation.opened(modal);
   if(main.dataset.libraryUi==='new'){
     modal.scrollTop=0;
     modal.querySelector('.dialog-head button').focus({preventScroll:true});
@@ -148,6 +152,7 @@ function heading(eyebrow,title,subtitle,buttons=''){return `<div class="page-hea
 function applyEditorTheme(){const color=visualColor(state.data.preferences.appearance,{surface:'workshop',savedColor:state.editorTheme||''});document.documentElement.classList.toggle('working-poem',!!color);document.documentElement.style.setProperty('--working-poem-color',color||'#536907');if(color)document.documentElement.style.setProperty('--working-poem-ink',colorInk(color));document.documentElement.classList.toggle('visual-color-override',['all','workshop'].includes(visualPreferences(state.data.preferences.appearance).scope));}
 window.addEventListener('poem-color-intensity',event=>{libraryCommand({action:'color-intensity',value:event.detail}).catch(()=>{});});
 function render(){
+  navigation.changed();
   if(main.contains(document.activeElement)&&document.activeElement.matches('select')){state.renderPending=true;return;}
   applyEditorTheme();
   document.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===(['detail','export'].includes(state.view)?'contests':state.view)));
@@ -209,6 +214,7 @@ function editLayout(design){
   const folio=prefs?.items.find(f=>f.id===design?.folioId);
   const section=folio?.sections?.find(s=>s.ids.includes(poemId));
   openPageFormat(design?.layout,{
+    opened:navigation.opened,changed:navigation.changed,
     section:section?.name,
     formats:prefs?.formats?.filter(f=>f.id===poemId)||[],
     commit({name,layout,key,runs,editedTitle}){
@@ -291,7 +297,7 @@ document.addEventListener('click',async event=>{
     toast(next==='new'?'Cambiaste a la nueva Biblioteca. Tus poemas y etiquetas se conservan.':'Volviste a la Biblioteca clásica. Tus poemas y folios se conservan.');
     return;
   }
-  if(action==='close'){if(!modal.dataset.importing)modal.close();return;}
+  if(action==='close'){if(!modal.dataset.importing&&!navigation.dismiss())modal.close();return;}
   if(action==='contest-filter-tag'){const filters=contestFilters(),tag=button.dataset.tag;filters.tags=filters.tags.includes(tag)?filters.tags.filter(t=>t!==tag):[...filters.tags,tag];renderDetail();return;}
   if(action==='contest-clear-tags'){contestFilters().tags=[];renderDetail();return;}
   if(action==='contest-preview-poem'){contestFilters().previewId=button.dataset.id;renderDetail();document.querySelector('.contest-poem-preview')?.scrollIntoView({block:'nearest',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});return;}
@@ -339,7 +345,7 @@ document.addEventListener('click',async event=>{
     toast(`Orden guardado. Poema en la posición ${ordered.findIndex(selection=>selection.poemId===button.dataset.id)+1} de ${ordered.length}.`);
     return;
   }
-  if(action==='preview-cover'||action==='preview-poem'){state.preview=action==='preview-cover'?'cover':'poem';renderExport();return;}
+  if(action==='preview-cover'||action==='preview-poem'){state.preview=action==='preview-cover'?'cover':'poem';renderExport();navigation.changed();return;}
   if(action==='calendar'||action==='results-calendar'){const contest=button.dataset.id?state.data.contests.find(c=>c.id===button.dataset.id):c;try{downloadFile(safeName(contest.name)+'.ics',calendarText(contest,action==='calendar'?'deadline':'results'),'text/calendar;charset=utf-8');toast('Evento descargado. Abrilo con tu calendario para activar sus recordatorios.');}catch(e){toast(e.message);}return;}
   if(action==='docx'||action==='pdf'){
     const entries=selectedEntries(c);if(!entries.length)return;
@@ -432,7 +438,7 @@ document.addEventListener('submit',async event=>{
   if(form.id==='results-form'){const value=String(data.get('url'));if(!safeLink(value)){toast('Usá un enlace HTTP o HTTPS válido.');return;}currentContest().resultsUrl=value;currentContest().resultsConfirmedAt=new Date().toISOString();if(persist()){modal.close();render();toast('Resultados publicados: enlace confirmado y guardado.');}return;}
 });
 window.addEventListener('storage',e=>{if(e.key===LIBRARY_KEY)render();if(e.key===workshopStore.key)toast('El taller cambió en otra pestaña. Recargá para ver los cambios antes de editar.');});
-modal.addEventListener('click',event=>{if(event.target!==modal||modal.dataset.importing)return;const r=modal.getBoundingClientRect();if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)modal.close();});
+modal.addEventListener('click',event=>{if(event.target!==modal||modal.dataset.importing)return;const r=modal.getBoundingClientRect();if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom){if(!navigation.dismiss())modal.close()};});
 window.addEventListener('message',async event=>{
   if(event.origin!==location.origin||event.source!==document.querySelector('#workshop-editor').contentWindow)return;
   const message=event.data;
@@ -467,7 +473,7 @@ window.addEventListener('message',async event=>{
         await libraryCommand({action:'default-font',value:prefs.defaultFont||'atkinson'});
         await libraryCommand({action:'auto-compress',value:prefs.autoCompress!==false});
         await applyAppearance();
-        if(workshopStore.user&&!hasPendingOpen&&(state.openGeneration||0)===initialOpenGeneration){
+        if(workshopStore.user&&!navigation.initial?.panel?.document?.id&&!hasPendingOpen&&(state.openGeneration||0)===initialOpenGeneration){
           editorLoading.stage('poem','Abriendo el último poema guardado.');
           const loaded=await libraryCommand({action:'open-latest'});
           const poem=allPoems().find(p=>p.sourceKey===loaded.loadedPoemKey);
@@ -497,7 +503,7 @@ window.addEventListener('message',async event=>{
 });
 window.addEventListener('storage',event=>{if(event.key?.startsWith('escandador.cloudPoemMap.v1:')){migratePoemKeys();if(state.view==='library')render();}});
 window.addEventListener('focus',()=>{migratePoemKeys();});
-render();
+navigation.start();
 // The editor can finish before this module's dependencies load. Request readiness
 // explicitly as well as listening for its initial announcement.
 document.querySelector('#workshop-editor').contentWindow.postMessage({type:'workshop:hello'},location.origin);

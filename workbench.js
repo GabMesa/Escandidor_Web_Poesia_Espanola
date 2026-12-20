@@ -70,7 +70,7 @@ function mountPaperSelector(root, outer) {
 
 // The toolbar belongs to the outer viewport. The poem and its tools stay in the
 // same editor document so selecting a word never replaces the draft or its undo stack.
-export function mountWorkbench({ poem, lookup, search, mode, focus, selectWord, setFocus }) {
+export function mountWorkbench({ documentRef, restoreDocument, poem, lookup, search, mode, focus, selectWord, setFocus }) {
   const host = parent.document.getElementById('editor-host');
   if (!host) return;
   const root = document.documentElement;
@@ -178,7 +178,24 @@ export function mountWorkbench({ poem, lookup, search, mode, focus, selectWord, 
     root.classList.toggle('phone-desk',mobile.matches);
     types.querySelector('strong').textContent = tab === 'rhymes' ? 'Rimas' : 'Diccionario';
     position();
+    parent.dispatchEvent(new parent.Event('workshop:panel'));
   }
+  // Only expose view controls. Restoring a panel must leave the live draft intact.
+  frame.workshopPanel = {
+    read: () => ({document:documentRef(),mode:mode.value, tab:lookup.open ? lookup.dataset.tab : '', settings:settings.open, query:search.value}),
+    restore(saved,editor) {
+      if(editor&&saved.document)restoreDocument(saved.document);
+      if (mode.value !== saved.mode) {
+        mode.value = saved.mode;
+        mode.dispatchEvent(new Event('change',{bubbles:true}));
+      }
+      if (search.value !== saved.query) selectWord(saved.query);
+      lookup.dataset.tab = saved.tab;
+      lookup.open = !!saved.tab;
+      settings.open = saved.settings;
+      sync();
+    }
+  };
   // The iframe grows with long poems. Anchor the reference panel to the visible
   // portion of the *parent* page, including when a phone keyboard is open.
   function position() {
@@ -274,6 +291,7 @@ export function mountWorkbench({ poem, lookup, search, mode, focus, selectWord, 
   }
   window.addEventListener('keydown',escape);
   parent.addEventListener('keydown',escape);
+  search.addEventListener('input',sync);
   mode.addEventListener('change',sync);
   lookup.addEventListener('toggle',sync);
   settings.addEventListener('toggle',sync);

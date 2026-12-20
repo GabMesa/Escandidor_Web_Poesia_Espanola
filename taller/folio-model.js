@@ -1,3 +1,4 @@
+import {moveNote} from './poem-notes.js';
 // Membership stays in the existing tag catalog. Only presentation and order are new.
 export const bindings = [
   {id:'spiral',label:'Espiral',variants:['Paisaje','Tinta']},
@@ -150,6 +151,7 @@ export function restorePoemLinks(data,from,to,fallbackTags=[],restoredVersions=[
     data.localTags[to]??=[...fallbackTags];
     return;
   }
+  moveNote(data,from,to);
   rekeyFolioPoems(data,from,to);
   data.localTags[to]=[...new Set([...(data.localTags[to]||[]),...(data.localTags[from]??fallbackTags)])];
   delete data.localTags[from];

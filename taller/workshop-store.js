@@ -39,7 +39,7 @@ export async function openWorkshopStore({debounceMs=6000}={}){
     }else if(payload.data){
      data=payload.data;
     }else{
-     const r=await fetch('/api/workshop',{cache:'no-store'});const result=await r.json();if(!r.ok)throw Error(result.error);data=result.data;revision=result.revision;
+     const r=await fetch('/api/workshop',{cache:'no-store',headers:{'X-Workshop-Owner':String(user.id)}});const result=await r.json();if(!r.ok)throw Error(result.error);data=result.data;revision=result.revision;
     }
    }
   }
@@ -50,7 +50,7 @@ export async function openWorkshopStore({debounceMs=6000}={}){
   const authPayload=await response.json();
   user=authPayload.user||null;
   otherSessions=Number(authPayload.otherSessions)||0;
-  if(user){const r=await fetch('/api/workshop',{cache:'no-store'});const result=await r.json();if(!r.ok)throw Error(result.error);data=result.data;revision=result.revision;}
+  if(user){const r=await fetch('/api/workshop',{cache:'no-store',headers:{'X-Workshop-Owner':String(user.id)}});const result=await r.json();if(!r.ok)throw Error(result.error);data=result.data;revision=result.revision;}
  }
 
  const key=`escandador.workshop.v1:${user?.id||'guest'}`;
@@ -102,11 +102,11 @@ export async function openWorkshopStore({debounceMs=6000}={}){
   try{
    let upload=snapshot;
    for(let attempt=0;attempt<4;attempt++){
-    const serialized=JSON.stringify({revision:runtime.revision,data:upload});
+    const serialized=JSON.stringify({owner:user.id,revision:runtime.revision,data:upload});
     const useKeepalive=keepalive&&new TextEncoder().encode(serialized).byteLength<=60000;
     const r=await fetch('/api/workshop',{method:'PUT',headers:{'Content-Type':'application/json'},body:serialized,...(useKeepalive?{keepalive:true}:{})}),result=await r.json();
     if(r.status===409&&attempt<3){
-     const latestResponse=await fetch('/api/workshop',{cache:'no-store'}),latest=await latestResponse.json();if(!latestResponse.ok)throw Error(latest.error||'No se pudo actualizar el taller.');
+     const latestResponse=await fetch('/api/workshop',{cache:'no-store',headers:{'X-Workshop-Owner':String(user.id)}}),latest=await latestResponse.json();if(!latestResponse.ok)throw Error(latest.error||'No se pudo actualizar el taller.');
      upload=mergeWorkshop(runtime.baseline,upload,latest.data);runtime.revision=latest.revision;runtime.baseline=structuredClone(latest.data);continue;
     }
     if(!r.ok)throw Error(result.error||'No se pudo guardar.');

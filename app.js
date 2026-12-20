@@ -3060,6 +3060,7 @@ function loadVersionById(poemKey, versionId, {remember=true}={}) {
     ? { ...version.lineOverrides }
     : {};
   state.loadedVersionTitle = selectedPoemKey;
+  window.frameElement?.refreshNotes?.();
   state.loadedVersionId = selectedVersionId;
   if(remember)saveLastWorkedPoemReference(selectedPoemKey, selectedVersionId);
   state.openAdvancedByLine = {};
@@ -3875,6 +3876,7 @@ function createNewPoem() {
   state.openAdvancedByLine = {};
   state.loadedVersionTitle = '';
   state.loadedVersionId = '';
+  window.frameElement?.refreshNotes?.();
 
   applyPoemFont(loadDefaultPoemFont());
 
@@ -3999,6 +4001,7 @@ function saveCurrentPoemVersion(options = {}) {
     ? loadedPoemKey
     : matchingPoemKey || createLocalPoemKey();
   const versions = Array.isArray(store.poems[poemKey]) ? store.poems[poemKey] : [];
+  const isNewPoem = !loadedPoemKey && versions.length === 0;
   const previousTitle = versions.length ? getStoredPoemTitle(poemKey, versions) : '';
   setStoredPoemTitle(versions, title);
   store.poems[poemKey] = versions;
@@ -4042,6 +4045,7 @@ function saveCurrentPoemVersion(options = {}) {
         refreshSavedPoemNameOptions(poemKey);
         refreshSavedPoemVersionOptions(poemKey, String(latest.id ?? ''));
         state.loadedVersionTitle = poemKey;
+        window.frameElement?.refreshNotes?.();
         state.loadedVersionId = String(latest.id ?? '');
         saveLastWorkedPoemReference(poemKey, state.loadedVersionId);
         if (notify && notifyWhenUnchanged) showToast('Sin cambios para guardar.', 'warning');
@@ -4082,6 +4086,8 @@ function saveCurrentPoemVersion(options = {}) {
   state.loadedVersionTitle = poemKey;
   state.loadedVersionId = String(nextVersion.id ?? '');
   saveLastWorkedPoemReference(poemKey, state.loadedVersionId);
+  if (isNewPoem) window.frameElement?.poemNotes?.attach(poemKey);
+  window.frameElement?.refreshNotes?.();
   updateVersionManagerStatus();
   if (notify) {
     showToast('Poema guardado.', 'success');
@@ -4537,6 +4543,7 @@ function deleteSelectedPoemVersion(confirmed = false) {
   if (state.loadedVersionTitle === selectedTitle && state.loadedVersionId === selectedVersionId) {
     state.loadedVersionTitle = '';
     state.loadedVersionId = '';
+    window.frameElement?.refreshNotes?.();
   }
 
   refreshSavedPoemNameOptions(selectedTitle);
@@ -4583,6 +4590,7 @@ function deleteSelectedPoemEntry() {
   if (state.loadedVersionTitle === selectedTitle) {
     state.loadedVersionTitle = '';
     state.loadedVersionId = '';
+    window.frameElement?.refreshNotes?.();
   }
 
   refreshSavedPoemNameOptions('');
@@ -7995,6 +8003,7 @@ document.addEventListener('keydown', (event) => {
   const key = String(event.key || '').toLowerCase();
   if (key === 's') {
     event.preventDefault();
+    if (event.target.closest?.('.private-note')) return;
     saveCurrentPoemVersion({ notify: true, notifyWhenUnchanged: true });
     return;
   }

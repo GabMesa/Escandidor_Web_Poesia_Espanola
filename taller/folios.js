@@ -154,7 +154,7 @@ export function createFolios({state,persist,render,showDialog,toast,chosen,selec
     const key=fingerprint(text);
     const runs=prefs().formats?.find(f=>f.id===page&&f.key===key)?.runs;
     const chapter=current.sections[current.sectionOf.get(page)];
-    const empty=`<div class="empty-folio"><span aria-hidden="true">✧</span><p>${current.tag?'Abrí un poema y tocá «Mover» para traer su hoja a este folio.':current.id==='none'&&groups.find(f=>f.id==='all').rows.length?'Todos tus poemas ya tienen folio.':'Tu primer poema empieza acá.'}</p>
+    const empty=`<div class="empty-folio"><span aria-hidden="true">✧</span><p>${current.tag?'Elegí uno o varios poemas en el índice de origen y arrastrá las hojas a este folio.':current.id==='none'&&groups.find(f=>f.id==='all').rows.length?'Todos tus poemas ya tienen folio.':'Tu primer poema empieza acá.'}</p>
       ${current.tag?btn('loose',groups.find(f=>f.id==='none').rows.length?'Ver hojas sueltas →':'Ver todos los poemas →'):current.id==='none'&&groups.find(f=>f.id==='all').rows.length?btn('back','Volver a la biblioteca'):'<button data-action="new-poem">Escribir un poema →</button>'}</div>`;
     const body=p?`${chapter?'<h3>'+h(chapter.name)+'</h3>':''}<h2>${h(p.title)}</h2><div class="folio-verses">${formatPoem(text,runs,true)}</div>`:
       `<p class="folio-kicker">Índice · ${rows.length} ${rows.length===1?'poema':'poemas'}</p><h2>${h(current.name)}</h2>${index||empty}`;
@@ -166,9 +166,10 @@ export function createFolios({state,persist,render,showDialog,toast,chosen,selec
       <div class="folio-board" aria-hidden="true"></div>${hardware(i)}
       <article class="folio-paper" data-kind="${i}">${p?`<i class="poem-edge" aria-hidden="true" style="background:${sheetColor(p)}"></i>`:''}${i===4?binding(i):''}<div class="leaf-window"><div class="leaf-flow" ${p?'data-poetry':''}>${body}</div></div></article></div></div>
       <aside aria-label="Herramientas de lectura" class="reader-panel">
-        ${classic?'':sheetActions(p)}
         <div class="reading-head">${btn('back','← Folios')}${p?btn('read','Índice'):''}</div>
         <div class="switch-folio">${btn('switch','‹',-1,'aria-label="Folio anterior"')}<select id="reading-folio" aria-label="Folio abierto">${groups.map(f=>option(f.id,f.name,current.id)).join('')}</select>${btn('switch','›',1,'aria-label="Folio siguiente"')}</div>
+        <div class="reader-tools">
+        ${classic?'':sheetActions(p)}
         <div class="reading-options" id="reading-options">
           ${p?`<div class="options-label">Poema</div>
           ${classic?`<button class="primary" data-lib="open-version">Llevar a la mesa ↗</button>
@@ -179,7 +180,7 @@ export function createFolios({state,persist,render,showDialog,toast,chosen,selec
           <div class="options-label">Folio</div>
           ${p?btn('read',menuIcon('index')+'Volver al índice'):
             `${last?btn('resume-page','Retomar «'+h(last.title)+'»','','class="primary"'):''}<button class="${last?'':'primary'}" data-action="new-poem">${menuIcon('add')}Nuevo poema</button>`}
-          ${!p&&rows.length?btn('transfer',menuIcon('book')+(current.id==='all'?'Agregar a folio':'Mover poemas')):''}
+          ${!p&&rows.length?btn('transfer',menuIcon('book')+(current.id==='all'?'Agregar a folio':'Mover o copiar hojas')):''}
           ${rows.length?btn('order',menuIcon('order')+'Secciones y orden'):''}
           ${btn('inspect',menuIcon('table')+'Ver en tabla')}
           ${!p&&rows.length?`<button data-lib="prepare-folio">${menuIcon('book')}Preparar poemario</button>`:''}
@@ -189,6 +190,7 @@ export function createFolios({state,persist,render,showDialog,toast,chosen,selec
           ${layoutControls(current.layout)}</div></details>
           ${btn('custom',menuIcon('cover')+'Personalizar folio')}
           <button class="reader-workshop" aria-expanded="false" aria-controls="workshop-header" data-lib="folio-workshop">${menuIcon('account')}Cuenta y taller</button>
+        </div>
         </div>
         <div class="reading-steps" data-empty="${!rows.length}">${btn('step','←',-1,'aria-label="Hoja anterior"')}<span aria-live="polite" id="reading-counter"></span>${btn('step','→',1,'aria-label="Hoja siguiente"')}${p&&classic?btn('move','Mover','','aria-label="Mover hoja"'):''}${btn('tools','<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>','','aria-controls="reading-options" aria-label="Opciones de lectura" aria-expanded="false"')}</div>
       </aside></div></div>`;
@@ -312,7 +314,7 @@ export function createFolios({state,persist,render,showDialog,toast,chosen,selec
     return false;
   }
   function transferIndex(){
-    const verb=current.id==='all'?'Agregar':'Mover';
+    const verb=current.id==='all'?'Agregar':'Mover o copiar';
     showDialog(verb+' poemas a otro folio',`<div class="index-transfer">
       <label><input type="checkbox" name="all">Seleccionar todos (${current.rows.length})</label>
       <div class="transfer-list">${current.rows.map(p=>`<label><input type="checkbox" name="poem" value="${h(p.id)}">${h(p.title)}</label>`).join('')}</div>
@@ -334,7 +336,13 @@ export function createFolios({state,persist,render,showDialog,toast,chosen,selec
       const ids=new Set(boxes.filter(box=>box.checked).map(box=>box.value));
       const poems=current.rows.filter(p=>ids.has(p.id));
       if(!poems.length)return;
-      const source=current;
+      transferSelection(poems,current);
+    };
+    form.onchange=update;
+    update();
+  }
+  function transferSelection(poems,source){
+      if(!source||!poems.length)return;
       openSheetTransfer({selection:poems,source,color:sheetColor(poems[0]),
         folders:()=>folioList(tagCatalog(state.data,groups.find(f=>f.id==='all').rows),[],prefs()).filter(f=>f.tag&&f.id!==source.id),
         showDialog,folioThumbnail,save:placeSheet,refresh:render,
@@ -343,21 +351,18 @@ export function createFolios({state,persist,render,showDialog,toast,chosen,selec
           if(!source.tag)return confirmTrash(poems);
           if(!detachSheets(poems,source.tag))return toast('No se pudieron quitar las hojas.');
           document.querySelector('#modal').close();
-          leaf=0;render();toast('Se quitaron de «'+source.name+'». Los poemas siguen en la biblioteca.');
+          leaf=0;render();toast((poems.length===1?'Hoja retirada':'Hojas retiradas')+' de «'+source.name+'». Se conserva el contenido en la biblioteca.');
         }});
-    };
-    form.onchange=update;
-    update();
   }
   function placeSheet(form,values,copy=false){
     const batch=form.hasAttribute('data-source');
     const ids=new Set(batch?values.getAll('poem'):[form.dataset.page]);
-    const source=batch?current:groups.find(f=>f.id==='all');
-    const poems=source.rows.filter(p=>ids.has(p.id));
-    const origin=batch?current.tag:values.get('origin');
+    const source=groups.find(f=>f.id===(batch?form.dataset.source:'all'));
+    const poems=source?.rows.filter(p=>ids.has(p.id))||[];
+    const origin=batch?source?.tag:values.get('origin');
     const memberships=p=>state.data.localTags[p.id]??p.tags??[];
     const stale=p=>!values.has('keep')&&memberships(p).length&&!memberships(p).includes(origin);
-    if(!poems.length||ids.size!==poems.length||(batch&&form.dataset.source!==current.id)||
+    if(!poems.length||ids.size!==poems.length||(batch&&ui.tab==='folios'&&source!==current)||
       (source.id!=='all'||!batch)&&poems.some(stale)){
       document.querySelector('#modal').close();toast('Volvé a abrir la hoja para moverla.');return;
     }
@@ -401,7 +406,7 @@ export function createFolios({state,persist,render,showDialog,toast,chosen,selec
     toast('Hoja en «'+[...targets,name].filter(Boolean).join('», «')+'».');
   }
   function formatGroup(f){
-    showDialog('Formato del folio',`<form id="library-layout-form" data-group="${h(f.id)}">
+    showDialog('Formato de todo el folio',`<form id="library-layout-form" data-group="${h(f.id)}">
       <p>Se aplica a la lectura de todos los poemas de <strong>${h(f.name)}</strong>.</p>
       <div class="group-layout">${layoutControls(f.layout)}
         <label>Tipografía<select name="font">${[['mesa','Garamond'],['classic','Georgia'],['sans','Sans serif']].map(([key,label])=>option(key,label,f.font)).join('')}</select></label>
@@ -807,5 +812,5 @@ export function createFolios({state,persist,render,showDialog,toast,chosen,selec
     const {id,name,kind,image,variant,layout,font,size}=group;
     return {folioId:id,poemId,layout:{...layout,font,size},initialItem:{id,label:name,kind,image,variant,order:[],size,font,layout}};
   }
-  return {moveSheet,layoutTarget,groups:()=>groups,current:()=>current===createCover?groups[0]:current,design:()=>layoutTarget(current===createCover?groups[0]:current,page),mount,refresh,html,action,submit,close(){opened=false;page=''}};
+  return {moveSheet,transferSelection,layoutTarget,groups:()=>groups,current:()=>current===createCover?groups[0]:current,design:()=>layoutTarget(current===createCover?groups[0]:current,page),mount,refresh,html,action,submit,close(){opened=false;page=''}};
 }

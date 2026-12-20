@@ -1,10 +1,29 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { applyTrashPolicy, TRASH_MAX_BYTES, trashTimestamp } from '../trash-policy.js';
+import { applyTrashPolicy, libraryTrashImpact, TRASH_MAX_BYTES, trashTimestamp } from '../trash-policy.js';
 import { cleanupTrashForAllUsers } from '../workers/trash-cleanup.js';
 
 const now = Date.parse('2026-10-13T12:00:00Z');
 const entry = (id, age, size = 10) => ({ id, title: 'Poema', deletedAt: new Date(now - age * 86400000).toISOString(), versions: [{ content: 'é'.repeat(size) }] });
+
+test('library checks all copies together without changing the trash or the original poems', () => {
+  const store={poems:{a:[{id:1},{id:2}],b:[{id:3}]},trash:{previous:Array.from({length:9},(_,i)=>entry(i,1))}};
+  const original=structuredClone(store);
+  const check=poemKeys=>libraryTrashImpact(store,{action:'delete-poems',poemKeys},key=>key,null,now);
+  assert.equal(check(['a','a']).atRisk,0);
+  assert.equal(check(['a','b']).atRisk,1);
+  assert.deepEqual(store,original);
+});
+
+test('only the selected versions count toward the UTF-8 limit', () => {
+  const small={id:1,poemText:'una flor'},large={id:2,poemText:'é'.repeat(TRASH_MAX_BYTES/2)};
+  const store={poems:{a:[small,large]},trash:{}};
+  const check=options=>libraryTrashImpact(store,{poemKeys:['a'],...options},()=> 'Luna',()=>({removed:[small]}),now);
+  assert.equal(check({action:'delete-version',versionId:'2'}).atRisk,1);
+  assert.equal(check({action:'delete-versions',entries:[{poemKey:'a',versionId:'1'}]}).atRisk,0);
+  assert.equal(check({action:'compress'}).atRisk,0);
+  assert.equal(check({action:'delete-poems'}).atRisk,1);
+});
 
 test('expires exactly at thirty days and keeps newer copies', () => {
   const result = applyTrashPolicy([entry(1, 30), entry(2, 29), entry(3, 31)], { now });

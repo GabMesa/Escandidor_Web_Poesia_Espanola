@@ -173,14 +173,16 @@
 @media(min-width:761px){
  #main .folio-read .sheet-reader{
    grid-template-columns:minmax(280px,calc((max(400px,100dvh - 82px) - 96px)*var(--ratio))) clamp(222px,20vw,266px);
-   & .sheet-actions{grid-area:2/2;align-self:start;margin-top:24px;padding:12px;max-height:calc(100% - 80px);overflow:auto}
+   & .reader-tools{grid-area:2/2;align-self:start;margin-top:24px;padding:8px;max-height:calc(100% - 80px);overflow:auto;scrollbar-width:thin;background:var(--paper);border-radius:14px;box-shadow:0 6px 22px #201a1626}
+   & aside.reader-panel .reader-tools .sheet-actions{box-shadow:none}
+   & aside.reader-panel .reader-tools .reading-options{display:grid;position:static;width:100%;padding:0;max-height:none;overflow:visible;box-shadow:none}
+   & aside.reader-panel .reader-tools .sheet-actions+.reading-options>.options-label:first-child{display:none}
    & .sheet-actions button span:first-of-type{display:none}
    & .sheet-caption{display:grid;gap:6px;padding:8px 10px 16px;border-bottom:1px solid var(--rule);margin-bottom:5px;overflow-wrap:anywhere}
    & .sheet-caption small{text-transform:uppercase;letter-spacing:.12em;color:#845535}
    & .sheet-caption strong{font:500 26px/1.1 "Mesa Serif",Georgia}
-   & aside.reader-panel:not(:has(.sheet-actions)) .reading-options{display:grid;grid-area:2/2;position:static;align-self:start;width:100%;max-height:calc(100% - 80px);margin-top:24px;padding:12px;border-radius:14px;background:var(--paper)}
-   & aside.reader-panel:not(:has(.sheet-actions)) .reading-steps [data-lib=folio-tools]{display:none}
-   & aside.reader-panel:not(:has(.sheet-actions)) .switch-folio{width:calc(100% - 80px);border-radius:0 12px 12px 0}
+   & aside.reader-panel .reading-steps [data-lib=folio-tools]{display:none}
+   & aside.reader-panel .switch-folio{width:calc(100% - 80px);border-radius:0 12px 12px 0}
  }
 }
 @media(max-width:760px){
@@ -190,6 +192,7 @@
    & aside.reader-panel{
      & .reading-head button{font-size:12px}
      & .switch-folio select{font-size:16px}
+     & .reader-tools{display:contents}
      & .sheet-actions{grid-area:3/1;grid-template-columns:repeat(4,minmax(0,1fr));padding-inline:39px}
      & .sheet-actions button{flex-direction:column;justify-content:center;gap:4px;font:500 11px system-ui;padding:0}
      & .sheet-caption,& .sheet-actions button span:last-of-type{display:none}
@@ -773,5 +776,37 @@
     & .desk-stage{grid-column:1;grid-row:2}
     & .transfer-covers{grid-column:2;grid-row:1 / 3}
     & .rack-controls{grid-row:3}
+  }
+}
+
+/* Shared controls in the new library only. */
+#main[data-library-ui="new"]{
+  & .library-trash-row,& .trash-tools{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+  & .library-trash-row label{flex:1;min-width:130px;overflow-wrap:anywhere;cursor:pointer}
+  & .library-trash-row small{display:block;font-weight:400;color:var(--muted)}
+  & .trash-tools{margin:20px 0 8px;background:var(--surface-2);padding:12px;border-radius:10px}
+  & .trash-tools button:disabled{opacity:.65;cursor:default}
+  & .library-trash input[type=checkbox]{accent-color:var(--action);flex:none}
+  & .detail-scope{display:block;color:var(--muted);margin:8px 0}
+  & #table-history{scroll-margin-block:16px 84px}
+  & [data-lib=jump-history]{text-decoration:underline;text-underline-offset:3px}
+  & .table-status{flex-wrap:wrap}
+  & .format-picker [data-lib=clear-format]{width:auto;margin:12px 0;color:var(--text);background:var(--surface-2)}
+}
+body:has(#main[data-library-ui="new"]) #modal:not(:has(.transfer-desk)){
+  overflow-wrap:anywhere;
+  & .dialog-head{align-items:center;gap:12px}
+  & .dialog-head h2{margin:0;text-wrap:balance}
+  & .dialog-head button{flex:none;width:44px;height:44px;padding:0;border-radius:12px}
+  & .form-foot{gap:10px;display:flex;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+  & .form-foot :is(.muted,.hint){margin-right:auto;flex:1 1 160px}
+  & .form-foot button{min-height:44px;white-space:normal}
+  & .danger,& [data-lib=confirm-delete]{color:#fff;background:#983e31;border-color:#983e31}
+  & #transfer-source{width:100%;margin-bottom:12px}
+  & .tag-catalog{border-block:1px solid var(--line);padding-block:10px;margin-block:16px}
+  @media(max-width:540px){
+    & .form-foot button{flex:1 1 130px}
+    & .form-foot .primary{flex-basis:100%}
+    & .form-foot .muted{flex-basis:100%}
   }
 }

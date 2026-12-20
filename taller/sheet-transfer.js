@@ -176,11 +176,29 @@ export function openSheetTransfer({poem,text,color,source,folders,views,detach,s
     name.scrollIntoView({block:'nearest'});
   }
   create.onsubmit=e=>{e.preventDefault();if(!busy&&name.value.trim())commit()};
+  let previousStatus;
   function mark(target){
     if(target===hover)return;
+    if(previousStatus!==undefined){
+      status.textContent=previousStatus;
+      status.style.height='';
+      status.style.overflow='';
+      previousStatus=undefined;
+    }
     hover?.classList.remove('over');
     hover=target;
     hover?.classList.add('over');
+    if(target?.dataset.drop==='folder'){
+      previousStatus=status.textContent;
+      // Keep the drop target under the pointer when the hint wraps.
+      status.style.height=status.getBoundingClientRect().height+'px';
+      status.style.overflow='hidden';
+      const amount=stack?count+' hojas':'1 hoja';
+      const destination='«'+target.dataset.tag+'»';
+      status.textContent=hasOrigin()&&!copies?
+        `Mover ${amount} a ${destination}. ${stack?'Salen':'Sale'} solo de «${source.name}».`:
+        `Agregar ${amount} a ${destination}. Se conservan los folios actuales.`;
+    }
   }
   async function drop(target){
     if(busy)return;

@@ -3,6 +3,14 @@ const workshop = fields('view libraryUi query tags tagMode checked contestId con
 const library = fields('tab poemId versionId grouped detail detailFolio historyId tableFolio sort desc selecting checkedVersions listY tableScroll tableLeft filterKey searchTerm searchPoem');
 const panes = ['.library-list','.library-inspector','.reading-options','.history-preview-paper','.history-list','#modal'];
 
+// workshopPanel.read() may grow new tools. Keep only their navigation state.
+export function panelPosition(panel){
+  if(!panel)return;
+  const {document,mode,focus,tab,settings,query}=panel;
+  return {document:document&&{key:document.key,id:document.id},mode,focus,tab,settings,
+    query:tab==='notes'?'':query};
+}
+
 // Context changes update the entry. Only moving to a different destination pushes.
 export function destination({screen,ui,modern,panel,dialog,version,pane}){
   const {view,libraryUi,contestId,preview}=screen;
@@ -34,12 +42,51 @@ export function publicRoute(location,{screen,ui}){
   return url;
 }
 
-export function workshopHistory({state,owner,modern,render,modal,frame}){
+export function workshopHistory({state,owner,modern,render,toast,modal,frame}){
   const dialogs=new Map();
   let current,active,pendingPanel,restoring=false,scheduled=false,scrollTimer;
   const valid=entry=>entry?.schema===1&&entry.owner===owner;
   const initial=valid(history.state?.workshop)?history.state.workshop:null;
   history.scrollRestoration='manual';
+
+  // Keep one shallow bookmark per library tab in this owner's history entry.
+  // Only whitelisted UI fields and identifiers cross tab boundaries.
+  let bookmarks={},row;
+  function remember(entry){
+    if(entry?.screen.view!=='library'||entry.screen.libraryUi!=='new'||entry.dialog)return;
+    const {ui,modern,offsets,y,row,screen:{query,tags,tagMode}}=entry;
+    bookmarks[ui.tab]={ui,modern,offsets,y,row,query,tags,tagMode};
+  }
+  function place(entry){
+    panes.forEach((selector,i)=>{
+      if(entry.offsets[i])document.querySelector(selector)?.scrollTo(...entry.offsets[i]);
+    });
+    window.scrollTo({top:entry.y,behavior:'instant'});
+    row=entry.row;
+    if(state.view!=='library'||active)return;
+    if(entry.ui.tab==='poems'&&entry.ui.poemId&&entry.ui.poemId!==state.library.poemId){
+      row=null;
+      toast('El poema ya no está en esta lista. Revisá la búsqueda y los filtros.');
+    }else if(row&&entry.ui.tab==='poems'&&!entry.ui.detail){
+      const target=[...document.querySelectorAll('[data-lib=select]')].find(button=>
+        button.dataset.id===row.id&&button.closest('.table-folder')?.dataset.group===row.group);
+      target?.focus({preventScroll:true});
+    }
+  }
+  function resume(tab){
+    if(state.libraryUi!=='new')return false;
+    if(state.view==='library'&&state.library.tab===tab)return true;
+    if(!Object.hasOwn(bookmarks,tab))return false;
+    const saved=structuredClone(bookmarks[tab]);
+    const {query,tags,tagMode}=saved;
+    Object.assign(state,{view:'library',query,tags,tagMode});
+    // Marks are shared across tabs. Never undo a deliberate deselection.
+    Object.assign(state.library,saved.ui,{checkedVersions:state.library.checkedVersions});
+    modern().restore(saved.modern);
+    render();
+    place(saved);
+    return true;
+  }
 
   function snapshot(){
     const offsets=panes.map(selector=>{
@@ -47,18 +94,19 @@ export function workshopHistory({state,owner,modern,render,modal,frame}){
       return node&&[node.scrollLeft,node.scrollTop];
     });
     const version=modal.querySelector('[data-history-select][aria-selected=true]')?.dataset.historySelect;
-    return {schema:1,owner,screen:workshop(state),ui:library(state.library),
+    return {schema:1,owner,bookmarks,row,screen:workshop(state),ui:library(state.library),
       modern:state.libraryUi==='new'?modern()?.position():null,
-      panel:pendingPanel??frame.workshopPanel?.read(),dialog:active,version:active&&version,
+      panel:panelPosition(pendingPanel??frame.workshopPanel?.read()),dialog:active,version:active&&version,
       pane:document.querySelector('#zen[open] .zen-bar')?.dataset.active,offsets,y:window.scrollY};
   }
 
   function save(replace=false){
     if(restoring)return;
+    const previous=history.state?.workshop;
+    if(valid(previous)&&(previous.screen.view!==state.view||previous.ui.tab!==state.library.tab))remember(previous);
     const next=snapshot();
     const push=!replace&&current&&destination(current)!==destination(next);
     // Back controls may reuse the preceding entry only when it is their target.
-    const previous=history.state?.workshop;
     next.parent=push?{
       view:current.screen.view,tab:current.ui.tab,detail:current.ui.detail,
       reader:current.modern?.reader,dialog:current.dialog,focus:current.panel?.focus
@@ -115,7 +163,8 @@ export function workshopHistory({state,owner,modern,render,modal,frame}){
   }
   function restoreDialog(entry){
     const missingPoem=entry.screen.view==='library'&&entry.ui.poemId&&entry.ui.poemId!==state.library.poemId;
-    const target=missingPoem||entry.screen.view!==state.view?null:dialogs.get(entry.dialog);
+    const missingSheet=entry.modern?.reader.page&&entry.modern.reader.page!==modern()?.position().reader.page;
+    const target=missingSheet||missingPoem||entry.screen.view!==state.view?null:dialogs.get(entry.dialog);
     if(modal.open&&(!target||active!==entry.dialog))modal.close();
     const zen=document.querySelector('#zen[open]');
     if(zen&&zen!==target?.node)zen.suspend();
@@ -151,6 +200,7 @@ export function workshopHistory({state,owner,modern,render,modal,frame}){
     try{
       document.activeElement?.blur();
       state.pendingOpen=state.openingEditorId=state.formatRequest=null;
+      bookmarks=structuredClone(entry.bookmarks||{});
       Object.assign(state,structuredClone(entry.screen));
       Object.assign(state.library,structuredClone(entry.ui));
       if(['detail','export'].includes(state.view)&&!state.data.contests.some(c=>c.id===state.contestId)){
@@ -161,10 +211,7 @@ export function workshopHistory({state,owner,modern,render,modal,frame}){
       applyPanel();
       render();
       restoreDialog(entry);
-      panes.forEach((selector,i)=>{
-        if(entry.offsets[i])document.querySelector(selector)?.scrollTo(...entry.offsets[i]);
-      });
-      window.scrollTo({top:entry.y,behavior:'instant'});
+      place(entry);
     }finally{restoring=false;}
     save(true);
   }
@@ -194,14 +241,19 @@ export function workshopHistory({state,owner,modern,render,modal,frame}){
         save(leavingFocus||!current.panel||!state.startupComplete);
       }
     });
-    document.addEventListener('click',()=>{
+    document.addEventListener('click',event=>{
+      const button=event.target.closest('[data-lib=select]');
+      if(button){
+        row={id:button.dataset.id,group:button.closest('.table-folder')?.dataset.group};
+        save(true);
+      }
       if(scrollTimer){clearTimeout(scrollTimer);scrollTimer=null;save(true);}
     },true);
     window.addEventListener('scroll',()=>{
       if(!restoring&&!scrollTimer)scrollTimer=setTimeout(()=>{scrollTimer=null;save(true)},100);
     },true);
     document.addEventListener('change',event=>{
-      if(event.target.matches('[data-check-poem],#tag-mode'))queueMicrotask(()=>save(true));
+      if(event.target.matches('[data-check-poem],#tag-mode,#contest-selected-only,#contest-tag-mode'))queueMicrotask(()=>save(true));
     });
     document.addEventListener('input',event=>{
       if(['poem-search','contest-poem-search'].includes(event.target.id))queueMicrotask(()=>save(true));
@@ -222,5 +274,5 @@ export function workshopHistory({state,owner,modern,render,modal,frame}){
     },true);
     modal.addEventListener('cancel',event=>{if(dismiss())event.preventDefault()});
   }
-  return {start,changed,opened,dismiss,initial,backTo};
+  return {resume,start,changed,opened,dismiss,initial,backTo};
 }

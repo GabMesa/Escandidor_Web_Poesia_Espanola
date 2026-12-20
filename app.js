@@ -1,3 +1,4 @@
+import {matchingKeys,resolveSaveKey,occupiedTitle} from './poem-identity.js';
 import { createWritingBar, mountWorkbench } from './workbench.js';
 import { poemStorage } from './poem-storage.js';
 import {showPoemColorPicker,COLOR_INTENSITIES} from './poem-color-picker.js';
@@ -2682,7 +2683,7 @@ function loadPoemMemoryStore() {
 
     if (changed) {
       try {
-        writePersistentStorage(poemStorage, LOCAL_POEM_MEMORY_KEY, JSON.stringify({ schemaVersion: 2, poems, trash }));
+        writePersistentStorage(poemStorage, LOCAL_POEM_MEMORY_KEY, JSON.stringify({ ...parsed, schemaVersion: 2, poems, trash }));
         // The editor and workshop share this store even if the iframe initializes first.
         if (legacyKeys.length) poemStorage.legacyKeys = {
           owner: poemStorage.getItem('escandador.poemMemory.activeOwner.v1') || 'anonymous',
@@ -2693,7 +2694,7 @@ function loadPoemMemoryStore() {
       }
     }
 
-    return replaceLibraryState({ schemaVersion: 2, poems, trash });
+    return replaceLibraryState({ ...parsed, schemaVersion: 2, poems, trash });
   } catch {
     return replaceLibraryState(emptyStore);
   }
@@ -4118,14 +4119,13 @@ function saveCurrentPoemVersion(options = {}) {
   }
   const loadedVersionId = String(state.loadedVersionId ?? '').trim();
   const store = loadPoemMemoryStore();
-  const matchingPoemKey = Object.keys(store.poems).find(key => importTitleKey(getStoredPoemTitle(key,store.poems[key])) === importTitleKey(title));
-  if(matchingPoemKey&&loadedPoemKey&&matchingPoemKey!==loadedPoemKey){
-    if(notify)showToast('Ya existe un poema con ese título. Abrilo desde la biblioteca para agregar una versión.', 'warning');
+  let poemKey;
+  try {
+    poemKey = resolveSaveKey(store.poems, title, loadedPoemKey, loadedVersionId, createLocalPoemKey);
+  } catch (error) {
+    if (notify) showToast(error.message, 'warning');
     return false;
   }
-  const poemKey = loadedPoemKey && loadedVersionId && Array.isArray(store.poems[loadedPoemKey])
-    ? loadedPoemKey
-    : matchingPoemKey || createLocalPoemKey();
   const versions = Array.isArray(store.poems[poemKey]) ? store.poems[poemKey] : [];
   const isNewPoem = !loadedPoemKey && versions.length === 0;
   const previousTitle = versions.length ? getStoredPoemTitle(poemKey, versions) : '';
@@ -4162,11 +4162,11 @@ function saveCurrentPoemVersion(options = {}) {
       if (latestSignature !== nextSignature || previousTitle !== title) {
         // Metadata changes update this checkpoint without duplicating the poem text.
         Object.assign(nextVersion, { id: latest.id, savedAt: latest.savedAt, versionNumber: latest.versionNumber, label: latest.label, kind: saveKind === 'manual' ? 'manual' : latestKind });
-        versions[versions.length - 1] = nextVersion;
+        versions[versions.length - 1] = { ...latest, ...nextVersion };
       } else if (saveKind === 'manual' && latestKind === 'autosave') {
         // Explicit saving marks this existing checkpoint for cloud sync; keep its identity and date.
         Object.assign(nextVersion, latest, { kind: 'manual', poemTitle: title });
-        versions[versions.length - 1] = nextVersion;
+        versions[versions.length - 1] = { ...latest, ...nextVersion };
       } else {
         refreshSavedPoemNameOptions(poemKey);
         refreshSavedPoemVersionOptions(poemKey, String(latest.id ?? ''));
@@ -4463,21 +4463,17 @@ function renamePoemTitleInline(poemKey, nextTitleRaw) {
 
   const selectedTitleBefore = String(savedPoemName?.value ?? '').trim();
   const selectedVersionBefore = String(savedPoemVersion?.value ?? '').trim();
-  const visibleTitleBefore = normalizePoemTitle(poemTitle?.value ?? '');
   const store = loadPoemMemoryStore();
   const sourceVersions = Array.isArray(store.poems?.[selectedPoemKey]) ? store.poems[selectedPoemKey] : [];
-  if(Object.keys(store.poems).some(key=>key!==selectedPoemKey&&importTitleKey(getStoredPoemTitle(key,store.poems[key]))===importTitleKey(targetTitle))){
-    showToast('Ya existe un poema con ese título.', 'warning');return false;
+  if(matchingKeys(store.poems,targetTitle).some(key=>key!==selectedPoemKey)){
+    showToast(occupiedTitle, 'warning');return false;
   }
   if (!sourceVersions.length) {
     return false;
   }
   const sourceTitle = getStoredPoemTitle(selectedPoemKey, sourceVersions);
-  const wasVisibleOnPage =
-    visibleTitleBefore === sourceTitle ||
-    state.currentAnalysisTitle === sourceTitle ||
-    selectedTitleBefore === selectedPoemKey ||
-    state.loadedVersionTitle === selectedPoemKey;
+  const wasVisibleOnPage = state.loadedVersionTitle === selectedPoemKey &&
+    normalizePoemTitle(poemTitle?.value) === sourceTitle;
   if (sourceTitle === targetTitle) return true;
   setStoredPoemTitle(sourceVersions, targetTitle);
 
@@ -4486,13 +4482,17 @@ function renamePoemTitleInline(poemKey, nextTitleRaw) {
     return false;
   }
 
-  if (state.currentAnalysisTitle === sourceTitle) {
+  if (wasVisibleOnPage && state.currentAnalysisTitle === sourceTitle) {
     state.currentAnalysisTitle = targetTitle;
   }
 
   renamePoemColorKey(sourceTitle, targetTitle);
   renameRhymeColorStoreKey(sourceTitle, targetTitle);
 
+  const saved = sortPoemVersions(sourceVersions).findLast(v => v.kind !== 'autosave');
+  if (saved) window.dispatchEvent(new CustomEvent('escandidor:poem-renamed', {
+    detail: { poemKey: selectedPoemKey, title: targetTitle, version: structuredClone(saved), renameOnly: true }
+  }));
   const previousLastWorked = loadLastWorkedPoemReference();
   if (previousLastWorked && previousLastWorked.title === selectedPoemKey) {
     saveLastWorkedPoemReference(selectedPoemKey, previousLastWorked.versionId);
@@ -4736,20 +4736,26 @@ async function importPlannedPoems(entries,progress){
   // Validate the whole choice before touching the existing library.
   for(const entry of entries){
     const error=poemValidationError(entry.title,entry.text);if(error)throw Error(error);
+    if(!entry.targetKey && matchingKeys(initial.poems,entry.title).length)throw Error('Revisá el destino de la importación. Ya existe un poema con ese título.');
     if(entry.targetKey){const versions=initial.poems[entry.targetKey];if(!versions?.length||importTitleKey(getStoredPoemTitle(entry.targetKey,versions))!==importTitleKey(entry.title))throw Error('Cambió un poema elegido. Volvé a revisar la importación.');}
   }
+  const createdKeys = new Map();
   const count=entries.length,server=!!applicationState.auth.user,total=server?count*2:count,details=[];
   let unchanged=0;
   for(let index=0;index<count;index++){
     const entry=entries[index];progress({stage:'local',completed:index,total,title:entry.title,index:index+1,count});
     const memory=loadPoemMemoryStore();
-    const result=appendPoemImport(memory,entry,{
+    const titleKey = importTitleKey(entry.title);
+    const targetKey = entry.targetKey || createdKeys.get(titleKey);
+    if (!targetKey && matchingKeys(memory.poems,entry.title).length) throw Error('Cambió la biblioteca. Revisá el destino de la importación.');
+    const result=appendPoemImport(memory,{...entry,targetKey},{
       createKey:createLocalPoemKey,
       createVersion:({title,text,latest,versionNumber})=>({
         id:crypto.randomUUID(),savedAt:new Date().toISOString(),poemText:text,poemTitle:title,versionNumber,kind:'manual',label:'',sinalefaOverrides:{},lineOverrides:{},
         settings:latest?.settings?structuredClone(latest.settings):{poemFont:normalizePoemFont(loadDefaultPoemFont()),poeticForm:'custom',syllablePattern:'',stressPatterns:{},hemistichPatterns:{},hemistichSplit:'',hemistichVerses:'',assonanceRange:5,rhymeMode:'asonante',rhymeScheme:'',repeatRhymeScheme:false,rhymeSchemeSharedRhymes:false,distinguishSZInRhyme:false,rioplatenseY:true}
       })
     });
+    if (!targetKey) createdKeys.set(titleKey,result.poemKey);
     if(result.changed){if(!savePoemMemoryStore(memory))throw Error('No se pudo guardar el poema importado.');await poemStorage.flush?.();}
     else unchanged++;
     details.push(result);
@@ -4775,7 +4781,9 @@ function importPoemsFromMarkdown(markdown, { openFirst = true } = {}) {
   const store = loadPoemMemoryStore();
   const imported = [];
   for (const entry of parsed) {
-    const poemKey = Object.keys(store.poems).find(key=>importTitleKey(getStoredPoemTitle(key,store.poems[key]))===importTitleKey(entry.title)) || createLocalPoemKey();
+    const matches = matchingKeys(store.poems,entry.title);
+    if(matches.length>1)throw Error('Hay varios poemas con ese título. Elegí el destino desde Biblioteca.');
+    const poemKey = matches[0] || createLocalPoemKey();
     store.poems[poemKey] ||= [];
     if(store.poems[poemKey].some(v=>samePoemContent(v.poemText,entry.text)))continue;
     const nextVersionNumber = getNextVersionNumber(store.poems[poemKey]);

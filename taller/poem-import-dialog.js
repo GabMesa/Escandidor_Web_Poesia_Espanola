@@ -15,7 +15,7 @@ export function createPoemImportDialog({allPoems,showDialog,command,render,toast
     if(file.size>2000000)throw Error('El archivo supera 2 MB.');
     preview=previewPoemImport(await file.text(),allPoems());
     if(!preview.length)throw Error('El archivo debe tener títulos con # y texto debajo.');
-    showDialog('Revisar importación',`<form id="poem-import-form"><p class="muted">${h(file.name)} · ${preview.length} poemas. Elegí cuáles traer y dónde guardar los que ya tienen el mismo título. El historial existente se conserva.</p><div class="import-selection"><label class="check"><input type="checkbox" data-import-all checked>Seleccionar todos</label><span data-import-selected></span></div><div class="import-poems">${preview.map(p=>`<article class="import-poem"><label class="check import-title"><input type="checkbox" name="include" value="${p.index}" checked><strong>${h(p.title)}</strong></label><p class="small muted import-excerpt">${h(p.text.split('\n').find(l=>l.trim())||'')}</p>${p.matches.length?`<label class="import-destination">Ya hay ${p.matches.length===1?'un poema':'poemas'} con este título<select name="target:${p.index}" aria-label="Destino de ${h(p.title)}">${p.matches.map(m=>`<option value="${h(m.sourceKey)}">Agregar versión al existente · ${m.versions.length} versiones · ${h(m.versions.at(-1)?.poemText?.split('\n')[0]?.slice(0,65)||m.title)}</option>`).join('')}</select></label>`:'<p class="small muted">Se creará un poema nuevo.</p>'}<details><summary>Ver poema a importar</summary><pre>${h(p.text)}</pre></details></article>`).join('')}</div><p class="small muted">Los títulos repetidos se reúnen en un único poema. Si el texto ya existe en su historial, se conserva sin duplicarlo. Desmarcá un poema para mantener solamente el que ya tenés.</p><div class="form-foot"><button type="button" data-action="close">Cancelar</button><button class="primary" type="submit" data-import-confirm></button></div></form>`,true);
+    showDialog('Revisar importación',`<form id="poem-import-form"><p class="muted">${h(file.name)} · ${preview.length} poemas. Elegí cuáles traer y dónde guardar los que ya tienen el mismo título. El historial existente se conserva.</p><div class="import-selection"><label class="check"><input type="checkbox" data-import-all checked>Seleccionar todos</label><span data-import-selected></span></div><div class="import-poems">${preview.map(p=>`<article class="import-poem"><label class="check import-title"><input type="checkbox" name="include" value="${p.index}" checked><strong>${h(p.title)}</strong></label><p class="small muted import-excerpt">${h(p.text.split('\n').find(l=>l.trim())||'')}</p>${p.matches.length?`<label class="import-destination">Ya hay ${p.matches.length===1?'un poema':'poemas'} con este título<select name="target:${p.index}" aria-label="Destino de ${h(p.title)}">${p.matches.length>1?'<option value="">Elegí un destino</option>':''}${p.matches.map(m=>`<option value="${h(m.sourceKey)}">Agregar versión al existente · ${m.versions.length} versiones · ${h(m.versions.at(-1)?.poemText?.split('\n')[0]?.slice(0,65)||m.title)}</option>`).join('')}</select></label>`:'<p class="small muted">Se creará un poema nuevo.</p>'}<details><summary>Ver poema a importar</summary><pre>${h(p.text)}</pre></details></article>`).join('')}</div><p class="small muted">Los títulos repetidos se reúnen en un único poema. Si el texto ya existe en su historial, se conserva sin duplicarlo. Desmarcá un poema para mantener solamente el que ya tenés.</p><div class="form-foot"><button type="button" data-action="close">Cancelar</button><button class="primary" type="submit" data-import-confirm></button></div></form>`,true);
     updateSelection();
   }
   function progress(value){
@@ -34,6 +34,15 @@ export function createPoemImportDialog({allPoems,showDialog,command,render,toast
   modal.addEventListener('submit',async event=>{
     if(event.target.id!=='poem-import-form')return;event.preventDefault();event.stopPropagation();if(running)return;
     const data=new FormData(event.target),selected=new Set(data.getAll('include'));
+    for(const p of preview){
+      if(selected.has(String(p.index)) && p.matches.length && !data.get('target:'+p.index)){
+        const select=event.target.elements.namedItem('target:'+p.index);
+        select.setCustomValidity('Elegí el poema que recibirá esta versión.');
+        select.reportValidity();
+        select.setCustomValidity('');
+        return;
+      }
+    }
     const entries=preview.filter(p=>selected.has(String(p.index))).map(p=>({title:p.title,text:p.text,targetKey:data.get('target:'+p.index)||null}));
     if(!entries.length)return;
     running=true;modal.dataset.importing='true';

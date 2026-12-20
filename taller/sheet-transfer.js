@@ -23,9 +23,8 @@ export function openSheetTransfer({poem,text,color,source,folders,views,detach,s
   const stack=count>1;
   const memberships=new Set(selection?selection[0].tags.filter(t=>selection.every(p=>p.tags.includes(t))):poem.tags);
   const hasOrigin=()=>source.tag&&memberships.has(source.tag);
-  const trashLabel=()=>hasOrigin()?(stack?'Quitar hojas':'Quitar hoja'):'Papelera';
-  const blockedTrash=()=>!selection&&!copies&&!hasOrigin()&&memberships.size;
-  const blockedFolder=target=>target?.classList.contains('occupied')&&!(selection&&hasOrigin()&&!copies);
+  const trashLabel=()=>hasOrigin()?'Quitar de «'+source.name+'»':'Papelera';
+  const blockedFolder=target=>target?.classList.contains('occupied')&&!(hasOrigin()&&!copies&&target.dataset.tag!==source.tag);
   const cover=f=>{
     const inside=memberships.has(f.tag);
     const label=inside?f.name+' · '+(stack?'Contiene la selección.':'Contiene el poema.')+' Arrastrá a la papelera o pulsá Suprimir para quitar.':'Guardar en '+f.name;
@@ -33,18 +32,19 @@ export function openSheetTransfer({poem,text,color,source,folders,views,detach,s
       <span class="transfer-pocket" aria-hidden="true"><i></i>${folioThumbnail(f)}</span>
       <span>${h(f.name)}</span>${inside?'<small>✓ Dentro</small>':''}</button>`;
   };
-  const title=selection?(source.id==='all'?'Agregar ':'Mover ')+count+(stack?' hojas':' hoja'):'Mover hoja';
+  const title=hasOrigin()?'Mover o agregar a folio':'Agregar a folio';
   const preview=selection?selection.slice(0,4).map(p=>h(p.title)).join('\n'):h(text.slice(0,180));
-  const hint=selection?`Arrastrá ${stack?'la pila':'la hoja'} a un folio o a la fotocopiadora. ${source.tag?'La papelera solo quita de este folio.':'La papelera pide confirmación antes de borrar de la biblioteca.'}`:
-    memberships.size?'Para quitar una hoja, arrastrala desde su portada a la papelera.':'Arrastrá la hoja a un folio o a la fotocopiadora.';
+  const hint=hasOrigin()?`Elegí un destino para mover solo desde «${source.name}». Para conservar el origen, usá la fotocopiadora primero.`:
+    'Elegí un folio o usá la fotocopiadora para agregar a varios.';
   showDialog(title,`<section class="transfer-desk" id="library-move-form" ${selection?'data-source="'+h(source.id)+'"':'data-page="'+h(poem.id)+'"'} style="--sheet-color:${color}">
     <div class="transfer-origin" aria-live="polite"></div>
     <div class="desk-stage">
       <button data-drop="copy">${copier}Fotocopiadora</button>
       <div class="paper-rest"><div class="transfer-page${stack?' sheet-stack':''}"><b>${selection?count+(stack?' hojas':' hoja'):h(poem.title)}</b><div>${preview}</div></div></div>
-      <button data-drop="trash">${bin}<span>${trashLabel()}</span></button>
+      <button data-drop="trash">${bin}<span>${h(trashLabel())}</span></button>
     </div>
-    <output aria-live="polite">${hint}</output>
+    <small>El mismo poema en varios folios. Los cambios se comparten.</small>
+    <output aria-live="polite">${h(hint)}</output>
     <div class="transfer-covers" aria-label="Folios"></div>
     <div class="rack-controls">
       <button data-drop="new"><span class="empty-cover">＋</span>Nuevo folio</button>
@@ -79,7 +79,7 @@ export function openSheetTransfer({poem,text,color,source,folders,views,detach,s
   function showOrigin(pulled){
     const currentView=selection||hasOrigin()||source.id==='all'||(source.id==='none'&&!memberships.size);
     const folio=pulled||(currentView?source:views().find(f=>f.id===(memberships.size?'all':'none')));
-    const label=pulled?'Quitar de':copies?'Copia desde':selection||hasOrigin()?'Desde':'Vista';
+    const label=pulled?'Quitar de':copies?'Conservar':selection||hasOrigin()?'Desde':'Vista';
     const name=folio?.name||(memberships.size?'Todos los poemas':'Sin folio');
     origin.innerHTML=`${folio?folioThumbnail(folio):''}<span>${label}</span><strong title="${h(name)}">${h(name)}</strong>`;
     for(const button of rack.children){
@@ -168,7 +168,7 @@ export function openSheetTransfer({poem,text,color,source,folders,views,detach,s
     dirty=true;copies--;
     memberships.add(saved);redraw(saved);
     create.hidden=true;name.value='';
-    updateStack('Copia en «'+saved+'».');
+    updateStack('Agregado a «'+saved+'».');
   }
   function openCreate(){
     create.hidden=false;
@@ -206,10 +206,7 @@ export function openSheetTransfer({poem,text,color,source,folders,views,detach,s
     const start=page.style.transform||rest;
     page.style.transform='';
     mark(null);
-    if(target?.dataset.drop==='trash'&&blockedTrash()){
-      status.textContent='Para quitarla, arrastrá la hoja desde su folio.';
-      target=null;
-    }
+
     if(blockedFolder(target)){
       const message=stack?'Las hojas ya están en este folio.':'La hoja ya está en este folio.';
       if(copies)updateStack(message);
@@ -276,9 +273,9 @@ export function openSheetTransfer({poem,text,color,source,folders,views,detach,s
     const button=e.target.closest('[data-drop]');
     if(!button||drag!=null||busy)return;
     if(button.dataset.drop==='new')openCreate();
-    else if(selection||e.detail===0)drop(button);
+    else drop(button);
   });
-  // A sheet pulled from a cover belongs to that folio only, even with copies on the desk.
+  // A sheet pulled from a cover belongs to that folio only.
   rack.onpointerdown=e=>{
     const folder=e.target.closest('.occupied');
     if(!folder||!e.isPrimary||e.button!==0||busy||drag!=null)return;
@@ -332,7 +329,7 @@ export function openSheetTransfer({poem,text,color,source,folders,views,detach,s
     const under=document.elementFromPoint(e.clientX,e.clientY);
     hoverArrow(under?.closest('.transfer-desk [data-page-step]'));
     const target=under?.closest('.transfer-desk [data-drop]');
-    const blocked=blockedFolder(target)||(target?.dataset.drop==='trash'&&blockedTrash());
+    const blocked=blockedFolder(target);
     mark(blocked?null:target);
     const scale=motion.matches?1:.84;
     page.style.transform=pose({x:e.clientX-grip.x*scale,y:e.clientY-grip.y*scale-(grip.touch?32:0)},scale,motion.matches?-4:3);

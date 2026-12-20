@@ -1,5 +1,7 @@
 import {moveNote} from './poem-notes.js';
 // Membership stays in the existing tag catalog. Only presentation and order are new.
+import {changeMemberships} from './poem-actions.js';
+
 export const bindings = [
   {id:'spiral',label:'Espiral',variants:['Paisaje','Tinta']},
   {id:'dossier',label:'Dosier',variants:['Kraft','Salvia']},
@@ -135,7 +137,7 @@ export function togglePoemFolio(data,poem,tag){
   if(!poem||!tag)return {added:false,tags:[]};
   const current=data.localTags[poem.id]??poem.tags??[];
   const present=current.includes(tag);
-  const next=present?current.filter(t=>t!==tag):[...current,tag];
+  const next=changeMemberships(data.localTags,[poem],present?{origin:tag}:{targets:[tag]})[poem.id];
   data.localTags[poem.id]=next;
   return {added:!present,tags:next};
 }

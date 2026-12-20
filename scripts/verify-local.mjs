@@ -44,7 +44,7 @@ try{
   await click('[data-view=library]');await click('[data-action=switch-library-ui][data-library-ui=new]');await until("document.querySelector('#main')?.dataset.libraryUi==='new'");await click('[data-tab=poems]');await until('document.querySelectorAll(".library-row-main").length===1');
   await until("document.querySelector('.library-row-main')?.dataset.id.startsWith('poem:')");
   const poemId=await evaluate('document.querySelector(".library-row-main").dataset.id');
-  await click('[data-lib=table-move]');
+  await click('[data-lib=choose-targets]');
   await fill('#library-move-form [name=create]','terminado');
   await click('#library-move-form [type=submit]');
   await until('!document.querySelector("#modal").open');

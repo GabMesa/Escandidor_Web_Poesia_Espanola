@@ -260,7 +260,7 @@ export function createFolios({state,persist,render,showDialog,toast,chosen,selec
           // The last membership may have just been removed. Target the original
           // poem by ID even when the reader has already returned to its index.
           document.querySelector('#modal').close();
-          confirmTrash(poem);
+          confirmTrash([poem]);
         }});
     }
     const targets=groups.filter(f=>f.tag&&!poem.tags.includes(f.tag));
@@ -296,13 +296,19 @@ export function createFolios({state,persist,render,showDialog,toast,chosen,selec
     form.oninput=form.onchange=update;update();
   }
   function detachSheet(poem,tag){
-    const previous=state.data.localTags[poem.id];
-    const memberships=previous??poem.tags;
-    if(!memberships.includes(tag))return false;
-    state.data.localTags[poem.id]=memberships.filter(t=>t!==tag);
+    return detachSheets([poem],tag);
+  }
+  function detachSheets(poems,tag){
+    const previous=state.data.localTags;
+    const next={...previous};
+    for(const poem of poems){
+      const memberships=previous[poem.id]??poem.tags;
+      if(!memberships.includes(tag))return false;
+      next[poem.id]=memberships.filter(t=>t!==tag);
+    }
+    state.data.localTags=next;
     if(persist())return true;
-    if(previous)state.data.localTags[poem.id]=previous;
-    else delete state.data.localTags[poem.id];
+    state.data.localTags=previous;
     return false;
   }
   function transferIndex(){
@@ -328,9 +334,17 @@ export function createFolios({state,persist,render,showDialog,toast,chosen,selec
       const ids=new Set(boxes.filter(box=>box.checked).map(box=>box.value));
       const poems=current.rows.filter(p=>ids.has(p.id));
       if(!poems.length)return;
-      openSheetTransfer({selection:poems,source:current,color:sheetColor(poems[0]),
-        folders:()=>groups.filter(f=>f.tag&&f.id!==current.id),
-        showDialog,folioThumbnail,save:placeSheet});
+      const source=current;
+      openSheetTransfer({selection:poems,source,color:sheetColor(poems[0]),
+        folders:()=>folioList(tagCatalog(state.data,groups.find(f=>f.id==='all').rows),[],prefs()).filter(f=>f.tag&&f.id!==source.id),
+        showDialog,folioThumbnail,save:placeSheet,refresh:render,
+        detach:tag=>detachSheets(poems,tag),
+        discard:()=>{
+          if(!source.tag)return confirmTrash(poems);
+          if(!detachSheets(poems,source.tag))return toast('No se pudieron quitar las hojas.');
+          document.querySelector('#modal').close();
+          leaf=0;render();toast('Se quitaron de «'+source.name+'». Los poemas siguen en la biblioteca.');
+        }});
     };
     form.onchange=update;
     update();

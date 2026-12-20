@@ -4,6 +4,7 @@ import {prepareBook} from './book-plan.js';
 import {enableLibrarySelect} from './library-select.js';
 import {createFolios,folioThumbnail} from './folios.js';
 import { poemStorage } from '../poem-storage.js';
+import {TRASH_MAX_BYTES,TRASH_MAX_COPIES} from '../trash-policy.js';
 import {renderVersionSelectOptions} from '../poem-version-selection.js';
 import {sortPoemsByLastUpdate} from '../poem-library-order.js';
 import {showPoemColorPicker} from '../poem-color-picker.js';
@@ -42,7 +43,7 @@ export function createLibrary({state,allPoems,persist,showDialog,toast,command,o
     ui.versionId='latest';
   }
   const folios=createFolios({state,persist,render,showDialog,toast,chosen,selectVersion,
-    confirmTrash:poem=>confirm('delete-poems',[poem])});
+    confirmTrash:poems=>confirm('delete-poems',poems)});
   function trashEntries(){
     let native={};try{native=JSON.parse(poemStorage.getItem('escandador.poemMemory.v1')||'{}').trash||{};}catch{}
     return [...(state.data.libraryTrash||[]).map((g,i)=>({...g,demo:true,index:i})),...Object.entries(native).flatMap(([title,groups])=>(groups||[]).map((g,i)=>({...g,title,index:i,demo:false})))];
@@ -272,7 +273,25 @@ ui.tab==='folios'?folios.html():ui.tab==='trash'?renderTrash(trash):
     }
     persist();render();
   }
-  function confirm(action,poems,extra={},permanent=false){ui.confirmation={action,poems:poems.map(p=>p.id),extra};showDialog(permanent?'¿Vaciar la papelera?':'Enviar a la papelera',`<p>${permanent?`Vas a eliminar definitivamente ${amount(trashEntries().length,'elemento','elementos')} de la papelera. Esta acción no se puede deshacer.`:`Se guardará una copia recuperable de ${extra.entries?extra.entries.length+' versiones':extra.versionId?'esta versión':poems.length===1?'«'+h(poems[0].title)+'» con todas sus versiones':poems.length+' poemas'}. Las entregas ya registradas conservarán su texto.`}</p><div class="form-foot"><button data-action="close">Cancelar</button><button class="primary" data-lib="confirm-delete">${permanent?'Vaciar definitivamente':'Enviar a la papelera'}</button></div>`);}
+  function confirm(action,poems,extra={},permanent=false){
+    ui.confirmation={action,poems:poems.map(p=>p.id),extra};
+    const count=poems.length;
+    if(!permanent&&!count){ui.confirmation=null;return;}
+    let message;
+    if(permanent){
+      message=`Vas a eliminar definitivamente ${amount(trashEntries().length,'elemento','elementos')} de la papelera. Esta acción no se puede deshacer.`;
+    }else if(action==='delete-poems'&&count>1){
+      const titles=poems.slice(0,4).map(p=>'«'+h(p.title)+'»').join(', ');
+      message=`Vas a sacar <strong>${count} poemas</strong> de la biblioteca y de todos sus folios, con todas sus versiones. Las entregas registradas conservarán su texto.</p>
+        <p>${titles}${count>4?' y '+(count-4)+' más':''}</p>
+        <p>La papelera local admite hasta ${TRASH_MAX_COPIES} copias y ${TRASH_MAX_BYTES/1024} KB en total. Si se supera algún límite, las copias más antiguas se eliminan definitivamente.`;
+    }else{
+      const item=extra.entries?amount(extra.entries.length,'versión','versiones'):extra.versionId?'esta versión':'«'+h(poems[0].title)+'» con todas sus versiones';
+      message=`Se guardará una copia recuperable de ${item}. Las entregas ya registradas conservarán su texto.`;
+    }
+    showDialog(permanent?'¿Vaciar la papelera?':'Enviar a la papelera',`<p>${message}</p>
+      <div class="form-foot"><button data-action="close">Cancelar</button><button class="primary" data-lib="confirm-delete">${permanent?'Vaciar definitivamente':'Enviar a la papelera'}</button></div>`);
+  }
   async function exportEntries(entries,format){
     if(format==='pdf'){await downloadLibraryPdf(entries);return;}
     if(format==='md'){downloadFile(safeName(entries.length===1?entries[0].poem.title:'seleccion')+'.md',buildHistoryMarkdown(entries.map(e=>({poemKey:e.poem.id,title:e.poem.title,version:e.version}))),'text/markdown;charset=utf-8');return;}

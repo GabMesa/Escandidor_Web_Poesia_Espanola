@@ -288,3 +288,10 @@ html.in-workshop,.in-workshop body{height:auto;min-height:0;overflow:hidden}
   & .controls, & .output-panel, & .poem-capture-bar, & .writing-tools > :not(#focusWriting,.desk-tools), & #supportReminder { display:none!important; }
   & .workspace { display:block; }
 }
+
+.text-draft-status {
+  margin: 0 7% 12px;
+  font: 13px/1.4 system-ui, sans-serif;
+  color: var(--text);
+}
+.text-draft-status.failed { font-weight: 650; }

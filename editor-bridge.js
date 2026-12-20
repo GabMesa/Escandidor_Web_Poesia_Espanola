@@ -37,9 +37,15 @@ if(window.parent!==window && new URLSearchParams(location.search).get('taller')=
     if(message?.type!=='workshop:open')return;
     applicationState.runtime.loadingRequestId=message.requestId;
     reportEditorLoading('draft','Conservando el borrador abierto antes de cambiar de poema.',message.requestId);
-    let prepared=false;
-    window.dispatchEvent(new CustomEvent('workshop:library-command',{detail:{command:{action:'prepare-open'},respond:result=>{prepared=result.ok;if(!result.ok)send('workshop:error',{requestId:message.requestId,message:result.error});}}}));
-    if(!prepared)return;
+    const prepared = await new Promise(respond => {
+      window.dispatchEvent(new CustomEvent('workshop:library-command', {
+        detail: {command:{action:'prepare-open'}, respond}
+      }));
+    });
+    if (!prepared.ok) {
+      send('workshop:error',{requestId:message.requestId,message:prepared.error});
+      return;
+    }
     reportEditorLoading('poem',message.poemKey?'Cargando la versión elegida y su configuración.':'Preparando un nuevo espacio de escritura.',message.requestId);
     await new Promise(resolve=>setTimeout(resolve,0));
     if(applicationState.runtime.loadingRequestId!==message.requestId)return;

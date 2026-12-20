@@ -6,7 +6,7 @@ const tools={createKey:()=> 'separado',createVersion:({title,text,versionNumber}
 test('preview matches existing user poems with case, whitespace and Unicode normalization',()=>{
  const poems=[{title:' CANCIÓN ',sourceKey:'local:a',local:true,versions:[existing]},{title:'Canción',sourceKey:'local:b',local:true,versions:[existing]}];
  const [entry]=previewPoemImport('# Cancio\u0301n\n\nTexto nuevo',poems);
- assert.equal(entry.matches.length,2);assert.equal(entry.targetKey,'local:a');
+ assert.equal(entry.matches.length,2);assert.equal(entry.targetKey,null);
 });
 test('choosing an existing poem appends a checkpoint while retaining its identity and history',()=>{
  const memory={poems:{local:[existing]}};

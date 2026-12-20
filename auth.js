@@ -231,6 +231,8 @@ document.getElementById('logoutAccount').addEventListener('click', async () => {
   }
 });
 
+window.addEventListener('escandidor:poem-renamed', event => cloudSync.syncSavedVersion(event.detail));
+
 window.addEventListener('escandidor:poem-saved', (event) => {
   cloudSync.syncSavedVersion(event.detail);
 });

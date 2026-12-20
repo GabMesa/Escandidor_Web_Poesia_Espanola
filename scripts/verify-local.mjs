@@ -44,7 +44,7 @@ try{
   await click('[data-view=library]');await click('[data-action=switch-library-ui][data-library-ui=new]');await until("document.querySelector('#main')?.dataset.libraryUi==='new'");await click('[data-tab=poems]');await until('document.querySelectorAll(".library-row-main").length===1');
   await until("document.querySelector('.library-row-main')?.dataset.id.startsWith('poem:')");
   const poemId=await evaluate('document.querySelector(".library-row-main").dataset.id');
-  await click('[data-lib=table-move]');
+  await click('[data-lib=choose-targets]');
   await fill('#library-move-form [name=create]','terminado');
   await click('#library-move-form [type=submit]');
   await until('!document.querySelector("#modal").open');
@@ -120,11 +120,11 @@ try{
   await sleep(250);
   await click('[data-lib=folio-move]');
   await until("!!document.querySelector('.transfer-desk')");
-  assert.equal(await evaluate("document.querySelector('[data-drop=copy]').click();document.querySelector('.transfer-page').getAnimations().some(a=>a.effect.getTiming().duration===140)"),true);
-  await until("!!document.querySelector('.transfer-desk.has-copy') && !document.querySelector('.transfer-desk .working')");
+  assert.equal(await evaluate("document.querySelector('[data-drop=add]').click();document.querySelector('.transfer-page').getAnimations().some(a=>a.effect.getTiming().duration===140)"),true);
+  await until("!!document.querySelector('[data-drop=add][aria-pressed=true]') && !document.querySelector('.transfer-desk .working')");
   await motion('no-preference');
-  assert.equal(await evaluate("document.querySelector('[data-drop=trash]').click();document.querySelector('.transfer-page').getAnimations().length>0"),true);
-  await until("!document.querySelector('.transfer-desk.has-copy')");
+  assert.equal(await evaluate("document.querySelector('[data-drop=add]').click();document.querySelector('.transfer-page').getAnimations().length>0"),true);
+  await until("!document.querySelector('[data-drop=add][aria-pressed=true]')");
   await evaluate("document.querySelector('#modal').close()");
   await click('[data-lib=folio-back]');
   await until("getComputedStyle(document.querySelector('#scene .vol')).animationPlayState==='running'");

@@ -1,3 +1,4 @@
+import {createNotes,noteMarkup} from './poem-notes.js';
 import {workshopHistory} from './navigation.js';
 import {openPageFormat} from './zen.js';
 import {rekeyFolioPoems} from './folio-model.js';
@@ -48,8 +49,8 @@ function libraryCommand(command,onProgress){return new Promise((resolve,reject)=
   const requestId=crypto.randomUUID();const timeout=setTimeout(()=>{delete state.library.pending[requestId];reject(Error('No se pudo completar la acción de Biblioteca.'));},['restore','empty-trash','sync','save','import-memory','import','import-planned'].includes(command.action)?600000:10000);
   state.library.pending[requestId]={resolve,reject,timeout,command,onProgress};document.querySelector('#workshop-editor').contentWindow.postMessage({type:'workshop:library-command',requestId,command},location.origin);
 });}
-const navigation=workshopHistory({state,owner:workshopStore.key,modern:()=>modernLibrary,render,modal,frame:document.querySelector('#workshop-editor')});
-const libraryDeps={backTo:navigation.backTo,changed:navigation.changed,state,allPoems,persist,showDialog,toast,command:libraryCommand,openEditor,render};
+const navigation=workshopHistory({state,owner:workshopStore.key,modern:()=>modernLibrary,render,toast,modal,frame:document.querySelector('#workshop-editor')});
+const libraryDeps={resume:navigation.resume,backTo:navigation.backTo,changed:navigation.changed,state,allPoems,persist,showDialog,toast,command:libraryCommand,openEditor,render};
 const legacyLibrary=createLegacyLibrary(libraryDeps);
 let modernLibrary=null,modernLibraryPromise=null;
 async function ensureModernLibrary(){
@@ -76,11 +77,16 @@ const safeLink=value=>{try{const u=new URL(value);return ['https:','http:'].incl
 const tagsMarkup=tags=>tags.map(t=>tagMarkup(state.data,t)).join('');
 let cloudMapRaw,cloudMapValue;
 function cloudMap(){try{const raw=poemStorage.getItem('escandador.cloudPoemMap.v1:'+workshopStore.user?.id)||'{}';if(raw!==cloudMapRaw){cloudMapValue=JSON.parse(raw);cloudMapRaw=raw;}return cloudMapValue;}catch{return {};}}
+const notes=createNotes(state.data,persist,cloudMap);
+const editorFrame=document.querySelector('#workshop-editor');
+editorFrame.poemNotes=notes;
+editorFrame.refreshNotes?.();
 function allPoems(){if((poemStorage.getItem('escandador.poemMemory.activeOwner.v1')||'anonymous')!==String(workshopStore.user?.id||'anonymous'))return [];const map=cloudMap();return readEditorLibrary(poemStorage).map(p=>{const sourceKey=p.id.slice(6),record=map[sourceKey],id=record?.poemId?'poem:'+record.poemId:p.id;return {...p,id,sourceKey,color:state.data.preferences?.poemColors?.[id],displayColor:visualColor(state.data.preferences.appearance,{surface:'workshop',savedColor:state.data.preferences?.poemColors?.[id]||state.library?.settings?.colors?.[p.title]||'#205EA6',createdAt:p.versions.reduce((first,v)=>Date.parse(v.savedAt)<Date.parse(first)?v.savedAt:first,p.versions[0]?.savedAt)}),tags:state.data.localTags[id]||[],versions:p.versions.map(v=>({...v,id:record?.versions?.[v.id]?.cloudVersion?'cloud-'+record.poemId+'-'+record.versions[v.id].cloudVersion:v.id,sourceVersionId:v.id}))};});}
 function migratePoemKeys(){
   let changed=false;
   const move=(old,next,record)=>{
     if(old===next)return;
+    if(notes.move(old,next))changed=true;
     if(rekeyFolioPoems(state.data,old,next))changed=true;
     if(state.data.localTags[old]){
       state.data.localTags[next]=[...new Set([...(state.data.localTags[next]||[]),...state.data.localTags[old]])];
@@ -134,7 +140,7 @@ document.addEventListener('keydown',event=>{
   if(event.key==='Escape'&&menu){menu.open=false;menu.querySelector('summary').focus();}
 });
 workshopStore.status();
-document.addEventListener('click',async event=>{const button=event.target.closest('[data-account]');if(!button)return;const action=button.dataset.account;if(action==='admin'){location.assign('/admin');return;}if(action==='login'||action==='register'){authDialog(action==='register');return;}if(action==='backup'){downloadFile('taller-copia-local.json',workshopStore.pendingBackup()||JSON.stringify(state.data,null,2),'application/json');return;}if(action==='migrate'){openPrototypeMigration();return;}try{button.disabled=true;button.setAttribute('aria-busy','true');if(action==='retry'||action==='refresh'){await libraryCommand({action:action==='refresh'?'sync':'save'});if(state.view==='library')renderLibrary();if(action==='refresh')toast('Poemas actualizados desde el servidor.');}await workshopStore.flush();if(action==='logout'){await fetch('/api/auth/logout',{method:'POST'});location.reload();}}catch(error){toast(error.message);}finally{button.disabled=false;button.removeAttribute('aria-busy');}});
+document.addEventListener('click',async event=>{const button=event.target.closest('[data-account]');if(!button)return;const action=button.dataset.account;if(action==='admin'){location.assign('/admin');return;}if(action==='login'||action==='register'){authDialog(action==='register');return;}if(action==='backup'){downloadFile('taller-copia-local.json',JSON.stringify(JSON.parse(workshopStore.pendingBackup()||JSON.stringify(state.data)),(key,value)=>key==='poemNotes'?undefined:value,2),'application/json');return;}if(action==='migrate'){openPrototypeMigration();return;}try{button.disabled=true;button.setAttribute('aria-busy','true');if(action==='retry'||action==='refresh'){await libraryCommand({action:action==='refresh'?'sync':'save'});if(state.view==='library')renderLibrary();if(action==='refresh')toast('Poemas actualizados desde el servidor.');}await workshopStore.flush();if(action==='logout'){await fetch('/api/auth/logout',{method:'POST'});location.reload();}}catch(error){toast(error.message);}finally{button.disabled=false;button.removeAttribute('aria-busy');}});
 document.addEventListener('submit',async event=>{if(event.target.id!=='workshop-auth-form')return;event.preventDefault();const form=event.target,data=new FormData(form),register=form.dataset.register==='true',node=document.querySelector('#account-status');form.querySelector('[type=submit]').disabled=true;try{const response=await fetch('/api/auth/'+(register?'register':'login'),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(register?{username:data.get('username'),email:data.get('identifier'),password:data.get('password')}:{email:data.get('identifier'),password:data.get('password')})});const result=await response.json();if(!response.ok)throw Error(result.error);location.reload();}catch(error){node.textContent=error.message;form.querySelector('[type=submit]').disabled=false;}});
 
 function currentContest(){return state.data.contests.find(c=>c.id===state.contestId);}
@@ -162,7 +168,7 @@ function render(){
   const host=document.querySelector('#editor-host');host.hidden=state.view!=='editor';
   if(state.view!=='library')delete main.dataset.libraryUi;
   if(!host.hidden&&(!state.editorReady||!state.startupComplete)){host.hidden=true;main.innerHTML=editorLoading.html();return;}
-  if(!host.hidden){const backToExport=state.returnToExport&&state.data.contests.some(c=>c.id===state.returnToExport.contestId)?`<button class="primary" data-action="return-to-export">← Volver a preparar entrega</button>`:'';main.innerHTML=`<div class="editor-workspace-heading"><h1 class="sr-only">Escandidor</h1><div class="actions">${backToExport}</div></div>`;document.querySelector('#workshop-editor').contentWindow.postMessage({type:'workshop:view',view:'editor'},location.origin);return;}
+  if(!host.hidden){editorFrame.refreshNotes?.();const backToExport=state.returnToExport&&state.data.contests.some(c=>c.id===state.returnToExport.contestId)?`<button class="primary" data-action="return-to-export">← Volver a preparar entrega</button>`:'';main.innerHTML=`<div class="editor-workspace-heading"><h1 class="sr-only">Escandidor</h1><div class="actions">${backToExport}</div></div>`;document.querySelector('#workshop-editor').contentWindow.postMessage({type:'workshop:view',view:'editor'},location.origin);return;}
   if(state.view==='library')renderLibrary();else if(state.view==='contests')renderContests();else if(state.view==='reminders')renderReminders();else if(state.view==='export')renderExport();else renderDetail();
 }
 function renderLibrary(){
@@ -271,9 +277,21 @@ async function importUrl(url,editing=false){
 document.addEventListener('click',async event=>{
   if(event.target.closest('[data-account=appearance],[data-lib=appearance-preferences]')){appearance.open();return;}
   const lib=event.target.closest('[data-lib]');if(lib){await activeLibrary().click(lib);return;}
-  const view=event.target.closest('[data-view]');if(view){if(state.startupComplete)editorLoading.finish();state.openingEditorId=null;state.pendingOpen=null;state.returnToExport=null;main.removeAttribute('aria-busy');state.view=view.dataset.view;render();return;}
+  const view=event.target.closest('[data-view]');if(view){if(state.startupComplete)editorLoading.finish();state.openingEditorId=null;state.pendingOpen=null;state.returnToExport=null;main.removeAttribute('aria-busy');
+    if(view.dataset.view==='library'&&navigation.resume(state.library.tab))return;
+    state.view=view.dataset.view;render();return;}
   const card=event.target.closest('[data-contest-poem]');if(card&&!event.target.closest('button,input,select,label,a')){contestFilters().previewId=card.dataset.contestPoem;renderDetail();document.querySelector('.contest-poem-preview')?.scrollIntoView({block:'nearest',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});return;}
   const button=event.target.closest('[data-action]');if(!button)return;const action=button.dataset.action;
+  if(action==='poem-notes'){
+    const poem=allPoems().find(p=>p.id===button.dataset.id);
+    if(!poem)return;
+    showDialog('Notas · '+poem.title,'<form class="private-note">'+noteMarkup+'</form>');
+    const form=modal.querySelector('.private-note');
+    form.onsubmit=event=>event.preventDefault();
+    notes.bind(form,()=>poem.sourceKey);
+    form.querySelector('textarea').focus();
+    return;
+  }
   if(action==='appearance-preferences'){appearance.open();return;}
   if(action==='switch-library-ui'){
     const next=button.dataset.libraryUi==='new'?'new':'classic';

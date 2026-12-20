@@ -1,3 +1,4 @@
+import {matchingKeys,resolveSaveKey,occupiedTitle} from './poem-identity.js';
 import { createWritingBar, mountWorkbench } from './workbench.js';
 import { poemStorage } from './poem-storage.js';
 import {showPoemColorPicker,COLOR_INTENSITIES} from './poem-color-picker.js';
@@ -42,19 +43,14 @@ if (!DEMO_EMBED_MODE && window.parent !== window && new URLSearchParams(location
         }
       }
       if (command.action === 'prepare-open') {
-        if (isCurrentDraftDirtyAgainstLoadedVersion() || (!state.loadedVersionId && poemInput.value.trim())) {
-          saveCurrentPoemVersion({ notify: false });
-          if (!state.loadedVersionId || isCurrentDraftDirtyAgainstLoadedVersion()) {
-            throw Error('No se pudo guardar el borrador. Revisalo antes de cambiar de poema.');
-          }
-        }
+        if (!await prepareTextChange()) throw Error('Revisá el borrador antes de cambiar de poema.');
       } else if (command.action === 'open-version') {
         const version = command.versionId && command.versionId !== 'latest'
           ? versions.find(v => String(v.id) === String(command.versionId)) : sortPoemVersions(versions).at(-1);
         if (!version || !loadVersionById(key, String(version.id))) throw Error('No se encontró el poema o la versión.');
       } else if (command.action === 'open-latest') {
         const latest = findLatestSavedVersion(store);
-        if (latest) loadVersionById(latest.title, latest.versionId);
+        if (latest && !textDraft.pending) loadVersionById(latest.title, latest.versionId);
       } else if (command.action === 'rename-poem') {
         if (!renamePoemTitleInline(key, command.value)) throw Error('No se pudo renombrar el poema.');
       } else if (command.action === 'rename-version') {
@@ -127,7 +123,11 @@ if (!DEMO_EMBED_MODE && window.parent !== window && new URLSearchParams(location
         importResult=await importPlannedPoems(command.entries,progress);
         importedCount=importResult.importedCount;
       } else if (command.action === 'save' || command.action === 'sync') {
-        if (command.action === 'save' || isCurrentDraftDirtyAgainstLoadedVersion()) saveCurrentPoemVersion({ notify: false });
+        if (command.action === 'save' || isCurrentDraftDirtyAgainstLoadedVersion()) {
+          saveCurrentPoemVersion({ notify: false });
+          await poemStorage.flush();
+          if (textDraft.pending) throw Error('No se pudo guardar la versión. Revisá el título y los versos.');
+        }
         const beforeSync = getSnapshotSignature(buildCurrentSnapshot());
         const activeKey = state.loadedVersionTitle;
         if (applicationState.auth.user) await applicationState.runtime.syncPoemsNow();
@@ -188,6 +188,7 @@ import {
   insertPoemText,
   remapPoemLineSettings
 } from './poem-input-tools.js';
+import { textDrafts } from './text-drafts.js';
 
 const poemInput = document.getElementById('poemInput');
 const schedulePoemInputSize = autoSizePoemInput(poemInput);
@@ -2682,7 +2683,7 @@ function loadPoemMemoryStore() {
 
     if (changed) {
       try {
-        writePersistentStorage(poemStorage, LOCAL_POEM_MEMORY_KEY, JSON.stringify({ schemaVersion: 2, poems, trash }));
+        writePersistentStorage(poemStorage, LOCAL_POEM_MEMORY_KEY, JSON.stringify({ ...parsed, schemaVersion: 2, poems, trash }));
         // The editor and workshop share this store even if the iframe initializes first.
         if (legacyKeys.length) poemStorage.legacyKeys = {
           owner: poemStorage.getItem('escandador.poemMemory.activeOwner.v1') || 'anonymous',
@@ -2693,7 +2694,7 @@ function loadPoemMemoryStore() {
       }
     }
 
-    return replaceLibraryState({ schemaVersion: 2, poems, trash });
+    return replaceLibraryState({ ...parsed, schemaVersion: 2, poems, trash });
   } catch {
     return replaceLibraryState(emptyStore);
   }
@@ -2956,7 +2957,12 @@ window.addEventListener('escandidor:trash-synced', (event) => {
 });
 
 window.addEventListener('escandidor:library-changed', event => {
-  if (event.detail?.preserveDraft) {
+  const changedOwner = workshopDrafts && textDraft.owner !== trashPreferenceOwner();
+  if (changedOwner) {
+    selectedVersionIds = new Set();
+    activateTextDraft(trashPreferenceOwner());
+  }
+  if (changedOwner || event.detail?.preserveDraft || textDraft.pending) {
     replaceLibraryState(loadPoemMemoryStore());
     refreshSavedPoemNameOptions(state.loadedVersionTitle);
     refreshSavedPoemVersionOptions(state.loadedVersionTitle, state.loadedVersionId);
@@ -2985,6 +2991,10 @@ window.addEventListener('escandidor:library-changed', event => {
 });
 
 function loadVersionById(poemKey, versionId, {remember=true}={}) {
+  if (textDraft.pending) {
+    showToast('Guardá los cambios antes de abrir otra versión.', 'warning');
+    return false;
+  }
   let selectedPoemKey = String(poemKey ?? '').trim();
   const selectedVersionId = String(versionId ?? '').trim();
   if (!selectedPoemKey || !selectedVersionId) {
@@ -3012,6 +3022,7 @@ function loadVersionById(poemKey, versionId, {remember=true}={}) {
   }
 
   cancelPendingAutoSave();
+  reportDraft();
   const selectedTitle = getStoredPoemTitle(selectedPoemKey, versions);
   if (poemTitle) {
     poemTitle.value = selectedTitle;
@@ -3060,6 +3071,7 @@ function loadVersionById(poemKey, versionId, {remember=true}={}) {
     ? { ...version.lineOverrides }
     : {};
   state.loadedVersionTitle = selectedPoemKey;
+  window.frameElement?.refreshNotes?.();
   state.loadedVersionId = selectedVersionId;
   if(remember)saveLastWorkedPoemReference(selectedPoemKey, selectedVersionId);
   state.openAdvancedByLine = {};
@@ -3815,21 +3827,124 @@ function isCurrentDraftDirtyAgainstLoadedVersion() {
   return loadedSignature !== currentSignature;
 }
 
+
+const workshopDrafts = !DEMO_EMBED_MODE && new URLSearchParams(location.search).get('real') === '1';
+const textDraft = applicationState.runtime.textDraft;
+const draftStatus = document.createElement('div');
+draftStatus.setAttribute('role', 'status');
+draftStatus.className = 'text-draft-status';
+if (workshopDrafts) poemTitle.closest('.panel-header').after(draftStatus);
+
+function reportDraft(message = '', error = false) {
+  draftStatus.textContent = message;
+  draftStatus.hidden = !message;
+  draftStatus.classList.toggle('failed', error);
+}
+
+function checkpointText({assignIdentity = false} = {}) {
+  if (!textDraft.store) return;
+  if (!assignIdentity) textDraft.revision++;
+  textDraft.pending = true;
+  textDraft.durable = false;
+  try {
+    textDraft.store.write({poemKey:state.loadedVersionTitle || '', versionId:state.loadedVersionId || '',
+      title:poemTitle.value, text:poemInput.value});
+    textDraft.durable = true;
+    reportDraft('Borrador guardado en este navegador');
+  } catch {
+    reportDraft('Cambios pendientes. No se pudo guardar el borrador local. Copiá tus versos antes de salir.', true);
+  }
+}
+
+async function confirmTextVersion() {
+  if (!textDraft.pending) return;
+  const revision = textDraft.revision;
+  try {
+    await poemStorage.flush();
+    if (revision !== textDraft.revision) return;
+    textDraft.store.clear();
+    textDraft.pending = textDraft.durable = false;
+    reportDraft('Versión guardada en este navegador');
+  } catch {
+    if (revision === textDraft.revision) reportDraft('Guardado pendiente. No cierres el editor sin copiar tus versos.', true);
+  }
+}
+
+function activateTextDraft(owner) {
+  cancelPendingAutoSave();
+  textDraft.owner = owner;
+  textDraft.store = textDrafts(owner);
+  textDraft.revision++;
+  textDraft.pending = textDraft.durable = false;
+  reportDraft();
+  state.loadedVersionTitle = state.loadedVersionId = '';
+  state.lineOverrides = {};
+  state.sinalefaOverrides = {};
+  poemInput.value = '';
+  poemTitle.value = 'Sin título';
+  restoreLastWorkedPoemOnStartup();
+  try {
+    const saved = textDraft.store.read();
+    if (saved) {
+      const loaded = saved.poemKey && loadVersionById(saved.poemKey, saved.versionId);
+      if (loaded && poemInput.value === saved.text && poemTitle.value === saved.title) {
+        textDraft.store.clear();
+        return;
+      }
+      if (!loaded) {
+        state.loadedVersionTitle = state.loadedVersionId = '';
+        state.lineOverrides = {};
+        state.sinalefaOverrides = {};
+      }
+      poemInput.value = saved.text;
+      poemTitle.value = saved.title;
+      textDraft.pending = textDraft.durable = true;
+      reportDraft('Borrador recuperado de este navegador');
+    }
+  } catch {
+    reportDraft('No se pudo leer el borrador local.', true);
+  }
+  setPoemTitleDisplay(poemTitle.value);
+  updateAnalysis();
+}
+
+async function prepareTextChange() {
+  if (!textDraft.pending && !isCurrentDraftDirtyAgainstLoadedVersion() &&
+      (state.loadedVersionId || !poemInput.value.trim())) return true;
+  if (!poemInput.value.trim()) {
+    if (!window.confirm('El texto está vacío. ¿Descartar este cambio y continuar?')) return false;
+    try { textDraft.store?.clear(); } catch { return false; }
+    textDraft.pending = textDraft.durable = false;
+    textDraft.revision++;
+    return true;
+  }
+  const revision = textDraft.revision;
+  saveCurrentPoemVersion({notify:true});
+  try { await poemStorage.flush(); } catch { return false; }
+  return !textDraft.pending && revision === textDraft.revision && Boolean(state.loadedVersionId) && !isCurrentDraftDirtyAgainstLoadedVersion() &&
+    getStoredPoemTitle(state.loadedVersionTitle, loadPoemMemoryStore().poems[state.loadedVersionTitle]) === poemTitle.value.trim();
+}
+
+function existingPoemTitles(store) {
+  return new Set(getPoemEntries(store).map(poem => importTitleKey(poem.title)));
+}
+
 function generateNewPoemTitle() {
-  const store = loadPoemMemoryStore();
-  const existing = new Set(getPoemEntries(store).map((poem) => poem.title));
+  const existing = existingPoemTitles(loadPoemMemoryStore());
   const base = 'Nuevo poema';
-  if (!existing.has(base)) {
+  if (!existing.has(importTitleKey(base))) {
     return base;
   }
   let counter = 2;
-  while (existing.has(`${base} ${counter}`)) {
+  while (existing.has(importTitleKey(`${base} ${counter}`))) {
     counter += 1;
   }
   return `${base} ${counter}`;
 }
 
-function createNewPoem() {
+async function createNewPoem() {
+  if (workshopDrafts && textDraft.pending && !await prepareTextChange()) return;
+  reportDraft();
   cancelPendingAutoSave();
   const title = generateNewPoemTitle();
 
@@ -3875,6 +3990,7 @@ function createNewPoem() {
   state.openAdvancedByLine = {};
   state.loadedVersionTitle = '';
   state.loadedVersionId = '';
+  window.frameElement?.refreshNotes?.();
 
   applyPoemFont(loadDefaultPoemFont());
 
@@ -3973,7 +4089,16 @@ function saveCurrentPoemVersion(options = {}) {
   } = options;
   const saveKind = kind === 'autosave' ? 'autosave' : 'manual';
 
-  const title = String(poemTitle?.value ?? '').trim();
+  let title = String(poemTitle?.value ?? '').trim();
+  if (workshopDrafts && textDraft.owner !== trashPreferenceOwner()) {
+    reportDraft('La sesión cambió. Copiá tus versos antes de recargar.', true);
+    return false;
+  }
+  if (workshopDrafts && !isValidPoemTitle(title) && poemInput.value.trim()) {
+    title = state.loadedVersionTitle
+      ? getStoredPoemTitle(state.loadedVersionTitle, loadPoemMemoryStore().poems[state.loadedVersionTitle])
+      : generateNewPoemTitle();
+  }
   const validationError = poemValidationError(title, poemInput.value);
   if (validationError) {
     if (notify) {
@@ -3988,17 +4113,21 @@ function saveCurrentPoemVersion(options = {}) {
   setPoemTitleDisplay(title);
 
   const loadedPoemKey = String(state.loadedVersionTitle ?? '').trim();
-  const loadedVersionId = String(state.loadedVersionId ?? '').trim();
-  const store = loadPoemMemoryStore();
-  const matchingPoemKey = Object.keys(store.poems).find(key => importTitleKey(getStoredPoemTitle(key,store.poems[key])) === importTitleKey(title));
-  if(matchingPoemKey&&loadedPoemKey&&matchingPoemKey!==loadedPoemKey){
-    if(notify)showToast('Ya existe un poema con ese título. Abrilo desde la biblioteca para agregar una versión.', 'warning');
+  if (workshopDrafts && !loadedPoemKey && existingPoemTitles(loadPoemMemoryStore()).has(importTitleKey(title))) {
+    reportDraft('Ya existe ese título. Elegí otro para guardar el nuevo poema.', true);
     return false;
   }
-  const poemKey = loadedPoemKey && loadedVersionId && Array.isArray(store.poems[loadedPoemKey])
-    ? loadedPoemKey
-    : matchingPoemKey || createLocalPoemKey();
+  const loadedVersionId = String(state.loadedVersionId ?? '').trim();
+  const store = loadPoemMemoryStore();
+  let poemKey;
+  try {
+    poemKey = resolveSaveKey(store.poems, title, loadedPoemKey, loadedVersionId, createLocalPoemKey);
+  } catch (error) {
+    if (notify) showToast(error.message, 'warning');
+    return false;
+  }
   const versions = Array.isArray(store.poems[poemKey]) ? store.poems[poemKey] : [];
+  const isNewPoem = !loadedPoemKey && versions.length === 0;
   const previousTitle = versions.length ? getStoredPoemTitle(poemKey, versions) : '';
   setStoredPoemTitle(versions, title);
   store.poems[poemKey] = versions;
@@ -4033,17 +4162,19 @@ function saveCurrentPoemVersion(options = {}) {
       if (latestSignature !== nextSignature || previousTitle !== title) {
         // Metadata changes update this checkpoint without duplicating the poem text.
         Object.assign(nextVersion, { id: latest.id, savedAt: latest.savedAt, versionNumber: latest.versionNumber, label: latest.label, kind: saveKind === 'manual' ? 'manual' : latestKind });
-        versions[versions.length - 1] = nextVersion;
+        versions[versions.length - 1] = { ...latest, ...nextVersion };
       } else if (saveKind === 'manual' && latestKind === 'autosave') {
         // Explicit saving marks this existing checkpoint for cloud sync; keep its identity and date.
         Object.assign(nextVersion, latest, { kind: 'manual', poemTitle: title });
-        versions[versions.length - 1] = nextVersion;
+        versions[versions.length - 1] = { ...latest, ...nextVersion };
       } else {
         refreshSavedPoemNameOptions(poemKey);
         refreshSavedPoemVersionOptions(poemKey, String(latest.id ?? ''));
         state.loadedVersionTitle = poemKey;
+        window.frameElement?.refreshNotes?.();
         state.loadedVersionId = String(latest.id ?? '');
         saveLastWorkedPoemReference(poemKey, state.loadedVersionId);
+        confirmTextVersion();
         if (notify && notifyWhenUnchanged) showToast('Sin cambios para guardar.', 'warning');
         if (saveKind === 'manual') dispatchPoemSaved(poemKey, title, latest, previousTitle !== title ? previousTitle : '');
         if (state.autoCompressVersions) compressStoredPoemVersions([poemKey], { notify: false });
@@ -4081,9 +4212,14 @@ function saveCurrentPoemVersion(options = {}) {
   refreshSavedPoemVersionOptions(poemKey, nextVersion.id);
   state.loadedVersionTitle = poemKey;
   state.loadedVersionId = String(nextVersion.id ?? '');
+  // A new poem now has an identity, even if the tab closes during the IDB commit.
+  if (textDraft.pending && !loadedPoemKey) checkpointText({assignIdentity:true});
+  confirmTextVersion();
   saveLastWorkedPoemReference(poemKey, state.loadedVersionId);
+  if (isNewPoem) window.frameElement?.poemNotes?.attach(poemKey);
+  window.frameElement?.refreshNotes?.();
   updateVersionManagerStatus();
-  if (notify) {
+  if (notify && !textDraft.pending) {
     showToast('Poema guardado.', 'success');
   }
   const compressedVersionIds = compression.removed.map((version) => String(version.id));
@@ -4327,21 +4463,17 @@ function renamePoemTitleInline(poemKey, nextTitleRaw) {
 
   const selectedTitleBefore = String(savedPoemName?.value ?? '').trim();
   const selectedVersionBefore = String(savedPoemVersion?.value ?? '').trim();
-  const visibleTitleBefore = normalizePoemTitle(poemTitle?.value ?? '');
   const store = loadPoemMemoryStore();
   const sourceVersions = Array.isArray(store.poems?.[selectedPoemKey]) ? store.poems[selectedPoemKey] : [];
-  if(Object.keys(store.poems).some(key=>key!==selectedPoemKey&&importTitleKey(getStoredPoemTitle(key,store.poems[key]))===importTitleKey(targetTitle))){
-    showToast('Ya existe un poema con ese título.', 'warning');return false;
+  if(matchingKeys(store.poems,targetTitle).some(key=>key!==selectedPoemKey)){
+    showToast(occupiedTitle, 'warning');return false;
   }
   if (!sourceVersions.length) {
     return false;
   }
   const sourceTitle = getStoredPoemTitle(selectedPoemKey, sourceVersions);
-  const wasVisibleOnPage =
-    visibleTitleBefore === sourceTitle ||
-    state.currentAnalysisTitle === sourceTitle ||
-    selectedTitleBefore === selectedPoemKey ||
-    state.loadedVersionTitle === selectedPoemKey;
+  const wasVisibleOnPage = state.loadedVersionTitle === selectedPoemKey &&
+    normalizePoemTitle(poemTitle?.value) === sourceTitle;
   if (sourceTitle === targetTitle) return true;
   setStoredPoemTitle(sourceVersions, targetTitle);
 
@@ -4350,13 +4482,17 @@ function renamePoemTitleInline(poemKey, nextTitleRaw) {
     return false;
   }
 
-  if (state.currentAnalysisTitle === sourceTitle) {
+  if (wasVisibleOnPage && state.currentAnalysisTitle === sourceTitle) {
     state.currentAnalysisTitle = targetTitle;
   }
 
   renamePoemColorKey(sourceTitle, targetTitle);
   renameRhymeColorStoreKey(sourceTitle, targetTitle);
 
+  const saved = sortPoemVersions(sourceVersions).findLast(v => v.kind !== 'autosave');
+  if (saved) window.dispatchEvent(new CustomEvent('escandidor:poem-renamed', {
+    detail: { poemKey: selectedPoemKey, title: targetTitle, version: structuredClone(saved), renameOnly: true }
+  }));
   const previousLastWorked = loadLastWorkedPoemReference();
   if (previousLastWorked && previousLastWorked.title === selectedPoemKey) {
     saveLastWorkedPoemReference(selectedPoemKey, previousLastWorked.versionId);
@@ -4537,6 +4673,7 @@ function deleteSelectedPoemVersion(confirmed = false) {
   if (state.loadedVersionTitle === selectedTitle && state.loadedVersionId === selectedVersionId) {
     state.loadedVersionTitle = '';
     state.loadedVersionId = '';
+    window.frameElement?.refreshNotes?.();
   }
 
   refreshSavedPoemNameOptions(selectedTitle);
@@ -4583,6 +4720,7 @@ function deleteSelectedPoemEntry() {
   if (state.loadedVersionTitle === selectedTitle) {
     state.loadedVersionTitle = '';
     state.loadedVersionId = '';
+    window.frameElement?.refreshNotes?.();
   }
 
   refreshSavedPoemNameOptions('');
@@ -4598,20 +4736,26 @@ async function importPlannedPoems(entries,progress){
   // Validate the whole choice before touching the existing library.
   for(const entry of entries){
     const error=poemValidationError(entry.title,entry.text);if(error)throw Error(error);
+    if(!entry.targetKey && matchingKeys(initial.poems,entry.title).length)throw Error('Revisá el destino de la importación. Ya existe un poema con ese título.');
     if(entry.targetKey){const versions=initial.poems[entry.targetKey];if(!versions?.length||importTitleKey(getStoredPoemTitle(entry.targetKey,versions))!==importTitleKey(entry.title))throw Error('Cambió un poema elegido. Volvé a revisar la importación.');}
   }
+  const createdKeys = new Map();
   const count=entries.length,server=!!applicationState.auth.user,total=server?count*2:count,details=[];
   let unchanged=0;
   for(let index=0;index<count;index++){
     const entry=entries[index];progress({stage:'local',completed:index,total,title:entry.title,index:index+1,count});
     const memory=loadPoemMemoryStore();
-    const result=appendPoemImport(memory,entry,{
+    const titleKey = importTitleKey(entry.title);
+    const targetKey = entry.targetKey || createdKeys.get(titleKey);
+    if (!targetKey && matchingKeys(memory.poems,entry.title).length) throw Error('Cambió la biblioteca. Revisá el destino de la importación.');
+    const result=appendPoemImport(memory,{...entry,targetKey},{
       createKey:createLocalPoemKey,
       createVersion:({title,text,latest,versionNumber})=>({
         id:crypto.randomUUID(),savedAt:new Date().toISOString(),poemText:text,poemTitle:title,versionNumber,kind:'manual',label:'',sinalefaOverrides:{},lineOverrides:{},
         settings:latest?.settings?structuredClone(latest.settings):{poemFont:normalizePoemFont(loadDefaultPoemFont()),poeticForm:'custom',syllablePattern:'',stressPatterns:{},hemistichPatterns:{},hemistichSplit:'',hemistichVerses:'',assonanceRange:5,rhymeMode:'asonante',rhymeScheme:'',repeatRhymeScheme:false,rhymeSchemeSharedRhymes:false,distinguishSZInRhyme:false,rioplatenseY:true}
       })
     });
+    if (!targetKey) createdKeys.set(titleKey,result.poemKey);
     if(result.changed){if(!savePoemMemoryStore(memory))throw Error('No se pudo guardar el poema importado.');await poemStorage.flush?.();}
     else unchanged++;
     details.push(result);
@@ -4637,7 +4781,9 @@ function importPoemsFromMarkdown(markdown, { openFirst = true } = {}) {
   const store = loadPoemMemoryStore();
   const imported = [];
   for (const entry of parsed) {
-    const poemKey = Object.keys(store.poems).find(key=>importTitleKey(getStoredPoemTitle(key,store.poems[key]))===importTitleKey(entry.title)) || createLocalPoemKey();
+    const matches = matchingKeys(store.poems,entry.title);
+    if(matches.length>1)throw Error('Hay varios poemas con ese título. Elegí el destino desde Biblioteca.');
+    const poemKey = matches[0] || createLocalPoemKey();
     store.poems[poemKey] ||= [];
     if(store.poems[poemKey].some(v=>samePoemContent(v.poemText,entry.text)))continue;
     const nextVersionNumber = getNextVersionNumber(store.poems[poemKey]);
@@ -7263,6 +7409,7 @@ async function recognizePoemImage(file) {
 poemInput.value = new URLSearchParams(location.search).get('real')==='1'?'':SAMPLE_POEM;
 if(new URLSearchParams(location.search).get('real')!=='1')state.sinalefaOverrides['5:1'] = false;
 poemInput.addEventListener('input', () => {
+  checkpointText();
   const remappedSettings = remapPoemLineSettings(previousPoemText, poemInput.value, state);
   state.sinalefaOverrides = remappedSettings.sinalefaOverrides;
   state.lineOverrides = remappedSettings.lineOverrides;
@@ -7640,6 +7787,7 @@ importPoemsFile?.addEventListener('change', async () => {
 exportPoemsMd?.addEventListener('click', downloadMarkdownFile);
 downloadPoemPdf?.addEventListener('click', downloadPoemPdfFile);
 poemTitle?.addEventListener('input', () => {
+  checkpointText();
   scheduleAutoSave();
 });
 savedPoemName?.addEventListener('change', () => {
@@ -7995,6 +8143,7 @@ document.addEventListener('keydown', (event) => {
   const key = String(event.key || '').toLowerCase();
   if (key === 's') {
     event.preventDefault();
+    if (event.target.closest?.('.private-note')) return;
     saveCurrentPoemVersion({ notify: true, notifyWhenUnchanged: true });
     return;
   }
@@ -8176,7 +8325,7 @@ applyColorIntensity(loadColorIntensity());
 updateAnalysis();
 initializeUiPreferences();
 refreshSavedPoemNameOptions(normalizePoemTitle(poemTitle?.value ?? ''));
-restoreLastWorkedPoemOnStartup();
+if (!workshopDrafts) restoreLastWorkedPoemOnStartup();
 applyAnalysisMode();
 setPoemTitleDisplay(poemTitle?.value ?? '');
 updateDefaultColorButton();
@@ -8349,11 +8498,11 @@ if (!DEMO_EMBED_MODE && window.parent !== window && new URLSearchParams(location
     if (enabled) poemInput.focus({preventScroll:true});
   });
   function unsavedDraft(){
-    return applicationState.editor.autoSavePending ||
+    return textDraft.pending || applicationState.editor.autoSavePending ||
       (state.loadedVersionId ? isCurrentDraftDirtyAgainstLoadedVersion() : !!poemInput.value.trim());
   }
   window.addEventListener('beforeunload',event=>{
-    if(unsavedDraft()){event.preventDefault();event.returnValue='';}
+    if(unsavedDraft() && !textDraft.durable){event.preventDefault();event.returnValue='';}
   });
   mountWorkbench({
     documentRef:()=>({key:state.loadedVersionTitle,id:state.loadedVersionId}),

@@ -906,3 +906,16 @@ test('authenticated trash uses server IDs after a delete without a page reload',
  assert.deepEqual(snapshots,[[{id:44,poemId:73,title:'Mar'}]]);
  assert.deepEqual(calls.at(-1),['/api/trash','GET']);
 });
+
+test('renaming targets the mapped poem without compression or recreation on 404',async()=>{
+  const calls=[];
+  const sync=createCloudSync({storage:new MemoryStorage(),state:{user:null,queue:Promise.resolve()},
+    shouldAutoCompress:()=>true,request:async(path,options)=>{
+      calls.push([path,options.method,JSON.parse(options.body).autoCompress]);
+      return jsonResponse({error:'Ausente'},404);
+    }});
+  sync.setUser({id:32});
+  await sync.syncSavedVersion({poemKey:'server:42',title:'Marea alta',version:version('v1',1,'Una ola'),renameOnly:true});
+  assert.deepEqual(calls,[['/api/poems/42','PUT',undefined]]);
+  assert.equal(sync.pendingCount(),1);
+});

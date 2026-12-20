@@ -129,7 +129,10 @@ test('persists every poem version and user configuration in D1', { timeout: 45_0
     const workshop=await jsonRequest(baseUrl,'/api/workshop',{cookie:firstCookie});
     const appearance={color:'#205EA6',scope:'workshop',newPoems:true,since:'2026-10-15T12:00:00Z'};
     const folios={background:'field',items:[{id:'all',kind:'spiral',variant:1,image:'https://example.org/art.jpg',order:['poem:1']}]};
-    const workshopData={...workshop.payload.data,preferences:{...workshop.payload.data.preferences,appearance,folios}};
+    const poemNotes={'poem:1':'Revisar el cierre',draft:'Otra idea'};
+    const workshopData={...workshop.payload.data,preferences:{...workshop.payload.data.preferences,appearance,folios,poemNotes}};
+    const wrongOwner=await jsonRequest(baseUrl,'/api/workshop',{method:'PUT',cookie:firstCookie,body:{owner:-1,revision:workshop.payload.revision,data:workshopData}});
+    assert.equal(wrongOwner.response.status,403);
     // Valid folio metadata may fit in 200k code units but exceed the UTF-8 budget.
     const order=Array.from({length:1100},(_,i)=>i+'á'.repeat(100));
     const large={...workshopData,preferences:{...workshopData.preferences,folios:{...folios,items:[{...folios.items[0],order}]}}};
@@ -139,6 +142,7 @@ test('persists every poem version and user configuration in D1', { timeout: 45_0
     // The rejected update must not consume the revision.
     const savedAppearance=await jsonRequest(baseUrl,'/api/workshop',{method:'PUT',cookie:firstCookie,body:{revision:workshop.payload.revision,data:workshopData}});
     assert.equal(savedAppearance.response.status,200,JSON.stringify(savedAppearance.payload));
+    assert.deepEqual((await jsonRequest(baseUrl,'/api/workshop',{cookie:firstCookie})).payload.data.preferences.poemNotes,poemNotes);
     assert.deepEqual((await jsonRequest(baseUrl,'/api/workshop',{cookie:firstCookie})).payload.data.preferences.appearance,appearance);
     assert.deepEqual((await jsonRequest(baseUrl,'/api/workshop',{cookie:firstCookie})).payload.data.preferences.folios,folios);
     // Audit actual SQLite mutations: changing preferences must leave contests,
@@ -236,6 +240,7 @@ test('persists every poem version and user configuration in D1', { timeout: 45_0
     assert.equal(secondRegistration.response.status, 200);
     assert.equal(secondRegistration.payload.user.role, 'user');
     const secondCookie = cookieFrom(secondRegistration.response);
+    assert.equal((await jsonRequest(baseUrl,'/api/workshop',{cookie:secondCookie})).payload.data.preferences.poemNotes,undefined);
 
     // Seed the pre-0015 format, then restore the retirement guard before exercising backfill.
     runWrangler(['d1','execute','escandidor-db','--local','--persist-to',persistence,'--command',`

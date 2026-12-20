@@ -274,7 +274,7 @@ export function createCloudSync({
     return payload;
   }
 
-  async function syncOne({ poemKey, title, version, autoCompress = false }) {
+  async function syncOne({ poemKey, title, version, autoCompress = false, renameOnly = false }) {
     if (!user || !title || !version) return { autoCompressed: false };
     const ownerId = user.id;
     const map = loadMap();
@@ -287,6 +287,8 @@ export function createCloudSync({
     if (validationError) throw new Error(validationError);
     const sourcePoemId = Number(record.poemId) || cloudPoemId(versionId) || serverPoemId(stableKey);
     if (sourcePoemId) record.poemId = sourcePoemId;
+    // A local-only poem will use its current title on first upload.
+    if (renameOnly && !sourcePoemId) return { autoCompressed: false };
     const signature = JSON.stringify(payload);
     const mappedVersion = record.versions[versionId];
     const cloudVersion=Number(mappedVersion?.cloudVersion||version.cloudVersion);
@@ -306,7 +308,7 @@ export function createCloudSync({
           method: 'PUT', body: JSON.stringify(requestPayload),
         });
       } catch (error) {
-        if (error.status !== 404) throw error;
+        if (renameOnly || error.status !== 404) throw error;
         record.poemId = null;
       }
     }
@@ -518,8 +520,8 @@ export function createCloudSync({
       const ownerId = user.id;
       const operation = addPending('save', detail);
       return enqueue(async () => {
-        const result = await syncOne({ ...detail, autoCompress: shouldAutoCompress() });
-        if (!result?.autoCompressed) await autoCompressSavedPoems([detail], ownerId);
+        const result = await syncOne({ ...detail, autoCompress: !detail.renameOnly && shouldAutoCompress() });
+        if (!detail.renameOnly && !result?.autoCompressed) await autoCompressSavedPoems([detail], ownerId);
         if (detail.compressedVersionIds?.length) {
           const key = String(detail.poemKey || detail.title);
           const map = loadMap();

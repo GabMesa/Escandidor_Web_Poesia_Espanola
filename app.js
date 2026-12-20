@@ -1,7 +1,7 @@
 import { createWritingBar, mountWorkbench } from './workbench.js';
 import { poemStorage } from './poem-storage.js';
 import {showPoemColorPicker,COLOR_INTENSITIES} from './poem-color-picker.js';
-import { applyTrashPolicy, TRASH_MAX_BYTES } from './trash-policy.js';
+import { applyTrashPolicy, libraryTrashImpact, TRASH_MAX_BYTES } from './trash-policy.js';
 import { compressPoemVersions } from './poem-compression.js';
 import {visualPreferences,visualColor} from './visual-preferences.js';
 import {autoSizePoemInput} from './poem-input-size.js';
@@ -34,6 +34,13 @@ if (!DEMO_EMBED_MODE && window.parent !== window && new URLSearchParams(location
       const key = String(command.poemKey || '');
       const store = loadPoemMemoryStore();
       const versions = store.poems[key] || [];
+      if (command.protectTrash && ['delete-poems','delete-version','delete-versions','compress'].includes(command.action)) {
+        const impact = libraryTrashImpact(store, command, getStoredPoemTitle, compressPoemHistory);
+        if (impact.atRisk) {
+          respond({ ok:true, trashRisk:impact });
+          return;
+        }
+      }
       if (command.action === 'prepare-open') {
         if (isCurrentDraftDirtyAgainstLoadedVersion()) saveCurrentPoemVersion({ notify: false });
       } else if (command.action === 'open-version') {

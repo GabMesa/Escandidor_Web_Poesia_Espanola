@@ -120,11 +120,11 @@ try{
   await sleep(250);
   await click('[data-lib=folio-move]');
   await until("!!document.querySelector('.transfer-desk')");
-  assert.equal(await evaluate("document.querySelector('[data-drop=add]').click();document.querySelector('.transfer-page').getAnimations().some(a=>a.effect.getTiming().duration===140)"),true);
-  await until("!!document.querySelector('[data-drop=add][aria-pressed=true]') && !document.querySelector('.transfer-desk .working')");
+  assert.equal(await evaluate("document.querySelector('[data-drop=copy]').click();document.querySelector('.transfer-page').getAnimations().some(a=>a.effect.getTiming().duration===140)"),true);
+  await until("!!document.querySelector('.transfer-desk.has-copy') && !document.querySelector('.transfer-desk .working')");
   await motion('no-preference');
-  assert.equal(await evaluate("document.querySelector('[data-drop=add]').click();document.querySelector('.transfer-page').getAnimations().length>0"),true);
-  await until("!document.querySelector('[data-drop=add][aria-pressed=true]')");
+  assert.equal(await evaluate("document.querySelector('[data-drop=trash]').click();document.querySelector('.transfer-page').getAnimations().length>0"),true);
+  await until("!document.querySelector('.transfer-desk.has-copy')");
   await evaluate("document.querySelector('#modal').close()");
   await click('[data-lib=folio-back]');
   await until("getComputedStyle(document.querySelector('#scene .vol')).animationPlayState==='running'");

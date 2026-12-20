@@ -154,7 +154,7 @@ export function createLibrary({state,allPoems,persist,showDialog,toast,command,o
       <div class="library-poem-preview">${poemBlocks(v.poemText).map(b=>b.type==='quote'?`<blockquote>${h(b.lines.join('\n'))}</blockquote>`:`<div class="verse">${h(b.lines[0])||'&nbsp;'}</div>`).join('')}</div>
       <div class="preview-tags">
         <span>${inFolios.length?`Folios · ${inFolios.length}`:'Sin folio'}</span>
-        <button data-lib="format-version">Formato del poema</button>
+        <button data-action="poem-notes" data-id="${h(p.id)}">Notas</button><button data-lib="format-version">Formato del poema</button>
       </div>
       <div class="folio-membership" aria-label="Folios de este poema">
         <div class="folio-bucket" data-bucket="in">

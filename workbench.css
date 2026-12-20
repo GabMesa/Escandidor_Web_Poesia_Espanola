@@ -499,3 +499,15 @@
   :root.workbench.metric-demo body .workspace { grid-template-columns:minmax(0,1fr); }
   :root.workbench.metric-demo body #poemInput { min-height:145px; font-size:17px; }
 }
+
+#lookupShell:not([data-tab=notes]) > .private-note,
+#lookupShell[data-tab=notes] > :not(.private-note,.reference-header),
+#lookupShell[data-tab=notes] #referenceRhyme {display:none!important}
+.private-note {display:grid;gap:10px;color:var(--text)}
+.private-note label {display:grid;gap:9px;font:500 14px/1.4 system-ui}
+form.private-note textarea, #lookupShell .private-note textarea {box-sizing:border-box;width:100%;min-width:0;resize:vertical;padding:12px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:inherit;font:16px/1.55 system-ui}
+.private-note small {color:var(--muted)}
+#lookupShell .private-note textarea {height:clamp(90px,calc(var(--reference-height) - 175px),420px)}
+@media(max-width:440px){
+  :root.workbench-shell #writing-bar button[data-tool]{padding-inline:1px;font-size:clamp(10px,2.8vw,12px)}
+}

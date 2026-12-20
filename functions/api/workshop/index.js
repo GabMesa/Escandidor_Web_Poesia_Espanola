@@ -1,3 +1,4 @@
+import {validNotes} from '../../../taller/poem-notes.js';
 import {validFolios} from '../../../taller/folio-model.js';
 import {jsonResponse,errorResponse,requireUser,getSessionUser,parseCookies,publicUser,SESSION_COOKIE_NAME} from '../../_lib/helpers.js';
 import {buildSyncStatus,syncRevisionQueries} from '../../_lib/sync-revision.js';
@@ -38,6 +39,8 @@ export async function onRequestGet({request,env}){
   return reply({ok:true,user:publicUser(user),otherSessions,revision,unchanged:false,data,sync});
  }
  const {user,error}=await requireUser(request,env);if(error)return error;
+ const owner=request.headers.get('X-Workshop-Owner');
+ if(owner && owner!==String(user.id))return errorResponse('La cuenta cambió. Recargá el taller.',403);
  const db=env.escandidor_db;
  const [rev,contests,tags,assignments,prefs]=await db.batch([
   db.prepare('SELECT revision FROM workshop_revisions WHERE user_id=?').bind(user.id),
@@ -55,6 +58,7 @@ export async function onRequestPut({request,env}){
  const raw=await request.text();if(raw.length>2_000_000)return errorResponse('Datos demasiado grandes.',413);
  let body;try{body=JSON.parse(raw);}catch{return errorResponse('Solicitud inválida.',400);}
  const {data,revision}=body;
+ if(body.owner!==undefined && String(body.owner)!==String(user.id))return errorResponse('La cuenta cambió. Recargá el taller.',403);
  if(!Number.isSafeInteger(revision)||revision<0||!data||!Array.isArray(data.contests)||data.contests.length>200||!Array.isArray(data.tagCatalog)||data.tagCatalog.length>200||data.poems?.length)return errorResponse('Datos del taller inválidos.',400);
  const tags=[...new Set(data.tagCatalog)];
  if(tags.some(t=>typeof t!=='string'||!t.trim()||t.length>60||!/^#[\da-f]{6}$/i.test(data.tagColors?.[t]||'')))return errorResponse('Etiquetas inválidas.',400);
@@ -67,6 +71,10 @@ export async function onRequestPut({request,env}){
  if(inputPrefs.folios!==undefined){
    if(!validFolios(inputPrefs.folios))return errorResponse('Folios inválidos.',400);
    cleanPrefs.folios=inputPrefs.folios;
+ }
+ if(inputPrefs.poemNotes!==undefined){
+   if(!validNotes(inputPrefs.poemNotes))return errorResponse('Notas inválidas.',400);
+   cleanPrefs.poemNotes=inputPrefs.poemNotes;
  }
  const storedPrefs=JSON.stringify(cleanPrefs);
  if(new TextEncoder().encode(storedPrefs).byteLength>200000)return errorResponse('Preferencias demasiado grandes.',400);

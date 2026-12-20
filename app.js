@@ -4001,6 +4001,7 @@ function saveCurrentPoemVersion(options = {}) {
     ? loadedPoemKey
     : matchingPoemKey || createLocalPoemKey();
   const versions = Array.isArray(store.poems[poemKey]) ? store.poems[poemKey] : [];
+  const isNewPoem = !loadedPoemKey && versions.length === 0;
   const previousTitle = versions.length ? getStoredPoemTitle(poemKey, versions) : '';
   setStoredPoemTitle(versions, title);
   store.poems[poemKey] = versions;
@@ -4084,9 +4085,9 @@ function saveCurrentPoemVersion(options = {}) {
   refreshSavedPoemVersionOptions(poemKey, nextVersion.id);
   state.loadedVersionTitle = poemKey;
   state.loadedVersionId = String(nextVersion.id ?? '');
-  if (!loadedPoemKey && !matchingPoemKey) window.frameElement?.poemNotes?.attach(poemKey);
-  window.frameElement?.refreshNotes?.();
   saveLastWorkedPoemReference(poemKey, state.loadedVersionId);
+  if (isNewPoem) window.frameElement?.poemNotes?.attach(poemKey);
+  window.frameElement?.refreshNotes?.();
   updateVersionManagerStatus();
   if (notify) {
     showToast('Poema guardado.', 'success');

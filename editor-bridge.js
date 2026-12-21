@@ -57,6 +57,7 @@ if(window.parent!==window && new URLSearchParams(location.search).get('taller')=
       window.dispatchEvent(new CustomEvent('workshop:library-command',{detail:{command:{action:'open-version',poemKey:message.poemKey,versionId:message.versionId},respond:result=>{if(result.ok){if(/^#[\da-f]{6}$/i.test(message.color||''))window.dispatchEvent(new CustomEvent('workshop:library-command',{detail:{command:{action:'color',poemKey:message.poemKey,value:message.color},respond:()=>{}}}));send('workshop:editor',{requestId:message.requestId});}else send('workshop:error',{requestId:message.requestId,message:result.error});}}}));
     }else{
       document.querySelector('#newPoemTop').click();
+      if(typeof message.destination==='string')window.frameElement.beginDestination(message.destination);
       applicationState.runtime.workshopSourceId=message.sourceId||'';
       if(message.title){const title=document.querySelector('#poemTitle');title.value=message.title;title.dispatchEvent(new Event('input',{bubbles:true}));const text=document.querySelector('#poemInput');text.value=message.text||'';text.dispatchEvent(new Event('input',{bubbles:true}));}
       if(message.font){const font=document.querySelector('.poem-font-selector:not(#defaultPoemFont)');font.value=message.font;font.dispatchEvent(new Event('change',{bubbles:true}));}

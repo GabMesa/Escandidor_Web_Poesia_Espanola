@@ -810,3 +810,16 @@ body:has(#main[data-library-ui="new"]) #modal:not(:has(.transfer-desk)){
     & .form-foot .muted{flex-basis:100%}
   }
 }
+
+#main .library-start{
+  display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px;
+  margin:0 auto;padding:10px;width:fit-content;max-width:100%;
+  border:1px solid var(--line);border-radius:16px;background:var(--surface);color:var(--text);
+}
+#main .library-start strong{margin:0 6px}
+#main .library-list .library-start{margin:20px auto}
+@media(max-width:650px){
+  #main .library-start strong{width:100%;text-align:center}
+  #main .library-start button{font-size:13px;padding:8px;min-height:40px}
+  #main .library-start{gap:5px;padding:7px}
+}

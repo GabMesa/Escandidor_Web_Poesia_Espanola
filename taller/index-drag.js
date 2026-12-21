@@ -14,6 +14,21 @@ export function movePoem(rows,row,group,anchor,after){
   rows.splice(to,0,row);
 }
 
+export function indexDraft(names,rows){
+  const sections=names.map(name=>({name:name.trim(),ids:[]}));
+  const loose=[];
+  for(const {group,p} of rows)(group<0?loose:sections[group].ids).push(p.id);
+  return {sections,order:sections.flatMap(s=>s.ids).concat(loose)};
+}
+
+export function removeSection(names,rows,index){
+  names.splice(index,1);
+  const removed=rows.filter(r=>r.group===index);
+  for(const row of removed)movePoem(rows,row,-1);
+  for(const row of rows)if(row.group>index)row.group--;
+  return removed.length;
+}
+
 export function enableIndexDrag(panel,names,rows,draw){
   panel.onpointerdown=e=>{
     const grip=e.target.closest('[data-grip]');

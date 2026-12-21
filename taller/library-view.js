@@ -1,6 +1,7 @@
 import {renameError} from '../poem-identity.js';
 import {restorePoemLinks,splitPoemFolios,togglePoemFolio} from './folio-model.js';
 import {sharedVersion,chooseSharedVersion} from './poem-format.js';
+import {sectionName} from './folio-model.js';
 import {prepareBook} from './book-plan.js';
 import {enableLibrarySelect} from './library-select.js';
 import {createFolios,folioThumbnail} from './folios.js';
@@ -64,7 +65,7 @@ export function createLibrary({state,allPoems,persist,showDialog,toast,command,o
       const rows=[];
       f.rows.forEach((p,index)=>{
         const row=matches.get(p.id);
-        if(row)rows.push({...row,index,section:f.sections[f.sectionOf.get(p.id)]?.name});
+        if(row)rows.push({...row,index,section:sectionName(f,p.id)});
       });
       if(!rows.length&&(ui.searchTerm||state.tags.length>1))return '';
       if(ui.sort==='index'){if(ui.desc)rows.reverse()}
@@ -207,7 +208,7 @@ export function createLibrary({state,allPoems,persist,showDialog,toast,command,o
       const order=new Map(activeFolio.rows.map((p,i)=>[p.id,i]));
       const rows=filtered.map(poem=>{
         const latest=activeVersion(poem);
-        const section=activeFolio.sections[activeFolio.sectionOf.get(poem.id)]?.name;
+        const section=sectionName(activeFolio,poem.id);
         return {poem,index:order.get(poem.id),section,title:poem.title,verses:countLines(latest.poemText).verses,
           versions:poem.versions.length,date:Date.parse(latest.savedAt)||0,latest};
       });

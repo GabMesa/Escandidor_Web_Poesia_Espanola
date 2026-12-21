@@ -166,3 +166,8 @@ export function restorePoemLinks(data,from,to,fallbackTags=[],restoredVersions=[
     if(selection.poemId===from)selection.poemId=to;
   }
 }
+
+export function sectionName(folio,id){
+  if(!folio?.sections.length)return '';
+  return folio.sections[folio.sectionOf.get(id)]?.name||'Sin sección';
+}

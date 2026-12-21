@@ -2,10 +2,10 @@ import {changeMemberships} from './poem-actions.js';
 import {openSheetTransfer} from './sheet-transfer.js';
 import {applicationState} from '../application-state.js';
 import {fingerprint,formatPoem} from './poem-format.js';
-import {enableIndexDrag,moveSection} from './index-drag.js';
+import {enableIndexDrag,moveSection,movePoem,indexDraft,removeSection} from './index-drag.js';
 import {layoutControls,applyLayout,pageCount} from './page-design.js';
 import {openCover,turnLeaf,enableCoverTilt,enableCarouselDrag,carouselSlots} from './folio-motion.js';
-import {bindings,folioList,pictures,imageSource} from './folio-model.js';
+import {bindings,sectionName,folioList,pictures,imageSource} from './folio-model.js';
 import {escapeHtml as h,normalizeTag,latestVersion} from './model.js';
 import {createTag,updateTagEverywhere,tagCatalog} from './tag-library.js';
 import {renderVersionSelectOptions} from '../poem-version-selection.js';
@@ -150,14 +150,14 @@ export function createFolios({state,persist,render,showDialog,toast,chosen,selec
     else ui.poemId=p.id;
     const section=q=>current.sectionOf.get(q.id);
     const index=rows.map((q,j)=>(current.sections.length&&(!j||section(q)!==section(rows[j-1]))?
-      '<h3>'+h(current.sections[section(q)]?.name||'Sin sección')+'</h3>':'')+btn('read','<span>'+String(j+1).padStart(2,'0')+'</span><span class="index-title">'+h(q.title)+'</span>',q.id)).join('');
+      '<h3>'+h(sectionName(current,q.id))+'</h3>':'')+btn('read','<span>'+String(j+1).padStart(2,'0')+'</span><span class="index-title">'+h(q.title)+'</span>',q.id)).join('');
     const text=p?chosen(p).poemText.replace(/\r\n?/g,'\n'):'';
     const key=fingerprint(text);
     const runs=prefs().formats?.find(f=>f.id===page&&f.key===key)?.runs;
-    const chapter=current.sections[current.sectionOf.get(page)];
+    const chapter=sectionName(current,page);
     const empty=`<div class="empty-folio"><span aria-hidden="true">✧</span><p>${current.tag?'Elegí uno o varios poemas en el índice de origen y arrastrá las hojas a este folio.':current.id==='none'&&groups.find(f=>f.id==='all').rows.length?'Todos tus poemas ya tienen folio.':'Tu primer poema empieza acá.'}</p>
       ${current.tag?btn('loose',groups.find(f=>f.id==='none').rows.length?'Ver hojas sueltas →':'Ver todos los poemas →'):current.id==='none'&&groups.find(f=>f.id==='all').rows.length?btn('back','Volver a la biblioteca'):'<button data-action="new-poem">Escribir un poema →</button>'}</div>`;
-    const body=p?`${chapter?'<h3>'+h(chapter.name)+'</h3>':''}<h2>${h(p.title)}</h2><div class="folio-verses">${formatPoem(text,runs,true)}</div>`:
+    const body=p?`${chapter?'<h3>'+h(chapter)+'</h3>':''}<h2>${h(p.title)}</h2><div class="folio-verses">${formatPoem(text,runs,true)}</div>`:
       `<p class="folio-kicker">Índice · ${rows.length} ${rows.length===1?'poema':'poemas'}</p><h2>${h(current.name)}</h2>${index||empty}`;
     const last=bookmark(current);
     const size=current.size||23;
@@ -463,6 +463,10 @@ export function createFolios({state,persist,render,showDialog,toast,chosen,selec
     const rows=current.rows.map(p=>({p,group:current.sectionOf.get(p.id)??-1}));
     const dialog=document.querySelector('#modal');
     let draft='',expanded=null;
+    const folioId=current.id;
+    showDialog('Secciones y orden','<div id="chapters"><div role="status" class="hint"></div></div>',true);
+    const panel=dialog.querySelector('#chapters');
+    const status=panel.firstChild;
     function draw(){
       const top=dialog.querySelector('.chapter-list')?.scrollTop||0;
       const indices=new Map(rows.map(({p},i)=>[p,i]));
@@ -491,12 +495,12 @@ export function createFolios({state,persist,render,showDialog,toast,chosen,selec
             </div>`:''}</div>`).join('')||'<p class="hint">Soltá poemas acá.</p>'}
         </section>`;
       };
-      showDialog('Secciones y orden',`<div id="chapters">
+      while(panel.lastChild!==status)panel.lastChild.remove();
+      panel.insertAdjacentHTML('beforeend',`
         <div class="chapter-create"><input maxlength="60" value="${h(draft)}" placeholder="Nueva sección" aria-label="Nueva sección"><button type="button" data-add>＋ Crear</button></div>
-        <p class="hint">Arrastrá desde ⠿ o usá las flechas.${names.length?' Tocá un título para cambiarlo de sección.':''}</p>
+        <p class="hint">Usá ↑ ↓ o arrastrá desde ⠿. Al quitar una sección, sus poemas pasan al final de «Sin sección».${names.length?' Tocá un título para cambiarlo de sección.':''}</p>
         <div class="chapter-list">${names.map(group).join('')}${group('',-1)}</div>
-        <div class="form-foot"><button type="button" data-action="close">Cancelar</button><button type="button" class="primary" data-apply>Guardar índice</button></div></div>`,true);
-      const panel=dialog.querySelector('#chapters');
+        <div class="form-foot"><button type="button" data-action="close">Cancelar</button><button type="button" class="primary" data-apply>Guardar índice</button></div>`);
       panel.querySelector('.chapter-list').scrollTop=top;
       enableIndexDrag(panel,names,rows,draw);
       const add=panel.querySelector('[data-add]');
@@ -512,24 +516,30 @@ export function createFolios({state,persist,render,showDialog,toast,chosen,selec
       panel.onclick=e=>{
         const b=e.target.closest('button');
         if(!b||b.dataset.action==='close')return;
-        let focus;
+        let focus,selector;
+        status.textContent='';
         if(b.hasAttribute('data-destinations')||b.hasAttribute('data-to')){
           const row=rows[b.closest('[data-row]').dataset.row];
           if(b.hasAttribute('data-to')){
-            row.group=Number(b.dataset.to);expanded=null;
+            movePoem(rows,row,Number(b.dataset.to));expanded=null;
           }else expanded=expanded===row.p?null:row.p;
           focus=row;
         }else if(b===add){
           const name=add.previousElementSibling.value.trim();
+          if(name.toLocaleLowerCase('es')==='sin sección')return toast('«Sin sección» identifica las hojas sin asignar.');
           if(!name||names.length>=100||names.some(n=>n.trim()===name))return toast('Usá un nombre nuevo. El máximo es de 100 secciones.');
-          names.push(name);draft='';expanded=null;
+          names.push(name);selector='.chapter-create input';draft='';expanded=null;
         }else if(b.dataset.shift){
           const from=Number(b.closest('.chapter').dataset.group);
-          moveSection(names,rows,from,from+Number(b.dataset.shift));
+          const to=from+Number(b.dataset.shift);
+          moveSection(names,rows,from,to);
+          selector='[data-name="'+to+'"]';
+          status.textContent=names[to]+' · sección '+(to+1)+' de '+names.length;
         }else if(b.hasAttribute('data-remove')){
           const i=Number(b.dataset.remove);
-          names.splice(i,1);
-          for(const r of rows)if(r.group>=i)r.group=r.group===i?-1:r.group-1;
+          const count=removeSection(names,rows,i);
+          status.textContent=count?'Poemas enviados al final de «Sin sección» · '+count:'Sección vacía eliminada.';
+          selector=names.length?'[data-name="'+Math.min(i,names.length-1)+'"]':'.chapter-create input';
         }else if(b.dataset.move){
           const i=Number(b.closest('[data-row]').dataset.row),step=Number(b.dataset.move);
           let j=i+step;
@@ -538,17 +548,31 @@ export function createFolios({state,persist,render,showDialog,toast,chosen,selec
           if(rows[j])[rows[i],rows[j]]=[rows[j],rows[i]];
         }else if(b.hasAttribute('data-apply')){
           const labels=names.map(n=>n.trim());
-          if(labels.includes('')||new Set(labels).size!==labels.length)return toast('Cada sección necesita un nombre diferente.');
-          current.sections=labels.map((name,i)=>({name,ids:rows.filter(r=>r.group===i).map(r=>r.p.id)}));
-          save(current,rows.map(r=>r.p.id));
-          if(persist()){dialog.close();leaf=0;page='';render()}
+          if(labels.some(n=>!n||n.toLocaleLowerCase('es')==='sin sección')||new Set(labels).size!==labels.length)return toast('Usá nombres distintos y reservá «Sin sección» para las hojas sin asignar.');
+          const folio=groups.find(f=>f.id===folioId);
+          const ids=new Set(rows.map(r=>r.p.id));
+          if(!folio||folio.rows.length!==ids.size||folio.rows.some(p=>!ids.has(p.id)))
+            return toast('El folio cambió. Cerrá el índice y volvé a abrirlo.');
+          const previous=state.data.preferences.folios;
+          const {sections,order}=indexDraft(labels,rows);
+          save({...folio,sections},order);
+          if(!persist()){state.data.preferences.folios=previous;return}
+          dialog.close();
+          render();
+          if(opened)document.querySelector('[data-lib="folio-tools"]')?.focus({preventScroll:true});
+          else document.querySelector('[data-lib="folio-group-order"][data-value="'+CSS.escape(folioId)+'"]')?.focus({preventScroll:true});
           return;
         }
         draw();
-        const target=focus?dialog.querySelector('[data-row="'+rows.indexOf(focus)+'"]'):
-          b===add?dialog.querySelector('[data-group="'+(names.length-1)+'"]'):null;
-        target?.scrollIntoView({block:'nearest'});
-        target?.querySelector('[data-destinations]')?.focus({preventScroll:true});
+        let target=selector&&panel.querySelector(selector);
+        if(focus){
+          const item=panel.querySelector('[data-row="'+rows.indexOf(focus)+'"]');
+          const members=rows.filter(r=>r.group===focus.group);
+          if(!expanded)status.textContent=focus.p.title+' · '+(names[focus.group]||'Sin sección')+' · '+(members.indexOf(focus)+1)+' de '+members.length;
+          target=(b.dataset.move&&item.querySelector('[data-move="'+b.dataset.move+'"]:enabled'))
+            ||item.querySelector('[data-destinations], [data-move]:enabled');
+        }
+        target?.focus();
       };
     }
     draw();

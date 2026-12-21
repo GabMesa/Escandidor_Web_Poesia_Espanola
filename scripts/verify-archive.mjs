@@ -43,8 +43,9 @@ for(const width of [1280,390]){
   await page.waitForTimeout(800);
 
   const manage=async()=>{
-    await click('[aria-label="Opciones de biblioteca"]');
-    await click('[data-action=manage-tags]');
+    const manager=page.locator('[data-action=manage-tags]:visible');
+    if(!await manager.count())await click('[aria-label="Opciones de biblioteca"]');
+    await manager.first().click();
   };
   await manage();
   const archive='[data-action=archive-folio][data-tag=uno]',restore='[data-action=restore-folio][data-tag=uno]';

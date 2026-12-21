@@ -59,6 +59,9 @@ export function validFolios(value){
   if(value.versionChoices!==undefined&&(!Array.isArray(value.versionChoices)||value.versionChoices.length>3000||
     !value.versionChoices.every(entry=>entry&&['id','selected','latest'].every(k=>typeof entry[k]==='string'&&entry[k].length<=250))))return false;
   if(value.formats!==undefined&&(!Array.isArray(value.formats)||value.formats.length>3000||!value.formats.every(validFormat)))return false;
+  if(value.archived!==undefined&&(!Array.isArray(value.archived)||value.archived.length>200||
+    new Set(value.archived).size!==value.archived.length||
+    value.archived.some(id=>typeof id!=='string'||!id.startsWith('tag:')||!id.slice(4).trim()||id.length>64)))return false;
   if(value.shelf!==undefined&&(!Array.isArray(value.shelf)||value.shelf.length>202||value.shelf.some(id=>typeof id!=='string'||id.length>64)))return false;
   return value.items.every(item=>item&&typeof item.id==='string'&&item.id.length<=64
     &&(!('label' in item)||(typeof item.label==='string'&&item.label.length<=60))
@@ -87,7 +90,7 @@ export function folioList(tags,poems,prefs){
     return {...group,sections,sectionOf,layout:{...defaultLayout,...saved?.layout},size:saved?.size||23,font:saved?.font||'mesa',name:saved?.label||group.name,kind:saved?.kind||['spiral','dossier','rings'][i%3],
       image:saved?.image||pictures[i%pictures.length][0],variant:saved?.variant||0,
       rows:[...group.rows].sort((a,b)=>sectionRank(a)-sectionRank(b)||rank(a)-rank(b))};
-  }).sort((a,b)=>(positions.get(a.id)??Infinity)-(positions.get(b.id)??Infinity));
+  }).filter(group=>!group.tag||!prefs?.archived?.includes(group.id)).sort((a,b)=>(positions.get(a.id)??Infinity)-(positions.get(b.id)??Infinity));
 }
 export function rekeyFolioPoems(data,from,to){
   let changed=false;
@@ -114,6 +117,10 @@ export function renameFolio(data,old,next){
   const items=data.preferences?.folios?.items;
   if(!items||old===next)return;
   const prefs=data.preferences.folios;
+  if(prefs.archived?.includes('tag:'+old)){
+    prefs.archived=withArchive(prefs,old,false).archived;
+    if(next)prefs.archived=withArchive(prefs,next,true).archived;
+  }
   if(prefs.shelf)prefs.shelf=[...new Set(prefs.shelf.flatMap(id=>id!=='tag:'+old?[id]:next?['tag:'+next]:[]))];
   const i=items.findIndex(item=>item.id==='tag:'+old);
   if(i<0)return;
@@ -165,4 +172,11 @@ export function restorePoemLinks(data,from,to,fallbackTags=[],restoredVersions=[
   for(const contest of data.contests||[])for(const selection of contest.selections){
     if(selection.poemId===from)selection.poemId=to;
   }
+}
+
+export function withArchive(prefs={background:'field',items:[]},tag,archive){
+  const archived=new Set(prefs.archived);
+  if(archive)archived.add('tag:'+tag);
+  else archived.delete('tag:'+tag);
+  return {...prefs,archived:[...archived]};
 }

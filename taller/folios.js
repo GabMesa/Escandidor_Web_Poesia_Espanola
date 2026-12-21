@@ -5,10 +5,11 @@ import {fingerprint,formatPoem} from './poem-format.js';
 import {enableIndexDrag,moveSection,movePoem,indexDraft,removeSection} from './index-drag.js';
 import {layoutControls,applyLayout,pageCount} from './page-design.js';
 import {openCover,turnLeaf,enableCoverTilt,enableCarouselDrag,carouselSlots} from './folio-motion.js';
-import {bindings,sectionName,folioList,pictures,imageSource} from './folio-model.js';
+import {bindings,folioList,pictures,imageSource} from './folio-model.js';
 import {escapeHtml as h,normalizeTag,latestVersion} from './model.js';
 import {createTag,updateTagEverywhere,tagCatalog} from './tag-library.js';
 import {renderVersionSelectOptions} from '../poem-version-selection.js';
+import {sectionName} from './folio-model.js';
 
 const btn=(action,label,value='',attrs='')=>`<button type="button" data-lib="folio-${action}" data-value="${h(String(value))}" ${attrs}>${label}</button>`;
 const binding=i=>'<div class="binding" aria-hidden="true">'+('<i></i>'.repeat(i===0?17:i===5?3:0))+'</div>';

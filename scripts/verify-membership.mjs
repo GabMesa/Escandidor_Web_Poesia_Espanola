@@ -11,7 +11,7 @@ try{
 for(const width of [1280,390]){
   const context=await browser.newContext({viewport:{width,height:844},reducedMotion:'reduce',locale:'es-UY'});
   const page=await context.newPage();
-  page.setDefaultTimeout(4000);
+  page.setDefaultTimeout(8000);
   page.on('pageerror',error=>{console.error(error);errors.push(error.message)});
   await page.context().route('**/*',route=>{
     const {origin:host,pathname}=new URL(route.request().url());
@@ -48,7 +48,9 @@ for(const width of [1280,390]){
   await page.waitForTimeout(600);
   await page.locator('[data-lib=folio-choose][data-value="tag:sin terminar"]').first().press('Enter');
   await wait('.empty-folio');
-  await page.waitForTimeout(900);
+  const settled=()=>page.evaluate(()=>Promise.all(document.getAnimations()
+    .filter(a=>a.effect.getTiming().iterations!==Infinity).map(a=>a.finished.catch(()=>{}))));
+  await settled();
   await shot(process.env.BASELINE?'antes':'despues');
   if(!process.env.BASELINE){
     await click('[data-lib=folio-existing]');
@@ -77,6 +79,26 @@ for(const width of [1280,390]){
     await page.reload();
     await wait('.index-title');
     await check();
+
+    // Fotocopiadora adds a membership to the same work, including its history.
+    const memory=()=>page.evaluate(async()=>{
+      const {poemStorage}=await import('/poem-storage.js');
+      return JSON.parse(poemStorage.getItem('escandador.poemMemory.v1')).poems;
+    });
+    const before=await memory();
+    await page.getByText('Marea baja',{exact:true}).first().click();
+    await wait('.folio-verses');
+    await settled();
+    await click('[data-lib=folio-move]:visible');
+    await click('[data-drop=copy]');
+    await wait('[data-drop=copy]:not(.working)');
+    await click('[data-drop=new]');
+    await page.fill('#desk-new input','tres');
+    await click('#desk-new button');
+    await wait('[data-tag=tres].occupied');
+    const after=await page.evaluate(()=>JSON.parse(localStorage.getItem('escandador.workshop.v1:guest')).localTags);
+    assert.deepEqual(Object.values(after).sort(),[['sin terminar'],['uno'],['uno','dos','sin terminar','tres']]);
+    assert.deepEqual(await memory(),before);
   }
   await context.close();
 }

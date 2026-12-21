@@ -149,14 +149,17 @@ export function createFolios({state,allPoems,persist,render,showDialog,toast,cho
     if(!p){if(page)leaf=0;page=''}
     else ui.poemId=p.id;
     const section=q=>current.sectionOf.get(q.id);
-    const index=rows.map((q,j)=>(current.sections.length&&(!j||section(q)!==section(rows[j-1]))?
+    const emptyIndex=current.tag&&!rows.length?`<div class="empty-folio"><span aria-hidden="true">✧</span>
+      <p>Este folio todavía no tiene poemas.</p>
+      ${groups.find(f=>f.id==='all').rows.length?btn('existing','Agregar existentes'):'<button data-action="new-poem">Escribir un poema →</button>'}</div>`:'';
+    const index=emptyIndex||rows.map((q,j)=>(current.sections.length&&(!j||section(q)!==section(rows[j-1]))?
       '<h3>'+h(current.sections[section(q)]?.name||'Sin sección')+'</h3>':'')+btn('read','<span>'+String(j+1).padStart(2,'0')+'</span><span class="index-title">'+h(q.title)+'</span>',q.id)).join('');
     const text=p?chosen(p).poemText.replace(/\r\n?/g,'\n'):'';
     const key=fingerprint(text);
     const runs=prefs().formats?.find(f=>f.id===page&&f.key===key)?.runs;
     const chapter=current.sections[current.sectionOf.get(page)];
-    const empty=`<div class="empty-folio"><span aria-hidden="true">✧</span><p>${current.tag?'Este folio todavía no tiene poemas.':current.id==='none'&&groups.find(f=>f.id==='all').rows.length?'Todos tus poemas ya tienen folio.':'Tu primer poema empieza acá.'}</p>
-      ${current.tag&&groups.find(f=>f.id==='all').rows.length?btn('existing','Agregar existentes'):current.id==='none'&&groups.find(f=>f.id==='all').rows.length?btn('back','Volver a la biblioteca'):'<button data-action="new-poem">Escribir un poema →</button>'}</div>`;
+    const empty=`<div class="empty-folio"><span aria-hidden="true">✧</span><p>${current.tag?'Elegí uno o varios poemas en el índice de origen y arrastrá las hojas a este folio.':current.id==='none'&&groups.find(f=>f.id==='all').rows.length?'Todos tus poemas ya tienen folio.':'Tu primer poema empieza acá.'}</p>
+      ${current.tag?btn('loose',groups.find(f=>f.id==='none').rows.length?'Ver hojas sueltas →':'Ver todos los poemas →'):current.id==='none'&&groups.find(f=>f.id==='all').rows.length?btn('back','Volver a la biblioteca'):'<button data-action="new-poem">Escribir un poema →</button>'}</div>`;
     const body=p?`${chapter?'<h3>'+h(chapter.name)+'</h3>':''}<h2>${h(p.title)}</h2><div class="folio-verses">${formatPoem(text,runs,true)}</div>`:
       `<p class="folio-kicker">Índice · ${rows.length} ${rows.length===1?'poema':'poemas'}</p><h2>${h(current.name)}</h2>${index||empty}`;
     const last=bookmark(current);

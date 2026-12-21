@@ -1,8 +1,8 @@
+import {changeMemberships} from './poem-actions.js';
 import {createNotes,noteMarkup} from './poem-notes.js';
 import {workshopHistory} from './navigation.js';
 import {openPageFormat} from './zen.js';
 import {rekeyFolioPoems} from './folio-model.js';
-import {changeMemberships} from './poem-actions.js';
 import { poemStorage } from '../poem-storage.js';
 import {renderVersionSelectOptions} from '../poem-version-selection.js';
 import {openWorkshopStore} from './workshop-store.js';

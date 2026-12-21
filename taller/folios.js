@@ -751,7 +751,8 @@ export function createFolios({state,persist,render,showDialog,toast,chosen,selec
     if(a==='inspect'){
       state.query='';state.tags=current.tag?[current.tag]:[];ui.tableFolio=current.id;
       ui.detailFolio=current.id==='all'?null:current.id;
-      ui.grouped=current.id!=='all';
+      ui.grouped=true;
+      if(current.id==='all')ui.revealGroup=current.id;
       ui.sort='index';ui.desc=false;opened=false;ui.detail=false;ui.tab='poems';render();return;
     }
     if(a==='order')return reorder();

@@ -295,3 +295,16 @@ html.in-workshop,.in-workshop body{height:auto;min-height:0;overflow:hidden}
   color: var(--text);
 }
 .text-draft-status.failed { font-weight: 650; }
+
+#draft-folio:not([hidden]) {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  margin: 0 7% 12px;
+  font: 14px/1.4 system-ui, sans-serif;
+  color: var(--text);
+}
+#draft-folio label { display: flex; align-items: center; gap: 8px; min-width: 0; white-space: nowrap; }
+#draft-folio select { min-width: 0; width: 16em; max-width: 52vw; }
+#draft-folio button { font-size: 13px; }

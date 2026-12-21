@@ -72,6 +72,11 @@ export function validFolios(value){
     &&imageSource(item.image)&&Array.isArray(item.order)&&item.order.length<=3000
     &&item.order.every(id=>typeof id==='string'&&id.length<=250));
 }
+export function creationDestination(tab,reader,table){
+  const group=tab==='folios' && reader.opened ? reader : tab==='poems' ? table : null;
+  return group?.tag || '';
+}
+
 export function folioList(tags,poems,prefs){
   const groups=[{id:'all',name:'Todos los poemas',rows:poems},
     ...tags.map(tag=>({id:'tag:'+tag,tag,name:tag,rows:poems.filter(p=>p.tags.includes(tag))})),

@@ -42,3 +42,18 @@ test('otra pestaña no elimina ni pisa un borrador más reciente', () => {
   assert.throws(()=>a.write({...draft,text:'otro'}));
   assert.deepEqual(open().read(), draft);
 });
+
+test('El destino se recupera solo mientras el borrador no tenga identidad', () => {
+  const storage = memory();
+  const slot = textDrafts('anonymous', () => storage);
+  slot.read();
+  for (const destination of ['uno', 'dos', '']) {
+    const pending = {...draft, poemKey:'', versionId:'', destination};
+    slot.write({...pending, notes:'privado'});
+    assert.deepEqual(slot.read(), pending);
+  }
+  slot.write({...draft, destination:'uno'});
+  assert.deepEqual(slot.read(), draft);
+  slot.clear();
+  assert.equal(slot.read(), null);
+});

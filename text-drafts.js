@@ -12,8 +12,9 @@ export function textDrafts(owner, storage = () => localStorage) {
       }
       return draft;
     },
-    write({poemKey, versionId, title, text}) {
-      const serialized = JSON.stringify({poemKey, versionId, title, text});
+    write({poemKey, versionId, title, text, destination}) {
+      const serialized = JSON.stringify({poemKey, versionId, title, text,
+        ...(!poemKey && typeof destination === "string" ? {destination} : {})});
       const target = storage();
       if (target.getItem(key) !== current) throw Error('El borrador cambió en otra pestaña');
       target.setItem(key, serialized);

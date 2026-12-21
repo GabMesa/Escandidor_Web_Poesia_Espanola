@@ -1,7 +1,7 @@
 import {createNotes,noteMarkup} from './poem-notes.js';
 import {workshopHistory} from './navigation.js';
 import {openPageFormat} from './zen.js';
-import {rekeyFolioPoems,withArchive} from './folio-model.js';
+import {rekeyFolioPoems} from './folio-model.js';
 import { poemStorage } from '../poem-storage.js';
 import {renderVersionSelectOptions} from '../poem-version-selection.js';
 import {openWorkshopStore} from './workshop-store.js';
@@ -9,6 +9,7 @@ import {applicationState} from '../application-state.js';
 import {LIBRARY_KEY,WRITERS_LIST,escapeHtml as h,tagsFromText,latestVersion,resolveSelection,countLines,calendarText,upcomingNotices,readEditorLibrary,defaultContestProfile} from './model.js';
 import {downloadFile,safeName,buildDocx,printDocument} from './document-export.js';
 import {DEFAULT_AI_STATEMENT,plicaExportFields} from '../plica-policy.js';
+import {withArchive} from './folio-model.js';
 import {createLegacyLibrary} from './library-legacy-view.js';
 import {resolveInitialLibraryUi,saveLibraryUi} from './library-mode.js';
 import {contestPoemsHtml} from './contest-poems.js';
@@ -471,9 +472,25 @@ document.addEventListener('submit',async event=>{
     if(existing){const protectedFields={id:existing.id,selections:existing.selections,snapshots:existing.snapshots,status:existing.status,lastPrepared:existing.lastPrepared,profile:existing.profile,reminders:existing.reminders,agendaEnabled:existing.agendaEnabled};Object.assign(existing,next,protectedFields);state.contestId=existing.id;}else{next.id=crypto.randomUUID();next.status='interested';next.selections=[];next.snapshots=[];next.reminders=[14,7,2];next.agendaEnabled=true;next.profile??=defaultContestProfile();next.demo=false;state.data.contests.push(next);state.contestId=next.id;}
     if(persist()){modal.close();state.view='detail';render();if(!existing){try{await reminderNotifications.enable();}catch(error){toast(error.message);return;}toast(reminderNotifications.status().enabled?'Concurso guardado con avisos activados.':'Concurso guardado en la agenda. Para los avisos del navegador necesitás permitir las notificaciones.');}else toast('Datos actualizados. Se conservaron tus selecciones y entregas.');}return;
   }
+  if(form.id==='rename-tag-form'&&[data.get('old'),...tagsFromText(data.get('next'))].some(isArchived)){
+    toast('Reactivá el folio archivado antes de renombrar o unificar.');
+    return;
+  }
+  if(form.id==='tags-form'){
+    if(Array.from(form.querySelectorAll('[name=tags]')).some(input=>isArchived(input.value))){
+      toast('Cambió el archivo. Volvé a abrir los folios.');
+      return;
+    }
+    // A single-poem edit replaces its selection. Keep hidden memberships intact.
+    const ids=JSON.parse(form.dataset.ids);
+    if(ids.length===1){
+      const poem=allPoems().find(p=>p.id===ids[0]);
+      for(const tag of poem?.tags.filter(isArchived)||[])data.append('tags',tag);
+    }
+  }
   if(form.id==='create-tag-form'){try{createTag(state.data,data.get('name'),allPoems(),data.get('color'));if(persist()){manageTagsDialog();render();toast('Folio creado. Ya podés asignarlo a tus poemas.');}}catch(e){toast(e.message);}return;}
-  if(form.id==='tags-form'){const ids=JSON.parse(form.dataset.ids),tags=data.getAll('tags').filter(t=>!isArchived(t)&&tagCatalog(state.data,allPoems()).includes(t));for(const id of ids){const poem=state.data.poems.find(p=>p.id===id),current=poem?.tags||state.data.localTags[id]||[],next=ids.length===1?[...current.filter(isArchived),...tags]:data.get('mode')==='remove'?current.filter(t=>!tags.includes(t)):[...new Set([...current,...tags])];if(poem)poem.tags=next;else state.data.localTags[id]=next;}if(persist()){modal.close();render();toast('Folios actualizados.');}return;}
-  if(form.id==='rename-tag-form'){const old=String(data.get('old')),next=tagsFromText(data.get('next'));if([old,next[0]].some(isArchived)){toast('Reactivá el folio archivado antes de renombrar o unificar.');return;}if(next.length!==1||next[0].length>60){toast('Escribí un único nombre de folio de hasta 60 caracteres.');return;}state.data.tagCatalog=tagCatalog(state.data,allPoems());updateTagEverywhere(state.data,old,next[0]);state.tags=[...new Set(state.tags.map(t=>t===old?next[0]:t))];if(persist()){modal.close();render();toast('Folio renombrado en todos los poemas.');}return;}
+  if(form.id==='tags-form'){const ids=JSON.parse(form.dataset.ids),tags=data.getAll('tags').filter(t=>tagCatalog(state.data,allPoems()).includes(t));for(const id of ids){const poem=state.data.poems.find(p=>p.id===id),current=poem?.tags||state.data.localTags[id]||[],next=ids.length===1?tags:data.get('mode')==='remove'?current.filter(t=>!tags.includes(t)):[...new Set([...current,...tags])];if(poem)poem.tags=next;else state.data.localTags[id]=next;}if(persist()){modal.close();render();toast('Folios actualizados.');}return;}
+  if(form.id==='rename-tag-form'){const old=String(data.get('old')),next=tagsFromText(data.get('next'));if(next.length!==1||next[0].length>60){toast('Escribí un único nombre de folio de hasta 60 caracteres.');return;}state.data.tagCatalog=tagCatalog(state.data,allPoems());updateTagEverywhere(state.data,old,next[0]);state.tags=[...new Set(state.tags.map(t=>t===old?next[0]:t))];if(persist()){modal.close();render();toast('Folio renombrado en todos los poemas.');}return;}
   if(form.id==='plica-form'){
     const c=currentContest(),plica=Object.fromEntries(data.entries());plica.includeAi=data.has('includeAi');delete plica.operation;
     const status=form.querySelector('#plica-status');const buttons=[...form.querySelectorAll('button[type=submit]')];buttons.forEach(b=>b.disabled=true);

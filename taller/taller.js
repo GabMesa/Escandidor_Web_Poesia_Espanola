@@ -2,6 +2,7 @@ import {createNotes,noteMarkup} from './poem-notes.js';
 import {workshopHistory} from './navigation.js';
 import {openPageFormat} from './zen.js';
 import {rekeyFolioPoems} from './folio-model.js';
+import {changeMemberships} from './poem-actions.js';
 import { poemStorage } from '../poem-storage.js';
 import {renderVersionSelectOptions} from '../poem-version-selection.js';
 import {openWorkshopStore} from './workshop-store.js';
@@ -444,7 +445,23 @@ document.addEventListener('submit',async event=>{
     if(persist()){modal.close();state.view='detail';render();if(!existing){try{await reminderNotifications.enable();}catch(error){toast(error.message);return;}toast(reminderNotifications.status().enabled?'Concurso guardado con avisos activados.':'Concurso guardado en la agenda. Para los avisos del navegador necesitás permitir las notificaciones.');}else toast('Datos actualizados. Se conservaron tus selecciones y entregas.');}return;
   }
   if(form.id==='create-tag-form'){try{createTag(state.data,data.get('name'),allPoems(),data.get('color'));if(persist()){manageTagsDialog();render();toast('Folio creado. Ya podés asignarlo a tus poemas.');}}catch(e){toast(e.message);}return;}
-  if(form.id==='tags-form'){const ids=JSON.parse(form.dataset.ids),tags=data.getAll('tags').filter(t=>tagCatalog(state.data,allPoems()).includes(t));for(const id of ids){const poem=state.data.poems.find(p=>p.id===id),current=poem?.tags||state.data.localTags[id]||[],next=ids.length===1?tags:data.get('mode')==='remove'?current.filter(t=>!tags.includes(t)):[...new Set([...current,...tags])];if(poem)poem.tags=next;else state.data.localTags[id]=next;}if(persist()){modal.close();render();toast('Folios actualizados.');}return;}
+  if(form.id==='tags-form'){
+    const ids=new Set(JSON.parse(form.dataset.ids)),rows=allPoems();
+    const poems=rows.filter(p=>ids.has(p.id)),catalog=tagCatalog(state.data,rows);
+    const tags=data.getAll('tags');
+    const offered=Array.from(form.querySelectorAll('[name=tags]'),input=>input.value);
+    const previous=state.data.localTags;
+    const remove=ids.size===1?offered.filter(tag=>!tags.includes(tag)):data.get('mode')==='remove'?tags:[];
+    const targets=ids.size===1||data.get('mode')!=='remove'?tags:[];
+    const next=changeMemberships(previous,poems,{catalog,remove,targets});
+    if(state.membershipsStale||poems.length!==ids.size||!next){
+      toast(!tags.length&&ids.size>1?'Elegí al menos un folio.':'Recargá y revisá los folios.');
+      return;
+    }
+    state.data.localTags=next;
+    if(!persist()){state.data.localTags=previous;return}
+    modal.close();render();toast('Folios actualizados.');return;
+  }
   if(form.id==='rename-tag-form'){const old=String(data.get('old')),next=tagsFromText(data.get('next'));if(next.length!==1||next[0].length>60){toast('Escribí un único nombre de folio de hasta 60 caracteres.');return;}state.data.tagCatalog=tagCatalog(state.data,allPoems());updateTagEverywhere(state.data,old,next[0]);state.tags=[...new Set(state.tags.map(t=>t===old?next[0]:t))];if(persist()){modal.close();render();toast('Folio renombrado en todos los poemas.');}return;}
   if(form.id==='plica-form'){
     const c=currentContest(),plica=Object.fromEntries(data.entries());plica.includeAi=data.has('includeAi');delete plica.operation;
@@ -455,7 +472,7 @@ document.addEventListener('submit',async event=>{
   }
   if(form.id==='results-form'){const value=String(data.get('url'));if(!safeLink(value)){toast('Usá un enlace HTTP o HTTPS válido.');return;}currentContest().resultsUrl=value;currentContest().resultsConfirmedAt=new Date().toISOString();if(persist()){modal.close();render();toast('Resultados publicados: enlace confirmado y guardado.');}return;}
 });
-window.addEventListener('storage',e=>{if(e.key===LIBRARY_KEY)render();if(e.key===workshopStore.key)toast('El taller cambió en otra pestaña. Recargá para ver los cambios antes de editar.');});
+window.addEventListener('storage',e=>{if(e.key===LIBRARY_KEY)render();if(e.key===workshopStore.key){state.membershipsStale=true;toast('El taller cambió en otra pestaña. Recargá para ver los cambios antes de editar.');}});
 modal.addEventListener('click',event=>{if(event.target!==modal||modal.dataset.importing)return;const r=modal.getBoundingClientRect();if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom){if(!navigation.dismiss())modal.close()};});
 window.addEventListener('message',async event=>{
   if(event.origin!==location.origin||event.source!==document.querySelector('#workshop-editor').contentWindow)return;

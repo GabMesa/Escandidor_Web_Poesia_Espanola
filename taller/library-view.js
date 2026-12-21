@@ -47,7 +47,7 @@ export function createLibrary({state,allPoems,persist,showDialog,toast,command,o
     if(!persist())prefs.versionChoices=previous;
     ui.versionId='latest';
   }
-  const folios=createFolios({state,persist,render,showDialog,toast,chosen,selectVersion,changed,
+  const folios=createFolios({state,allPoems,persist,render,showDialog,toast,chosen,selectVersion,changed,
     confirmTrash:poems=>confirm('delete-poems',poems)});
   function trashEntries(){
     let native={};try{native=JSON.parse(poemStorage.getItem('escandador.poemMemory.v1')||'{}').trash||{};}catch{}
@@ -463,7 +463,7 @@ ui.tab==='folios'?folios.html():ui.tab==='trash'?renderTrash(trash):
       }
       if(action==='toggle-folio'&&p){
         const tag=button.dataset.folio;
-        if(!tag)return;
+        if(!tag||state.membershipsStale||!tagCatalog(state.data,allPoems()).includes(tag)||p.tags.includes(tag)!==(button.getAttribute('aria-pressed')==='true'))return toast('Recargá y revisá los folios.');
         const hadOwn=Object.prototype.hasOwnProperty.call(state.data.localTags,p.id);
         const previous=hadOwn?[...state.data.localTags[p.id]]:undefined;
         const {added}=togglePoemFolio(state.data,p,tag);
@@ -580,7 +580,7 @@ ui.tab==='folios'?folios.html():ui.tab==='trash'?renderTrash(trash):
         const source=origins.length?`<label>Origen de las hojas<select id="transfer-source">
           <option value="all">Todos los poemas · conservar folios</option>
           ${origins.map(f=>`<option value="${h(f.id)}" ${origin===f?'selected':''}>${h(f.name)}</option>`).join('')}
-        </select></label>`:'';
+        </select></label>`:picked.length>1?'<p>Las hojas no comparten un folio de origen. Podés agregarlas sin quitar sus otros folios.</p>':'';
 
         const hidden=picked.length-tableRows.filter(r=>state.checked.includes(r.poem.id)).length;
         showDialog(amount(picked.length,'poema','poemas'),`${hidden?'<p>La selección incluye '+hidden+' fuera del filtro actual.</p>':''}${source}<div class="table-actions">

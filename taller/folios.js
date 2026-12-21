@@ -5,7 +5,7 @@ import {fingerprint,formatPoem} from './poem-format.js';
 import {enableIndexDrag,moveSection} from './index-drag.js';
 import {layoutControls,applyLayout,pageCount} from './page-design.js';
 import {openCover,turnLeaf,enableCoverTilt,enableCarouselDrag,carouselSlots} from './folio-motion.js';
-import {bindings,folioList,pictures,imageSource} from './folio-model.js';
+import {bindings,folioList,placeOnShelf,pictures,imageSource} from './folio-model.js';
 import {escapeHtml as h,normalizeTag,latestVersion} from './model.js';
 import {createTag,updateTagEverywhere,tagCatalog} from './tag-library.js';
 import {renderVersionSelectOptions} from '../poem-version-selection.js';
@@ -35,7 +35,7 @@ const menuIcon=name=>`<svg width="18" height="18" viewBox="0 0 24 24" fill="none
 
 export function createFolios({state,persist,render,showDialog,toast,chosen,selectVersion,changed,confirmTrash}){
   const ui=state.library;
-  let groups=[],current,opened=false,page='',editing,gesture;
+  let groups=[],current,opened=false,page='',gesture;
   const createCover={id:'create',name:'Crear folio',kind:'spiral',variant:0,rows:[]};
   const motionPreference=matchMedia('(prefers-reduced-motion: reduce)');
   let carousel=[],paused=false;
@@ -246,15 +246,16 @@ export function createFolios({state,persist,render,showDialog,toast,chosen,selec
       <input aria-label="URL para ${label}" name="${name}Url" type="url" maxlength="2048" placeholder="https://…/imagen.jpg" value="${h(value.startsWith('https:')?value:'')}" ${value.startsWith('https:')?'':'hidden disabled'}>`;
   }
   function customize(f){
-    editing=f;
+    const position=groups.indexOf(f)+1;
     const creating=!f,kind=f?.kind||'spiral';
-    showDialog(creating?'Nuevo folio':'Personalizar folio',`<form id="library-folio-form">
+    showDialog(creating?'Nuevo folio':'Personalizar folio',`<form id="library-folio-form" data-folio="${h(f?.id||'')}">
     ${creating||f.tag?`<label>Nombre<input name="name" required maxlength="60" value="${h(f?.name||'')}"></label>`:''}
     <div class="form-grid"><label>Encuadernación<select name="kind">${bindings.map(b=>option(b.id,b.label,kind)).join('')}</select></label>
     <label>Variante<select name="variant">${bindings.find(b=>b.id===kind).variants.map((s,i)=>option(String(i),s,String(f?.variant||0))).join('')}</select></label></div>
     ${pictureField('image','Portada',f?.image||'river')}${pictureField('background','Fondo de la biblioteca',prefs().background)}
-    <p class="hint">Usá un enlace directo y público. Tu navegador cargará la imagen desde ese sitio al abrir la biblioteca.</p>
-    <div class="form-foot"><button class="primary" type="submit">Guardar</button></div></form>`);
+    ${creating?'':`<label>Posición en la estantería<select name="position">${groups.map((_,i)=>option(String(i+1),String(i+1)+' de '+groups.length,String(position))).join('')}</select></label>`}
+    <p class="hint">El fondo se comparte entre todos los folios. Los enlaces HTTPS se cargan desde el sitio de origen.</p>
+    <div class="form-foot"><button type="button" data-action="close">Cancelar</button><button class="primary" type="submit">Guardar</button></div></form>`);
   }
   function moveSheet(poem=current.rows.find(p=>p.id===page),source=current){
     if(!poem)return;
@@ -436,6 +437,8 @@ export function createFolios({state,persist,render,showDialog,toast,chosen,selec
       return v;
     };
     const image=source('image'),background=source('background');
+    const editing=groups.find(f=>f.id===form.dataset.folio);
+    if(form.dataset.folio&&!editing)throw Error('Ese folio ya no está disponible.');
     let id=editing?.id;
     if(values.has('name')){
       const name=normalizeTag(values.get('name'));
@@ -452,6 +455,9 @@ export function createFolios({state,persist,render,showDialog,toast,chosen,selec
     }
     save({id,name:values.get('name')?.trim(),kind:values.get('kind'),variant:Number(values.get('variant')),image});
     state.data.preferences.folios.background=background;
+    if(editing&&form.elements.position.selectedIndex!==groups.indexOf(editing)){
+      state.data.preferences.folios.shelf=placeOnShelf(groups,editing.id,id,Number(values.get('position')));
+    }
     current={id};
     if(ui.tab==='poems'){
       ui.grouped=true;ui.detail=false;ui.detailFolio=null;ui.revealGroup=id;
@@ -776,10 +782,15 @@ export function createFolios({state,persist,render,showDialog,toast,chosen,selec
   });
   document.addEventListener('error',e=>{
     const img=e.target;
-    if(img.matches?.('.folios img,.folio-bg')&&!img.dataset.fallback){
-      img.dataset.fallback='true';img.src=imageSource(img.classList.contains('folio-bg')?'field':'river');
-      toast('No se pudo cargar la imagen. Se muestra la predeterminada.');
+    if(!img.matches?.('.painting,.folio-bg,.mini-art'))return;
+    const fallback=imageSource(img.classList.contains('folio-bg')?'field':'river');
+    if(img.dataset.fallback||img.getAttribute('src')===fallback){
+      img.style.visibility='hidden';
+      return;
     }
+    img.dataset.fallback='true';
+    img.src=fallback;
+    if(!img.classList.contains('mini-art'))toast('Imagen no disponible. Se muestra la predeterminada.');
   },true);
   document.addEventListener('pointerdown',e=>{
     if(!e.target.closest('#workshop-header,.reader-workshop'))closeWorkshop();

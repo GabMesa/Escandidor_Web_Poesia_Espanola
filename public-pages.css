@@ -1,0 +1,33 @@
+﻿@font-face {
+  font-family: "Mesa Serif";
+  src: url(/assets/garamond-italic.woff2);
+  font-style: italic;
+  font-weight: 400 600;
+  font-display: swap;
+}
+body { margin: 0; line-height: 1.6; --serif: "Mesa Serif", Georgia, serif; }
+body a { color: var(--accent); }
+.site-head, main, footer { width: min(92%, 1140px); margin-inline: auto; }
+.site-head, .site-head nav { display: flex; align-items: center; gap: 24px; font-size: 14px; }
+.site-head { padding-block: 18px; border-bottom: 1px solid var(--line); }
+.site-head a { color: inherit; text-decoration: none; }
+.site-head :is(a:hover, [aria-current]) { text-decoration: underline; }
+.site-head .publication-brand { margin-right: auto; font: 600 29px var(--serif); letter-spacing: -.04em; }
+.publication-brand span, .eyebrow { color: var(--copper); }
+.site-head button.theme-toggle { border-radius: 50%; width: 38px; height: 38px; padding: 0; }
+.site-head button span { display: none; }
+.site-head .desk-link { padding: 8px 16px; background: var(--action); color: var(--on-action); border-radius: 24px; }
+.eyebrow { margin: 0 0 12px; font: 600 12px var(--ui-font); text-transform: uppercase; letter-spacing: .14em; }
+main h1, .reading-page .credits-page h1 { font: 500 clamp(38px, 5vw, 62px)/1.04 var(--serif); letter-spacing: -.04em; margin: 0; text-wrap: balance; }
+main h2, .reading-page .credits-section h2 { font: 500 clamp(28px, 3vw, 36px)/1.12 var(--serif); letter-spacing: -.025em; margin: 1em 0 .35em; }
+.privacy-page main, .reading-page main.credits-page { margin: clamp(30px, 5vw, 60px) auto; width: min(92%, 1060px); padding: 0; }
+.privacy-page main { max-width: 760px; line-height: 1.75; }
+.privacy-page h2 { padding-top: 24px; border-top: 1px solid var(--line); }
+.privacy-page li + li { margin-top: 10px; }
+.privacy-page .updated, .note { color: var(--muted); font-size: 14px; }
+@media (max-width: 740px) {
+  .site-head { flex-wrap: wrap; gap: 10px; padding-block: 12px; }
+  .site-head .publication-brand { font-size: clamp(20px, 6vw, 26px); }
+  .site-head .desk-link { padding: 7px 11px; font-size: 13px; }
+  .site-head nav { order: 1; width: 100%; justify-content: center; }
+}

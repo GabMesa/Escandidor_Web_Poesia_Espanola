@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="es">
+<html class="workbench-shell" lang="es">
   <head>
     <script src="theme-init.js"></script>
     <meta charset="UTF-8" />
@@ -8,46 +8,38 @@
     <meta name="description" content="Información sobre los datos que trata Mesa de Poesía y Escandidor, y los servicios externos que utiliza." />
     <link rel="canonical" href="https://poesia.mimesa.dev/privacidad" />
     <meta name="robots" content="index, follow" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&amp;family=Cormorant+Garamond:wght@600;700&amp;display=swap" rel="stylesheet" />
     <style>
-      :root { color-scheme: light; --bg: #efe7db; --panel: #fdf7ee; --text: #1f160f; --muted: #705f50; --accent: #8b4d2c; --danger: #9f2f27; }
-      * { box-sizing: border-box; }
-      body { margin: 0; color: var(--text); background: var(--bg); font-family: "Atkinson Hyperlegible", sans-serif; line-height: 1.65; letter-spacing: 0; }
-      main { width: min(820px, calc(100% - 24px)); margin: 0 auto; padding: 36px 0 56px; }
-      article { border-top: 6px solid var(--accent); background: var(--panel); padding: clamp(20px, 4vw, 36px); }
-      h1, h2 { font-family: "Cormorant Garamond", Garamond, serif; letter-spacing: 0; }
-      h1 { margin: 0; font-size: clamp(2rem, 5vw, 3.2rem); line-height: 1; }
-      h2 { margin: 30px 0 8px; font-size: 1.55rem; }
-      p, ul { margin-top: 8px; }
-      .updated, .note { color: var(--muted); }
-      a { color: var(--accent); }
       .data-deletion { margin-top: 18px; padding: 18px; border: 1px solid rgba(159, 47, 39, 0.3); }
       .data-deletion label { display: block; font-weight: 700; }
       .data-deletion-controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: end; margin-top: 12px; }
       .data-deletion-controls div { flex: 1 1 220px; }
       .data-deletion input { width: 100%; min-height: 42px; margin-top: 5px; padding: 8px 10px; border: 1px solid #9b8876; background: var(--surface-2); color: var(--text); font: inherit; }
-      .data-deletion button { min-height: 42px; padding: 8px 14px; border: 0; background: var(--danger); color: #fff; font: inherit; font-weight: 700; cursor: pointer; }
+      .data-deletion button { min-height: 42px; padding: 8px 14px; border: 0; background: #982f29; color: #fff; font: inherit; font-weight: 700; cursor: pointer; }
       .data-deletion button:disabled { opacity: 0.45; cursor: not-allowed; }
       .data-deletion-status { min-height: 1.5em; margin-bottom: 0; }
-      nav { margin-top: 32px; display: flex; flex-wrap: wrap; gap: 18px; }
+      article nav { margin-top: 32px; display: flex; flex-wrap: wrap; gap: 18px; }
     </style>
-      <link rel="stylesheet" href="identity.css" />
+    <link rel="stylesheet" href="/identity.css">
+    <link rel="stylesheet" href="/workbench.css">
+    <link rel="stylesheet" href="/papers.css">
+    <link rel="stylesheet" href="/public-pages.css">
     <script src="theme.js" defer></script>
   <meta name="theme-color" content="#E6E4D9" />
 </head>
-  <body class="reading-page">
-<header class="publication-header">
-  <nav class="publication-nav" aria-label="Navegación principal">
-    <a class="publication-brand" href="/">Mesa de Poesía<span aria-hidden="true">.</span></a>
-    <div class="publication-links"><a href="/">Inicio</a><a href="/taller/">Taller</a><a href="/agradecimientos">Atribuciones y agradecimientos</a><a href="/apoyar" class="nav-support">Apoyar el proyecto ↗</a><button type="button" class="theme-toggle" data-theme-toggle aria-label="Cambiar a modo oscuro" aria-pressed="false">Modo oscuro</button></div>
-  </nav>
-
-  <div class="edition-line"><span>Un taller de poesía en español</span><span>Métrica · Ritmo · Rima</span></div>
-</header>
+  <body class="privacy-page">
+<header class="site-head">
+    <a class="publication-brand" href="/">Mesa <em>de</em> Poesía<span aria-hidden="true">.</span></a>
+    <nav aria-label="Navegación principal">
+      <a href="/recursos">Recursos</a>
+      <a href="/agradecimientos">Créditos</a>
+      <a href="/apoyar">Apoyar</a>
+    </nav>
+    <button type="button" class="theme-toggle" data-theme-toggle aria-label="Cambiar a modo oscuro" aria-pressed="false">Modo oscuro</button>
+    <a class="desk-link" href="/taller/">Ir al taller ↗</a>
+  </header>
     <main>
       <article>
+        <p class="eyebrow">Mesa de Poesía</p>
         <h1>Privacidad</h1>
         <p class="updated">Última actualización: 2 de agosto de 2026.</p>
         <p>Escandidor puede usarse localmente sin crear una cuenta. Esta página explica qué datos trata la aplicación cuando utilizas sus funciones locales, una cuenta, Discord o el sistema de apoyos de Ko-fi.</p>

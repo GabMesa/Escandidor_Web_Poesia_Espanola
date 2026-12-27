@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="es">
+<html class="workbench-shell" lang="es">
   <head>
     <script src="theme-init.js"></script>
     <meta charset="UTF-8" />
@@ -15,71 +15,54 @@
     <meta property="og:url" content="https://poesia.mimesa.dev/apoyar" />
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" href="favicon.ico" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&amp;family=Cormorant+Garamond:wght@600;700&amp;display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="apoyar.css" />
       <meta property="og:image" content="https://poesia.mimesa.dev/assets/social-preview.png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content="Mesa de Poesía: encuentra el ritmo de tus versos con Escandidor." />
     <meta name="twitter:image" content="https://poesia.mimesa.dev/assets/social-preview.png" />
-      <link rel="stylesheet" href="identity.css" />
+    <link rel="stylesheet" href="/identity.css">
+    <link rel="stylesheet" href="/workbench.css">
+    <link rel="stylesheet" href="/papers.css">
+    <link rel="stylesheet" href="/public-pages.css">
+    <link rel="stylesheet" href="/apoyar.css">
     <script src="theme.js" defer></script>
   <meta name="theme-color" content="#E6E4D9" />
 </head>
   <body class="support-page">
-    <header class="publication-header">
-  <nav class="publication-nav" aria-label="Navegación principal">
-    <a class="publication-brand" href="/">Mesa de Poesía<span aria-hidden="true">.</span></a>
-    <div class="publication-links"><a href="/">Inicio</a><a href="/taller/">Taller</a><a href="/agradecimientos">Atribuciones y agradecimientos</a><a href="/apoyar" class="nav-support" aria-current="page">Apoyar el proyecto ↗</a><button type="button" class="theme-toggle" data-theme-toggle aria-label="Cambiar a modo oscuro" aria-pressed="false">Modo oscuro</button></div>
-  </nav>
-
-  <div class="edition-line"><span>Un taller de poesía en español</span><span>Métrica · Ritmo · Rima</span></div>
-</header>
+    <header class="site-head">
+    <a class="publication-brand" href="/">Mesa <em>de</em> Poesía<span aria-hidden="true">.</span></a>
+    <nav aria-label="Navegación principal">
+      <a href="/recursos">Recursos</a>
+      <a href="/agradecimientos">Créditos</a>
+      <a href="/apoyar" aria-current="page">Apoyar</a>
+    </nav>
+    <button type="button" class="theme-toggle" data-theme-toggle aria-label="Cambiar a modo oscuro" aria-pressed="false">Modo oscuro</button>
+    <a class="desk-link" href="/taller/">Ir al taller ↗</a>
+  </header>
 
     <main>
-      <section class="support-intro" aria-labelledby="support-title">
-        <div class="support-copy">
-          <p class="eyebrow">Apoya el proyecto</p>
-          <h1 id="support-title">Ayuda a que sigan naciendo herramientas para poetas.</h1>
-          <p class="lede">
-            Escandidor se mantiene como una herramienta accesible y en evolución. Tu aportación ayuda a cubrir su infraestructura y el tiempo dedicado a corregir, investigar y construir nuevas funciones.
-          </p>
-          <a class="kofi-button" href="https://ko-fi.com/mesa_mesita" target="_blank" rel="noopener noreferrer">
-            <span aria-hidden="true">♥</span>
-            Donar en Ko-fi
-            <span class="external-mark" aria-hidden="true">↗</span>
-          </a>
-          <p class="payment-note">El pago se completa de forma segura en Ko-fi. Escandidor no recibe ni almacena tus datos de pago.</p>
-        </div>
-
-        <aside class="impact-panel" aria-label="En qué ayuda tu aportación">
-          <p class="impact-number">01</p>
-          <h2>Cada apoyo cuenta</h2>
-          <ul>
-            <li><span>Mantener</span> el servicio disponible</li>
-            <li><span>Mejorar</span> el análisis métrico y de rima</li>
-            <li><span>Crear</span> nuevas herramientas de escritura</li>
-          </ul>
-          <p class="signature">Gracias por hacer sitio para el verso.</p>
-        </aside>
+      <section class="landscape" aria-labelledby="support-title">
+        <p class="eyebrow">Apoyar el proyecto</p>
+        <h1 id="support-title">Ayudá a sostener<br><em>Mesa de Poesía.</em></h1>
+        <p>Tu aporte ayuda a pagar los servidores y el tiempo que lleva mejorar el taller de escritura.</p>
+        <a class="primary" href="https://ko-fi.com/mesa_mesita" target="_blank" rel="noopener noreferrer">Donar en Ko-fi <span aria-hidden="true">↗</span></a>
+        <a href="/agradecimientos#donantes">Ver agradecimientos</a>
       </section>
-
-      <section class="other-support" aria-labelledby="other-support-title">
-        <p class="eyebrow">También puedes ayudar</p>
-        <h2 id="other-support-title">Compartir también sostiene el proyecto.</h2>
-        <p>Recomienda Escandidor a otras personas que escriban poesía o envía tus observaciones para ayudar a orientar las próximas mejoras.</p>
-        <div class="secondary-actions">
-          <a href="/taller/">Volver a escribir</a>
-          <a href="https://discord.gg/mSz3ER2JKR" target="_blank" rel="noopener noreferrer">Comunidad en Discord ↗</a>
-        </div>
+      <p class="payment-note">El pago se completa en Ko-fi. Mesa de Poesía no recibe los datos de tu tarjeta. <a href="/privacidad">Privacidad</a></p>
+      <section class="impact">
+        <h2>¿Qué hace posible tu aporte?</h2>
+        <ol>
+          <li><h3>Mantener la mesa</h3>Que el taller y la biblioteca estén disponibles cuando te sentás a escribir.</li>
+          <li><h3>Afinar el análisis</h3>Investigar cómo suenan los versos y corregir errores de métrica y rima.</li>
+          <li><h3>Ampliar el taller</h3>Crear herramientas para revisar tus poemas y preparar tus envíos a concursos.</li>
+        </ol>
+      </section>
+      <section class="other-support">
+        <h2>También podés ayudar compartiendo</h2>
+        <p>Recomendá el taller a alguien que escriba poesía o contanos qué te gustaría mejorar.</p>
+        <a href="https://discord.gg/mSz3ER2JKR" target="_blank" rel="noopener noreferrer">Comunidad en Discord ↗</a>
       </section>
     </main>
-
-    <footer>
-      De Mesa para quienes todavía cuentan sílabas. <a href="/privacidad">Privacidad</a> ·
-      <a href="/THIRD-PARTY-LICENSES.md">Licencias</a>.
-    </footer>
+    <footer>Gracias por hacer sitio para el verso. <a href="/THIRD-PARTY-LICENSES.md">Licencias</a></footer>
   </body>
 </html>

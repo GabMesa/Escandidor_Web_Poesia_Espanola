@@ -134,14 +134,6 @@ button.discord-login { background: #5865f2; color: #fff; border-radius: 2px; }
 .quick-control-group:first-child { padding: 8px 0; }
 .metric-detail-section legend { font-weight: 700; }
 /* The secondary pages use the same masthead, accent and reading hierarchy. */
-.support-page .support-intro { min-height: 0; padding-block: 55px 60px; }
-.support-page h1 { font-family: var(--display-font); font-size: clamp(2.7rem, 4.8vw,4.4rem); font-weight: 400; line-height: 1.07; letter-spacing: -.045em; }
-.support-page h2 { font-family: var(--reading-font); }
-.support-page .impact-panel { background: var(--surface); border-color: var(--line); border-top-color: var(--accent); }
-.support-page .impact-number { font-family: var(--display-font); font-weight: 400; }
-.support-page .kofi-button { background: var(--action); color: var(--on-action); border: 1px solid var(--action); border-radius: 2px; box-shadow: none; }
-.support-page .kofi-button:hover { transform: none; box-shadow: none; }
-.support-page .other-support { padding-block: 45px 55px; }
 .reading-page main,.reading-page .page { width: min(920px, calc(100% - 40px)); padding-top: 36px; }
 .reading-page article,.reading-page .card { border: 1px solid var(--line); border-top: 4px solid var(--accent); background: var(--surface); color: var(--text); }
 .reading-page h1,.admin-header h1 { font-family: var(--display-font); font-weight: 400; line-height: 1.08; letter-spacing: -.04em; }
@@ -175,7 +167,6 @@ button.discord-login { background: #5865f2; color: #fff; border-radius: 2px; }
   .publication-links .theme-toggle { margin-left: auto; }
   .edition-line { font-size: 8px; letter-spacing: .06em; }
   .app-shell { width: calc(100% - 20px); }
-  .support-page h1 { font-size: clamp(2.3rem, 9.5vw, 3.2rem); }
 }
 @media(prefers-reduced-motion:reduce) { html { scroll-behavior: auto; } }
 

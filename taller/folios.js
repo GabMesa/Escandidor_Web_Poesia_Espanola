@@ -442,7 +442,7 @@ export function createFolios({state,persist,render,showDialog,toast,chosen,selec
       if(!name||name.includes(',')||name.length>60)throw Error('Escribí un nombre sin comas.');
       if(name!==editing?.tag){
         if(!editing&&state.data.tagCatalog.length>=200)throw Error('El máximo es de 200 folios.');
-        if(groups.some(f=>f.tag===name))throw Error('Ya existe un folio con ese nombre.');
+        if(tagCatalog(state.data,groups.find(f=>f.id==='all').rows).includes(name))throw Error('Ya existe un folio con ese nombre.');
         if(editing){
           updateTagEverywhere(state.data,editing.tag,name);
           state.tags=state.tags.map(t=>t===editing.tag?name:t);

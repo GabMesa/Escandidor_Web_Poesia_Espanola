@@ -61,6 +61,17 @@ export function createLibrary({state,allPoems,persist,showDialog,toast,command,o
     const matches=new Map(tableRows.map(row=>[row.poem.id,row]));
     const groups=folios.groups().filter(f=>f.id!=='all'&&(scope==='all'||scope===f.id)&&(!state.tags.length||state.tags.includes(f.tag)));
     const content=groups.map(f=>{
+      return renderGroup(f);
+    });
+    // Archived-only poems still belong in Todos, never in Sin folio.
+    if(scope==='all'&&!state.tags.length&&!groups.some(f=>f.id==='all')&&
+       tableRows.some(({poem})=>poem.tags.length&&!groups.some(f=>poem.tags.includes(f.tag)))){
+      content.unshift(renderGroup(folios.groups().find(f=>f.id==='all')));
+    }
+    const html=content.join('');
+    return html?`<section class="library-list grouped-list" aria-label="Poemas por folio">${html}</section>`:renderTable([]);
+
+    function renderGroup(f){
       const rows=[];
       f.rows.forEach((p,index)=>{
         const row=matches.get(p.id);
@@ -80,8 +91,7 @@ export function createLibrary({state,allPoems,persist,showDialog,toast,command,o
         </div>
         ${rows.length?renderTable(rows,f):'<p class="empty">Todavía no hay poemas en este folio.</p>'}
       </details>`;
-    }).join('');
-    return content?`<section class="library-list grouped-list" aria-label="Poemas por folio">${content}</section>`:renderTable([]);
+    }
   }
   const fields=[['index','Orden del folio'],['title','Título'],['verses','Versos'],['versions','Versiones'],['date','Fecha']];
   const icon=path=>`<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${path}"/></svg>`;
@@ -193,8 +203,11 @@ export function createLibrary({state,allPoems,persist,showDialog,toast,command,o
       expanded.set(ui.revealGroup,true);
     }
     const poems=sortPoemsByLastUpdate(allPoems()),allTags=tagCatalog(state.data,poems),q=state.query.trim().toLocaleLowerCase('es');
-    state.tags=state.tags.filter(tag=>allTags.includes(tag));
     folios.refresh(allTags,poems);
+    const visible=new Set(folios.groups().map(f=>f.id));
+    state.tags=state.tags.filter(tag=>visible.has('tag:'+tag));
+    if(!visible.has(ui.tableFolio))ui.tableFolio=null;
+    if(!visible.has(ui.detailFolio))ui.detailFolio=null;
     const validVersionKeys=new Set(poems.flatMap(p=>p.versions.map(v=>versionKey(p.id,v.id))));ui.checkedVersions=ui.checkedVersions.filter(key=>validVersionKeys.has(key));
     ui.sort??='index';
     const filterKey=JSON.stringify([state.tags,state.tagMode,state.query,ui.tableFolio,ui.sort,ui.desc]);

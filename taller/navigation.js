@@ -42,7 +42,7 @@ export function publicRoute(location,{screen,ui}){
   return url;
 }
 
-export function workshopHistory({state,owner,modern,render,toast,modal,frame}){
+export function workshopHistory({state,owner,modern,render,toast,modal,managerContents,frame}){
   const dialogs=new Map();
   let current,active,pendingPanel,restoring=false,scheduled=false,scrollTimer;
   const valid=entry=>entry?.schema===1&&entry.owner===owner;
@@ -173,6 +173,8 @@ export function workshopHistory({state,owner,modern,render,toast,modal,frame}){
     const {node,children,width,draft}=target;
     if(node===modal){
       node.replaceChildren(...children);
+      const manager=node.querySelector('#folio-manager');
+      if(manager)manager.innerHTML=managerContents();
       node.style.width=width;
       state.draft=draft;
     }

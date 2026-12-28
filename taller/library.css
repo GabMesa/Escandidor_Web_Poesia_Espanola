@@ -71,3 +71,6 @@
  #main[data-library-ui="new"] .poem-table :is(th,td):nth-child(6){display:none}
  #main[data-library-ui="new"] .poem-table :is(th,td):nth-child(3){min-width:110px}
 }
+
+#folio-manager .tag-catalog>div{flex-wrap:wrap;gap:8px}
+#folio-manager .user-tag{max-width:100%;overflow-wrap:anywhere;white-space:normal}

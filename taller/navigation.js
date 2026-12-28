@@ -37,7 +37,7 @@ export function publicRoute(location,{screen,ui}){
   if(screen.view==='library'){
     url.searchParams.set('biblioteca',screen.libraryUi);
     if(ui.tab==='poems')url.searchParams.set('modo','tabla');
-    if(ui.grouped)url.searchParams.set('agrupar','folios');
+    if(ui.tab==='poems'&&ui.grouped)url.searchParams.set('agrupar','folios');
   }
   return url;
 }

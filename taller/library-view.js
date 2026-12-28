@@ -59,7 +59,7 @@ export function createLibrary({state,allPoems,persist,showDialog,toast,command,o
   const filteredExpansion=new Map();
   function groupedList(scope){
     const matches=new Map(tableRows.map(row=>[row.poem.id,row]));
-    const groups=folios.groups().filter(f=>f.id!=='all'&&(scope==='all'||scope===f.id)&&(!state.tags.length||state.tags.includes(f.tag)));
+    const groups=folios.groups().filter(f=>(scope==='all'||scope===f.id)&&(!state.tags.length||state.tags.includes(f.tag)));
     const content=groups.map(f=>{
       const rows=[];
       f.rows.forEach((p,index)=>{
@@ -197,7 +197,7 @@ export function createLibrary({state,allPoems,persist,showDialog,toast,command,o
     folios.refresh(allTags,poems);
     const validVersionKeys=new Set(poems.flatMap(p=>p.versions.map(v=>versionKey(p.id,v.id))));ui.checkedVersions=ui.checkedVersions.filter(key=>validVersionKeys.has(key));
     ui.sort??='index';
-    const filterKey=JSON.stringify([state.tags,state.tagMode,state.query,ui.tableFolio,ui.sort,ui.desc]);
+    const filterKey=JSON.stringify([state.tags,state.tagMode,state.query,ui.tableFolio]);
     if(filterKey!==ui.filterKey){filteredExpansion.clear();ui.tableScroll=0;ui.tableLeft=0;ui.filterKey=filterKey}
     const scope=state.tags.length===1?'tag:'+state.tags[0]:(!state.tags.length&&ui.tableFolio==='none'?'none':'all');
     activeFolio=folios.groups().find(f=>f.id===scope)||folios.groups().find(f=>f.id==='all');
@@ -543,7 +543,7 @@ ui.tab==='folios'?folios.html():ui.tab==='trash'?renderTrash(trash):
       if(action==='sort'){
         const key=button.dataset.field;
         ui.desc=ui.sort===key?!ui.desc:key==='date';
-        ui.sort=key;render();return;
+        ui.sort=key;ui.tableScroll=0;ui.tableLeft=0;render();return;
       }
       if(action==='version-menu'&&p){
         const ver=p.versions.find(v=>v.id===button.dataset.version);

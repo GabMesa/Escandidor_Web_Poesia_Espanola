@@ -22,15 +22,21 @@ export function openSheetTransfer({poem,text,color,source,folders,views,detach,s
   const count=selection?.length;
   const stack=count>1;
   const memberships=new Set(selection?selection[0].tags.filter(t=>selection.every(p=>p.tags.includes(t))):poem.tags);
+  const partialCounts=new Map();
+  if(stack)for(const p of selection)for(const tag of p.tags){
+    if(!memberships.has(tag))partialCounts.set(tag,(partialCounts.get(tag)||0)+1);
+  }
   const hasOrigin=()=>source.tag&&memberships.has(source.tag);
   const trashLabel=()=>hasOrigin()?'Quitar de «'+source.name+'»':'Papelera';
   const blockedFolder=target=>target?.classList.contains('occupied')&&!(hasOrigin()&&!copies&&target.dataset.tag!==source.tag);
   const cover=f=>{
     const inside=memberships.has(f.tag);
-    const label=inside?f.name+' · '+(stack?'Contiene la selección.':'Contiene el poema.')+' Arrastrá a la papelera o pulsá Suprimir para quitar.':'Guardar en '+f.name;
+    const partial=partialCounts.get(f.tag);
+    const label=inside&&hasOrigin()&&!copies&&source.tag!==f.tag?'Mover a '+f.name+' y quitar solo de '+source.name:
+      inside?f.name+' · Dentro. Pulsá Suprimir para quitar.':'Guardar en '+f.name+(partial?' · contiene '+partial+' de '+count:'');
     return `<button data-drop="folder" data-tag="${h(f.tag)}" aria-label="${h(label)}" class="${inside?'occupied':''}">
       <span class="transfer-pocket" aria-hidden="true"><i></i>${folioThumbnail(f)}</span>
-      <span>${h(f.name)}</span>${inside?'<small>✓ Dentro</small>':''}</button>`;
+      <span>${h(f.name)}</span>${inside?'<small>✓ Dentro</small>':partial?'<small>'+partial+' de '+count+'</small>':''}</button>`;
   };
   const title=hasOrigin()?'Mover o agregar a folio':'Agregar a folio';
   const preview=selection?selection.slice(0,4).map(p=>h(p.title)).join('\n'):h(text.slice(0,180));
@@ -54,6 +60,8 @@ export function openSheetTransfer({poem,text,color,source,folders,views,detach,s
         <button type="button" data-page-step="1" aria-label="Folios siguientes">›</button>
       </div>
     </div>
+    <div class="desk-detach" hidden><select aria-label="Folio del que quitar"></select>
+      <button type="button">Quitar ${stack?count+' hojas':'hoja'} del folio</button></div>
     <form id="desk-new" hidden><input maxlength="60" required aria-label="Nombre del folio" placeholder="Nombre del folio"><button class="primary">Crear y guardar</button></form>
   </section>`);
   const desk=document.querySelector('.transfer-desk'),dialog=desk.closest('dialog');
@@ -67,7 +75,11 @@ export function openSheetTransfer({poem,text,color,source,folders,views,detach,s
   };
   motion.addEventListener('change',stopMotion);
   dialog.addEventListener('close',()=>motion.removeEventListener('change',stopMotion),{once:true});
-  let drag,hover,grip,busy=false,copies=0,dirty=false;
+  let drag,hover,grip,cancelDrag,busy=false,copies=0,dirty=false;
+  const detachBar=desk.querySelector('.desk-detach'),choice=detachBar.querySelector('select');
+  detachBar.querySelector('button').onclick=()=>{
+    if(!busy&&drag==null&&memberships.has(choice.value))removeFolderSheet(choice.value);
+  };
   const pages=desk.querySelector('.rack-pages');
   const [prev,next]=pages.querySelectorAll('button');
   const capacity=()=>{
@@ -86,13 +98,16 @@ export function openSheetTransfer({poem,text,color,source,folders,views,detach,s
       const active=button.dataset.tag===folio?.tag;
       button.classList.toggle('is-origin',active);
       const badge=button.querySelector('small');
-      if(badge)badge.textContent=active?'Origen':'✓ Dentro';
+      if(badge&&button.classList.contains('occupied'))badge.textContent=active?'Origen':'✓ Dentro';
       if(active)button.setAttribute('aria-current','true');
       else button.removeAttribute('aria-current');
     }
   }
   function redraw(reveal){
     const list=folders();
+    const previous=choice.value;
+    choice.replaceChildren(...list.filter(f=>memberships.has(f.tag)).map(f=>new Option(f.name,f.tag,false,f.tag===previous)));
+    detachBar.hidden=!choice.length;
     perPage=capacity();
     const index=list.findIndex(f=>f.tag===reveal);
     first=Math.floor(Math.min(index<0?first:index,Math.max(0,list.length-1))/perPage)*perPage;
@@ -166,9 +181,11 @@ export function openSheetTransfer({poem,text,color,source,folders,views,detach,s
     const saved=save(desk,values,copies>0);
     if(!saved||!copies)return;
     dirty=true;copies--;
+    partialCounts.delete(saved);
     memberships.add(saved);redraw(saved);
     create.hidden=true;name.value='';
     updateStack('Agregado a «'+saved+'».');
+    rack.querySelector('[data-tag="'+CSS.escape(saved)+'"]')?.focus({preventScroll:true});
   }
   function openCreate(){
     create.hidden=false;
@@ -245,6 +262,7 @@ export function openSheetTransfer({poem,text,color,source,folders,views,detach,s
     if(action==='copy'||action==='trash'){
       const printing=action==='copy';
       copies+=printing?1:-1;
+      redraw();
       updateStack(printing?(stack?'Copia lista. Cada poema conserva su historial.':'Copia lista. Comparte el historial.'):'Copia descartada.');
       if(printing){
         const tray={x:end.x,y:end.y+24};
@@ -255,10 +273,10 @@ export function openSheetTransfer({poem,text,color,source,folders,views,detach,s
     }
     target.classList.remove('working');busy=false;
   }
-  function removeFolderSheet(folder){
-    const tag=folder.dataset.tag;
+  function removeFolderSheet(tag){
     if(!detach(tag)){showOrigin();status.textContent='No se pudo quitar la selección.';return}
     dirty=true;memberships.delete(tag);redraw();
+    (detachBar.hidden?desk.querySelector('[data-drop=copy]'):choice).focus({preventScroll:true});
     if(selection){updateStack('Selección retirada de «'+tag+'».');return}
     updateStack('Hoja retirada de «'+tag+'».');
     if(!copies)status.textContent=memberships.size?'Hoja retirada de «'+tag+'».':'La hoja está ahora en «Sin folio».';
@@ -266,11 +284,15 @@ export function openSheetTransfer({poem,text,color,source,folders,views,detach,s
   rack.addEventListener('keydown',e=>{
     const folder=e.target.closest('.occupied');
     if(folder&&e.key==='Delete'&&!busy&&drag==null){
-      e.preventDefault();removeFolderSheet(folder);
+      e.preventDefault();removeFolderSheet(folder.dataset.tag);
     }
   });
+  // Pointer capture dispatches a click to the cover even after Escape.
+  let suppressClick=false;
+  rack.addEventListener('pointerdown',()=>{suppressClick=false});
   desk.addEventListener('click',e=>{
     const button=e.target.closest('[data-drop]');
+    if(e.detail&&suppressClick&&rack.contains(button))return;
     if(!button||drag!=null||busy)return;
     if(button.dataset.drop==='new')openCreate();
     else drop(button);
@@ -281,6 +303,21 @@ export function openSheetTransfer({poem,text,color,source,folders,views,detach,s
     if(!folder||!e.isPrimary||e.button!==0||busy||drag!=null)return;
     drag=e.pointerId;
     folder.setPointerCapture(drag);
+    // A tap on an occupied destination can still move from another folio.
+    const reset=event=>{
+      if(event.pointerId!==drag)return;
+      folder.onpointermove=folder.onpointerup=folder.onpointercancel=folder.onlostpointercapture=null;
+      drag=null;cancelDrag=null;
+    };
+    cancelDrag=()=>{suppressClick=true;reset(e)};
+    folder.onpointerup=folder.onpointercancel=folder.onlostpointercapture=reset;
+    folder.onpointermove=event=>{
+      if(event.pointerId!==drag||Math.hypot(event.clientX-e.clientX,event.clientY-e.clientY)<(e.pointerType==='touch'?12:5))return;
+      pull(event,folder);
+    };
+  };
+  function pull(e,folder){
+    suppressClick=true;
     const ghost=page.cloneNode(true);
     const trashLabel=desk.querySelector('[data-drop=trash] span');
     const previousLabel=trashLabel.textContent;
@@ -299,21 +336,22 @@ export function openSheetTransfer({poem,text,color,source,folders,views,detach,s
     };
     const finish=async event=>{
       if(event.pointerId!==drag)return;
-      drag=null;busy=true;
+      drag=null;cancelDrag=null;busy=true;
       folder.onpointermove=folder.onpointerup=folder.onpointercancel=folder.onlostpointercapture=null;
       const trash=event.type==='pointerup'&&hit(event)?.dataset.drop==='trash';
       const end=center(trash?desk.querySelector('[data-drop=trash] svg'):folder.querySelector('.transfer-pocket'));
       await ghost.animate(motion.matches?[{opacity:1},{opacity:0}]:[{translate:end.x+'px '+end.y+'px',opacity:0,transform:'translate(-50%,-50%) rotate('+(trash?48:0)+'deg) scale('+(trash ? .18 : .5)+')'}],{duration:motion.matches?140:260,easing:'ease-in'}).finished.catch(()=>{});
       ghost.remove();folder.classList.remove('pulling');mark(null);
       trashLabel.textContent=previousLabel;
-      if(trash&&alive())removeFolderSheet(folder);
+      if(trash&&alive())removeFolderSheet(folder.dataset.tag);
       else if(alive())showOrigin();
       busy=false;
     };
+    cancelDrag=()=>finish({pointerId:drag});
     folder.onpointermove=move;
     folder.onpointerup=folder.onpointercancel=folder.onlostpointercapture=finish;
     move(e);
-  };
+  }
   const hit=e=>document.elementFromPoint(e.clientX,e.clientY)?.closest('.transfer-desk [data-drop]');
   page.onpointerdown=e=>{
     if(!e.isPrimary||e.button!==0||busy||drag!=null)return;
@@ -322,6 +360,7 @@ export function openSheetTransfer({poem,text,color,source,folders,views,detach,s
     const centerPoint=home();
     grip={x:e.clientX-centerPoint.x,y:e.clientY-centerPoint.y,touch:e.pointerType==='touch'};
     drag=e.pointerId;page.classList.add('lifted');
+    cancelDrag=()=>page.onpointercancel({pointerId:drag});
     desk.classList.add('carrying');
   };
   page.onpointermove=e=>{
@@ -336,11 +375,23 @@ export function openSheetTransfer({poem,text,color,source,folders,views,detach,s
   };
   page.onlostpointercapture=page.onpointercancel=page.onpointerup=e=>{
     if(e.pointerId!==drag)return;
-    drag=null;
+    drag=null;cancelDrag=null;
     const target=e.type==='pointerup'?hit(e):null;
     page.classList.remove('lifted');
     hoverArrow(null);
     desk.classList.remove('carrying');
     drop(target);
   };
+  function cancel(event){
+    if(event.key!=='Escape'||!cancelDrag||!alive())return;
+    event.preventDefault();
+    cancelDrag();
+    status.textContent='Arrastre cancelado. '+hint;
+  }
+  dialog.addEventListener('keydown',cancel);
+  dialog.addEventListener('close',()=>{
+    dialog.removeEventListener('keydown',cancel);
+    cancelDrag?.();
+    hoverArrow(null);
+  },{once:true});
 }

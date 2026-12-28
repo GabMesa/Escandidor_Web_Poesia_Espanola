@@ -610,7 +610,10 @@
  & small{font-size:13px;color:var(--muted)}
  & .transfer-covers{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,106px);justify-content:center;gap:6px;border-block:1px solid var(--line);padding:8px 0}
  & .transfer-covers button{justify-content:flex-start;padding-top:18px}
- & .transfer-covers button:not(.occupied)::after{content:"";height:1.5em;font-size:12px}
+ & .transfer-covers button:not(:has(small))::after{content:"";height:1.5em;font-size:12px}
+ & .desk-detach:not([hidden]){display:flex;gap:8px;align-items:center;justify-content:center;min-width:0}
+ & .desk-detach select{min-width:0;width:auto;flex:1;max-width:18rem}
+ & .desk-detach :is(button,select){min-height:44px;font-size:14px}
  & .desk-stage button{width:100%;max-width:156px;justify-self:center}
  & .desk-stage button svg{pointer-events:none;max-width:100%}
  &.carrying{cursor:grabbing;user-select:none}

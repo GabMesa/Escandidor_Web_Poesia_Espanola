@@ -155,8 +155,9 @@ export function createFolios({state,persist,render,showDialog,toast,chosen,selec
     const key=fingerprint(text);
     const runs=prefs().formats?.find(f=>f.id===page&&f.key===key)?.runs;
     const chapter=current.sections[current.sectionOf.get(page)];
-    const empty=`<div class="empty-folio"><span aria-hidden="true">✧</span><p>${current.tag?'Elegí uno o varios poemas en el índice de origen y arrastrá las hojas a este folio.':current.id==='none'&&groups.find(f=>f.id==='all').rows.length?'Todos tus poemas ya tienen folio.':'Tu primer poema empieza acá.'}</p>
-      ${current.tag?btn('loose',groups.find(f=>f.id==='none').rows.length?'Ver hojas sueltas →':'Ver todos los poemas →'):current.id==='none'&&groups.find(f=>f.id==='all').rows.length?btn('back','Volver a la biblioteca'):'<button data-action="new-poem">Escribir un poema →</button>'}</div>`;
+    const hasPoems=groups.find(f=>f.id==='all').rows.length>0;
+    const empty=`<div class="empty-folio"><span aria-hidden="true">✧</span><p>${current.tag&&hasPoems?'Elegí uno o varios poemas en el índice de origen y arrastrá las hojas a este folio.':current.id==='none'&&hasPoems?'Todos tus poemas ya tienen folio.':'Tu primer poema empieza acá.'}</p>
+      ${current.tag&&hasPoems?btn('loose',groups.find(f=>f.id==='none').rows.length?'Ver hojas sueltas →':'Ver todos los poemas →'):current.id==='none'&&hasPoems?btn('back','Volver a la biblioteca'):'<button data-action="new-poem">Escribir un poema →</button>'}</div>`;
     const body=p?`${chapter?'<h3>'+h(chapter.name)+'</h3>':''}<h2>${h(p.title)}</h2><div class="folio-verses">${formatPoem(text,runs,true)}</div>`:
       `<p class="folio-kicker">Índice · ${rows.length} ${rows.length===1?'poema':'poemas'}</p><h2>${h(current.name)}</h2>${index||empty}`;
     const last=bookmark(current);
@@ -218,8 +219,8 @@ export function createFolios({state,persist,render,showDialog,toast,chosen,selec
       if(target){current=target;page=poem?.id||'';opened=true}
     }
   }
-  function html(){
-    return `${image(prefs().background,'folio-bg')}<section class="folios">${opened?reader():`<div id="stage" class="${paused?'paused':''}"><div id="scene">${deck()}</div></div><div class="folio-tools" id="folio-nav">${navigation()}</div>`}</section>`;
+  function html(start=''){
+    return `${image(prefs().background,'folio-bg')}<section class="folios">${opened?reader():`${start}<div id="stage" class="${paused?'paused':''}"><div id="scene">${deck()}</div></div><div class="folio-tools" id="folio-nav">${navigation()}</div>`}</section>`;
   }
   function select(f){
     if(!f)return;

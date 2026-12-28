@@ -174,6 +174,10 @@ function render(){
 function renderLibrary(){
   const controller=activeLibrary();
   main.dataset.libraryUi=controller===modernLibrary?'new':'classic';
+  if(controller===modernLibrary&&!state.startupComplete){
+    main.innerHTML=editorLoading.html();
+    return;
+  }
   main.innerHTML=controller.renderHtml(heading);
   controller.mount();
 }

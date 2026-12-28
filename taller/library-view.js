@@ -19,6 +19,15 @@ import {createPoemImportDialog} from './poem-import-dialog.js';
 const versionKey=(poemId,versionId)=>JSON.stringify([poemId,String(versionId)]);
 const label=v=>v.label||`Versión ${v.versionNumber||1}`;
 const date=v=>v.savedAt?new Date(v.savedAt).toLocaleDateString('es-UY',{day:'numeric',month:'short'}):'Sin fecha';
+function libraryStart(poems,tags){
+  if(poems.length)return '';
+  return `<section class="library-start" aria-label="Primeros pasos">
+    <strong>Todavía no tenés poemas</strong>
+    <button class="primary" data-action="new-poem">Nuevo poema</button>
+    <button data-lib="import">Importar Markdown</button>
+    ${tags.length?'':'<button data-lib="folio-new">Crear folio</button>'}
+  </section>`;
+}
 export function createLibrary({state,allPoems,persist,showDialog,toast,command,openEditor,render,changed,backTo,resume}){
   enableLibrarySelect();
   const importer=createPoemImportDialog({allPoems,showDialog,command,render,toast});
@@ -110,7 +119,7 @@ export function createLibrary({state,allPoems,persist,showDialog,toast,command,o
       <thead><tr><th><label><input type="checkbox" aria-label="Seleccionar visibles" data-lib-all ${rows.length&&rows.every(r=>state.checked.includes(r.poem.id))?'checked':''}></label></th>${heads}<th aria-label="Taller"></th></tr></thead><tbody>${items}</tbody></table>`;
     if(group)return table;
     return `<section class="library-list" aria-label="Poemas de la biblioteca">${table}
-      ${items?'':`<div class="empty">${allPoems().length?'No hay coincidencias. <button data-lib="reset-search">Ver todos</button>':'Todavía no tenés poemas. <button data-action="new-poem">Crear poema</button>'}</div>`}</section>`;
+      ${items?'':'<div class="empty">No hay coincidencias. <button data-lib="reset-search">Ver todos</button></div>'}</section>`;
   }
   function tableTools(scope){
     const count=tableRows.length,marked=state.checked.length;
@@ -225,6 +234,8 @@ export function createLibrary({state,allPoems,persist,showDialog,toast,command,o
     }else if(ui.searchTerm&&!q)ui.versionId='latest';
     ui.searchTerm=q;ui.searchPoem=p?.id;
     const v=p&&chosen(p),trash=trashEntries();
+    const start=libraryStart(poems,allTags);
+    const emptyTable=start&&!q&&!state.tags.length&&scope==='all'&&(!ui.grouped||!allTags.length);
     const views=[
       ['folios','Folios','M3 4h6l2 3h10v13H3z M3 10h18'],
       ['poems','Tabla','M3 4h18v16H3z M3 9h18 M3 14h18 M9 9v11'],
@@ -252,10 +263,10 @@ export function createLibrary({state,allPoems,persist,showDialog,toast,command,o
       <input id="poem-search" type="search" placeholder="Buscar un poema…" aria-label="Buscar un poema" value="${h(state.query)}">
       ${poems.filter(p=>p.title.toLocaleLowerCase('es').includes(q)).map(p=>`<button data-lib="format-poem" data-id="${h(p.id)}"><strong>${h(p.title)}</strong><small>${amount(countLines(activeVersion(p).poemText).verses,'verso','versos')}</small>›</button>`).join('')||(q?'<p>Sin coincidencias. <button data-lib=clear-format>Limpiar búsqueda</button></p>':'<p>Guardá un poema para darle formato.</p>')}
     </div>`:
-ui.tab==='folios'?folios.html():ui.tab==='trash'?renderTrash(trash):
+ui.tab==='folios'?folios.html(allTags.length?'':start):ui.tab==='trash'?renderTrash(trash):
     `<div class="catalog-table ${ui.detail&&p?'reading-detail':''} ${ui.selecting||state.checked.length?'selecting':''}">
       ${tableTools(scope)}
-      <div class="library-split">${ui.grouped?groupedList(scope):renderTable(tableRows)}${ui.grouped&&!ui.detailFolio?'':tableDetail(p,v)}</div>
+      <div class="library-split">${emptyTable?`<div class="library-list">${start}</div>`:ui.grouped?groupedList(scope):renderTable(tableRows)}${ui.grouped&&!ui.detailFolio?'':tableDetail(p,v)}</div>
     </div>`);
   }
   let restoring=false,trashKeys=[];

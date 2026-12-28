@@ -57,11 +57,12 @@
   & .vol[data-variant="1"][data-kind="4"] .front{background:#d5e5ed}
   & .vol[data-variant="1"][data-kind="0"] .painting{filter:grayscale(1)}
   & .pic{overflow:hidden}
-  & [data-kind="0"] .pic:after{content:"";position:absolute;inset:0;background:linear-gradient(transparent,#102324d9)}
+  & [data-kind="0"] .pic:after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 28%,#102324db 64%)}
   & .front b{overflow:hidden;max-height:24%;line-height:1.08}
   & .front em{bottom:5%}
   & [data-kind="3"] .front b{max-height:42%}
-  & [data-kind="3"] .front em{bottom:42%}
+  & [data-kind="3"] .front em{bottom:6%;background:#fffcf0;border-radius:.25cqw;padding:.3cqw}
+  & .vol[data-variant="1"][data-kind="3"] em{background:#e7dcf7}
   & .front{backface-visibility:hidden}
   & .vol:hover .front{filter:brightness(1.08)}
   & .folio-tools{display:flex;gap:9px;align-items:center;flex-wrap:wrap;justify-content:center;padding:10px 16px 18px}

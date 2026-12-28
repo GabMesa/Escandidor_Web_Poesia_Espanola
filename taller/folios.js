@@ -33,7 +33,7 @@ const menuPaths={
 };
 const menuIcon=name=>`<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${menuPaths[name]}"/></svg>`;
 
-export function createFolios({state,persist,render,showDialog,toast,chosen,selectVersion,changed,confirmTrash}){
+export function createFolios({state,allPoems,persist,render,showDialog,toast,chosen,selectVersion,changed,confirmTrash}){
   const ui=state.library;
   let groups=[],current,opened=false,page='',editing,gesture;
   const createCover={id:'create',name:'Crear folio',kind:'spiral',variant:0,rows:[]};
@@ -146,6 +146,9 @@ export function createFolios({state,persist,render,showDialog,toast,chosen,selec
   }
   function reader(){
     const rows=current.rows,idx=rows.findIndex(p=>p.id===page),p=rows[idx],i=type(current);
+    const emptyIndex=current.tag&&!rows.length?`<div class="empty-folio"><span aria-hidden="true">✧</span>
+      <p>Este folio todavía no tiene poemas.</p>
+      ${groups.find(f=>f.id==='all').rows.length?btn('existing','Agregar existentes'):'<button data-action="new-poem">Escribir un poema →</button>'}</div>`:'';
     if(!p){if(page)leaf=0;page=''}
     else ui.poemId=p.id;
     const section=q=>current.sectionOf.get(q.id);
@@ -158,7 +161,7 @@ export function createFolios({state,persist,render,showDialog,toast,chosen,selec
     const empty=`<div class="empty-folio"><span aria-hidden="true">✧</span><p>${current.tag?'Elegí uno o varios poemas en el índice de origen y arrastrá las hojas a este folio.':current.id==='none'&&groups.find(f=>f.id==='all').rows.length?'Todos tus poemas ya tienen folio.':'Tu primer poema empieza acá.'}</p>
       ${current.tag?btn('loose',groups.find(f=>f.id==='none').rows.length?'Ver hojas sueltas →':'Ver todos los poemas →'):current.id==='none'&&groups.find(f=>f.id==='all').rows.length?btn('back','Volver a la biblioteca'):'<button data-action="new-poem">Escribir un poema →</button>'}</div>`;
     const body=p?`${chapter?'<h3>'+h(chapter.name)+'</h3>':''}<h2>${h(p.title)}</h2><div class="folio-verses">${formatPoem(text,runs,true)}</div>`:
-      `<p class="folio-kicker">Índice · ${rows.length} ${rows.length===1?'poema':'poemas'}</p><h2>${h(current.name)}</h2>${index||empty}`;
+      `<p class="folio-kicker">Índice · ${rows.length} ${rows.length===1?'poema':'poemas'}</p><h2>${h(current.name)}</h2>${index||emptyIndex||empty}`;
     const last=bookmark(current);
     const size=current.size||23;
     const classic=document.documentElement.hasAttribute('data-prototype');
@@ -312,39 +315,59 @@ export function createFolios({state,persist,render,showDialog,toast,chosen,selec
   }
   function detachSheets(poems,tag){
     const previous=state.data.localTags;
-    const next=changeMemberships(previous,poems,{origin:tag});
+    const rows=allPoems();
+    const ids=new Set(poems.map(p=>p.id)),live=rows.filter(p=>ids.has(p.id));
+    if(state.membershipsStale||live.length!==ids.size)return false;
+    const next=changeMemberships(previous,live,{origin:tag,catalog:tagCatalog(state.data,rows)});
     if(!next)return false;
     state.data.localTags=next;
     if(persist())return true;
     state.data.localTags=previous;
     return false;
   }
-  function transferIndex(){
+  function transferIndex(destination){
+    const source=destination?groups.find(f=>f.id==='all'):current;
+    const rows=source.rows;
     const verb=current.tag?'Mover o agregar':'Agregar';
-    showDialog(verb+' poemas a otro folio',`<div class="index-transfer">
-      <label><input type="checkbox" name="all">Seleccionar todos (${current.rows.length})</label>
-      <div class="transfer-list">${current.rows.map(p=>`<label><input type="checkbox" name="poem" value="${h(p.id)}">${h(p.title)}</label>`).join('')}</div>
+    showDialog(destination?'Agregar existentes':verb+' poemas a otro folio',`<form class="index-transfer" data-source="${h(source.id)}">
+      ${destination?`<p>En «${h(destination.name)}». Cada poema conserva sus otros folios y versiones.</p>
+      <label>Buscar por título<input type="search" name="query"></label>`:''}
+      <label><input type="checkbox" name="all">Seleccionar todos (${rows.length})</label>
+      <div class="transfer-list">${rows.map(p=>`<label><input type="checkbox" name="poem" value="${h(p.id)}">${h(p.title)}</label>`).join('')}</div>
+      <output aria-live="polite"></output>
       <button class="primary" type="button"></button>
-    </div>`);
+    </form>`);
     const form=document.querySelector('#modal .index-transfer');
     const all=form.querySelector('[name=all]');
     const boxes=[...form.querySelectorAll('[name=poem]')];
     const submit=form.querySelector('button');
     function update(event){
-      if(event?.target===all)boxes.forEach(box=>box.checked=all.checked);
+      const query=normalizeTag(form.elements.query?.value||'');
+      boxes.forEach((box,i)=>box.parentElement.hidden=!normalizeTag(rows[i].title).includes(query));
+      const visible=boxes.filter(box=>!box.parentElement.hidden);
+      if(event?.target===all)visible.forEach(box=>box.checked=all.checked);
+      all.parentElement.lastChild.textContent=(query?'Seleccionar visibles':'Seleccionar todos')+' ('+visible.length+')';
+      all.disabled=!visible.length;
+      form.querySelector('output').textContent=visible.length?'':'Sin coincidencias';
       const n=boxes.filter(box=>box.checked).length;
-      all.checked=n===boxes.length;
-      all.indeterminate=n>0&&!all.checked;
+      all.checked=visible.length>0&&visible.every(box=>box.checked);
+      all.indeterminate=!all.checked&&visible.some(box=>box.checked);
       submit.disabled=!n;
-      submit.textContent=n?'Continuar con '+n+(n===1?' hoja':' hojas'):'Elegí los poemas';
+      submit.textContent=n?(destination?'Agregar ':'Continuar con ')+n+(n===1?' hoja':' hojas'):'Elegí los poemas';
     }
     submit.onclick=()=>{
-      const ids=new Set(boxes.filter(box=>box.checked).map(box=>box.value));
-      const poems=current.rows.filter(p=>ids.has(p.id));
+      if(destination){
+        const values=new FormData(form);
+        values.set('keep','');
+        values.set('target',destination.tag);
+        return placeSheet(form,values,false,destination.id);
+      }
+      const poems=rows.filter((_,i)=>boxes[i].checked);
       if(!poems.length)return;
-      transferSelection(poems,current);
+      transferSelection(poems,source);
     };
-    form.onchange=update;
+    form.onsubmit=e=>{e.preventDefault();e.stopPropagation()};
+    form.oninput=update;
     update();
   }
   function transferSelection(poems,source){
@@ -360,33 +383,37 @@ export function createFolios({state,persist,render,showDialog,toast,chosen,selec
           leaf=0;render();toast((poems.length===1?'Hoja retirada':'Hojas retiradas')+' de «'+source.name+'». Se conserva el contenido en la biblioteca.');
         }});
   }
-  function placeSheet(form,values,keepOpen=false){
+  function placeSheet(form,values,keepOpen=false,destinationId){
     const batch=form.hasAttribute('data-source');
     const ids=new Set(batch?values.getAll('poem'):[form.dataset.page]);
     const source=groups.find(f=>f.id===(batch?form.dataset.source:'all'));
     const poems=source?.rows.filter(p=>ids.has(p.id))||[];
     const origin=batch?source?.tag:values.get('origin');
-    if(!poems.length||ids.size!==poems.length||(batch&&ui.tab==='folios'&&source!==current)||
+    if(!poems.length||ids.size!==poems.length||(batch&&ui.tab==='folios'&&(destinationId?current.id!==destinationId:source!==current))||
       !values.has('keep')&&!origin){
       document.querySelector('#modal').close();toast('Volvé a abrir la hoja para moverla.');return;
     }
-    const targets=values.getAll('target').filter(t=>t&&(state.data.tagCatalog.includes(t)||groups.some(f=>f.tag===t)));
+    const targets=values.getAll('target');
+    const rows=allPoems(),catalog=tagCatalog(state.data,rows);
+    const live=rows.filter(p=>ids.has(p.id));
     const name=normalizeTag(values.get('create')||'');
     const error=message=>{form.querySelector('output').textContent=message};
+    if(state.membershipsStale||live.length!==ids.size||targets.some(tag=>!catalog.includes(tag)))
+      return error('La biblioteca cambió. Recargá y revisá los destinos.');
     if(!name&&!targets.length)return error('Elegí un destino.');
-    if(name&&(state.data.tagCatalog.includes(name)||groups.some(f=>f.tag===name)))return error('Ya existe ese folio.');
+    if(name&&catalog.includes(name))return error('Ya existe ese folio.');
     if(name&&(name.includes(',')||name.length>60))return error('Usá hasta 60 caracteres, sin comas.');
-    if(name&&Math.max(state.data.tagCatalog.length,groups.filter(f=>f.tag).length)>=200)return error('Alcanzaste el máximo de 200 folios.');
+    if(name&&catalog.length>=200)return error('Alcanzaste el máximo de 200 folios.');
     const previous={localTags:state.data.localTags,tagCatalog:state.data.tagCatalog,tagColors:state.data.tagColors};
     const destinations=name?[...targets,name]:targets;
-    const nextTags=changeMemberships(previous.localTags,poems,{
-      origin:values.has('keep')?null:origin,targets:destinations
+    const nextTags=changeMemberships(previous.localTags,live,{
+      origin:values.has('keep')?null:origin,targets:destinations,catalog:name?[...catalog,name]:catalog
     });
     if(!nextTags)return error('El origen cambió. Volvé a abrir la selección.');
     state.data.localTags=nextTags;
     state.data.tagColors={...previous.tagColors};
     if(name){
-      createTag(state.data,name,groups.find(f=>f.id==='all').rows,'#3d7164');
+      createTag(state.data,name,rows,'#3d7164');
     }
     if(!persist()){Object.assign(state.data,previous);return error('No se pudo guardar la hoja.')}
     const next=name||targets[0];
@@ -723,6 +750,7 @@ export function createFolios({state,persist,render,showDialog,toast,chosen,selec
       if(index>=-1&&index<current.rows.length)turn(current.rows[index]?.id||'',Number(value),null,Number(value)<0?Infinity:0);
       return;
     }
+    if(a==='existing'&&current.tag)return transferIndex(current);
     if(a==='transfer')return transferIndex();
     if(a==='move')return moveSheet();
     if(a==='remove-here'){
@@ -730,7 +758,7 @@ export function createFolios({state,persist,render,showDialog,toast,chosen,selec
       const id=ui.tab==='poems'?ui.poemId:page;
       const poem=source?.rows.find(p=>p.id===id);
       if(!poem||!source.tag)return;
-      if(!detachSheet(poem,source.tag))return;
+      if(!detachSheet(poem,source.tag))return toast('Recargá y revisá el origen de la hoja.');
       document.querySelector('#modal').close();
       ui.detail=false;ui.detailFolio=null;
       page='';leaf=0;render();toast('Hoja retirada. El poema sigue en la biblioteca.');return;

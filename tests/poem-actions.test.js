@@ -33,3 +33,22 @@ test('eliminar folio conserva versiones, referencias y los demás folios',()=>{
   assert.deepEqual(data.contests,before.contests);
   assert.deepEqual(data.preferences.poemColors,before.preferences.poemColors);
 });
+
+test('una pila mixta admite agregar y quitar, pero mover exige origen común',()=>{
+  const mixed=[...poems,{id:'C',tags:[]}];
+  const catalog=['uno','dos','tres'];
+  assert.equal(changeMemberships({},mixed,{catalog,origin:'dos',targets:['tres']}),null);
+  assert.deepEqual(changeMemberships({},mixed,{catalog,targets:['tres']}),{
+    A:['uno','dos','tres'],B:['uno','tres'],C:['tres']
+  });
+  assert.deepEqual(changeMemberships({},mixed,{catalog,remove:['uno','dos']}),{A:[],B:[],C:[]});
+});
+
+test('un destino eliminado invalida todo el lote y un destino repetido nunca duplica la obra',()=>{
+  const catalog=['uno','dos'];
+  const tags={A:['uno','dos'],B:['uno']};
+  assert.equal(changeMemberships(tags,poems,{catalog,origin:'uno',targets:['dos','tres']}),null);
+  assert.equal(changeMemberships(tags,poems,{catalog,origin:'uno',targets:['uno']}),null);
+  assert.deepEqual(changeMemberships(tags,poems,{catalog,origin:'uno',targets:['dos']}),{A:['dos'],B:['dos']});
+  assert.deepEqual(tags,{A:['uno','dos'],B:['uno']});
+});

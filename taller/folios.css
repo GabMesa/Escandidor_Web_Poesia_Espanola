@@ -451,6 +451,7 @@ body:has(#zen[open]){overflow:hidden}
   & .transfer-list{max-height:38dvh;overflow:auto;border-block:1px solid var(--line)}
   & label:has(input[type=checkbox]){display:flex;align-items:center;gap:10px;padding:9px 4px;cursor:pointer;font-size:14px;overflow-wrap:anywhere}
   & input[type=checkbox]{flex:none}
+  & .transfer-list label[hidden]{display:none}
   & .transfer-list label:hover{background:var(--surface-2)}
 }
 #main .folio-layout aside.reader-panel .reading-head button{padding:6px;font-size:13px;min-height:32px}

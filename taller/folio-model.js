@@ -124,6 +124,11 @@ export function renameFolio(data,old,next){
   else items.push({...source,label:next,id:'tag:'+next});
 }
 
+export function sectionName(folio,id){
+  if(!folio?.sections.length)return '';
+  return folio.sections[folio.sectionOf.get(id)]?.name||'Sin sección';
+}
+
 // A partial restore must not roll back organization done since the deletion.
 export function splitPoemFolios(groups,poem){
   const custom=(groups||[]).filter(f=>f.tag);

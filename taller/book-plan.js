@@ -1,3 +1,4 @@
+import {sectionName} from './folio-model.js';
 import {sharedVersion} from './poem-format.js';
 import {escapeHtml as h,countLines} from './model.js';
 import {buildDocx,printDocument,safeName,downloadFile,documentHtml} from './document-export.js';
@@ -21,7 +22,7 @@ export function withSections(entries,section){
 export function prepareBook({poems,folio,state,showDialog,persist,render}){
   const contests=state.data.contests.filter(c=>!['sent','closed'].includes(c.status));
   const entries=poems.map(poem=>({poem,version:sharedVersion(poem,state.data.preferences.folios)}));
-  const section=poem=>folio?.sections[folio.sectionOf.get(poem.id)]?.name||'';
+  const section=poem=>sectionName(folio,poem.id);
   const title=folio?.tag?folio.name:'Mi poemario';
   showDialog('Preparar poemario',`<div class="book-plan">
     <div class="form-grid">

@@ -138,7 +138,7 @@ export function workshopHistory({state,owner,modern,render,toast,modal,frame}){
   // dialog contents, credentials, confirmation commands or editor drafts.
   function opened(node){
     if(restoring)return;
-    if(node===modal&&(!modal.querySelector('form,.sheet-history')||
+    if(node===modal&&(!modal.querySelector('form,.sheet-history,#chapters')||
         modal.querySelector('#workshop-auth-form,#plica-form,[type=password]')))return;
     active=crypto.randomUUID();
     dialogs.set(active,{node,children:[...node.childNodes],width:node.style.width,draft:state.draft});

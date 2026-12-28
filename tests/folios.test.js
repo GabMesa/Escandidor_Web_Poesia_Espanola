@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {folioList,imageSource,validFolios,rekeyFolioPoems,restorePoemLinks,splitPoemFolios,togglePoemFolio} from '../taller/folio-model.js';
+import {creationDestination,folioList,imageSource,validFolios,rekeyFolioPoems,restorePoemLinks,splitPoemFolios,togglePoemFolio} from '../taller/folio-model.js';
 import {updateTagEverywhere} from '../taller/tag-library.js';
 
 const prefs=()=>({background:'field',items:[{id:'tag:costa',kind:'classic',variant:1,image:'river',order:['b','a']}]});
@@ -236,4 +236,17 @@ test('La vista de tabla separa folios activos y disponibles y alterna pertenenci
  togglePoemFolio(data,poem,'nocturnos');
  togglePoemFolio(data,poem,'viajes');
  assert.deepEqual(data.localTags['poem:1'],[]);
+});
+
+test('Solo el folio abierto o la Tabla de un folio propio proponen destino',()=>{
+ const [all,uno,dos,none]=folioList(['uno','dos'],[]);
+ const reader={...uno,opened:true};
+ assert.equal(creationDestination('folios',reader,dos),'uno');
+ assert.equal(creationDestination('poems',reader,dos),'dos');
+ assert.equal(creationDestination('folios',{...reader,opened:false},dos),'');
+ for(const virtual of [all,none]){
+   assert.equal(creationDestination('folios',{...virtual,opened:true},dos),'');
+   assert.equal(creationDestination('poems',reader,virtual),'');
+ }
+ assert.equal(creationDestination('format',reader,dos),'');
 });

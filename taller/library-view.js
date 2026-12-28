@@ -1,5 +1,5 @@
 import {renameError} from '../poem-identity.js';
-import {restorePoemLinks,splitPoemFolios,togglePoemFolio} from './folio-model.js';
+import {creationDestination,restorePoemLinks,splitPoemFolios,togglePoemFolio} from './folio-model.js';
 import {sharedVersion,chooseSharedVersion} from './poem-format.js';
 import {prepareBook} from './book-plan.js';
 import {enableLibrarySelect} from './library-select.js';
@@ -798,5 +798,8 @@ ui.tab==='folios'?folios.html():ui.tab==='trash'?renderTrash(trash):
       for(const [key,value] of entries)map.set(key,value);
     }
   }
-  return {position,restore,mount,close:()=>folios.close(),renderHtml,click,change,submit,importFile:importer.open};
+  function destination(){
+    return creationDestination(ui.tab,{opened:folios.position().opened,tag:folios.current()?.tag},activeFolio);
+  }
+  return {destination,position,restore,mount,close:()=>folios.close(),renderHtml,click,change,submit,importFile:importer.open};
 }

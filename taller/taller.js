@@ -1,3 +1,4 @@
+import {changeMemberships} from './poem-actions.js';
 import {createNotes,noteMarkup} from './poem-notes.js';
 import {workshopHistory} from './navigation.js';
 import {openPageFormat} from './zen.js';
@@ -80,6 +81,27 @@ function cloudMap(){try{const raw=poemStorage.getItem('escandador.cloudPoemMap.v
 const notes=createNotes(state.data,persist,cloudMap);
 const editorFrame=document.querySelector('#workshop-editor');
 editorFrame.poemNotes=notes;
+editorFrame.draftFolios={
+  list(){
+    const items=state.data.preferences.folios?.items||[];
+    return tagCatalog(state.data,allPoems()).map(tag=>({
+      tag,name:items.find(item=>item.id==='tag:'+tag)?.label||tag
+    }));
+  },
+  attach(key,tag){
+    const id=notes.keyFor(key);
+    state.data.localTags=changeMemberships(state.data.localTags,[{id}],{targets:[tag]});
+    return persist();
+  },
+  discard(){
+    if(state.data.preferences.poemNotes?.draft){
+      delete state.data.preferences.poemNotes.draft;
+      persist();
+    }
+    if(!navigation.resume(state.library.tab)){state.view='library';render();}
+  }
+};
+editorFrame.refreshDestination?.();
 editorFrame.refreshNotes?.();
 function allPoems(){if((poemStorage.getItem('escandador.poemMemory.activeOwner.v1')||'anonymous')!==String(workshopStore.user?.id||'anonymous'))return [];const map=cloudMap();return readEditorLibrary(poemStorage).map(p=>{const sourceKey=p.id.slice(6),record=map[sourceKey],id=record?.poemId?'poem:'+record.poemId:p.id;return {...p,id,sourceKey,color:state.data.preferences?.poemColors?.[id],displayColor:visualColor(state.data.preferences.appearance,{surface:'workshop',savedColor:state.data.preferences?.poemColors?.[id]||state.library?.settings?.colors?.[p.title]||'#205EA6',createdAt:p.versions.reduce((first,v)=>Date.parse(v.savedAt)<Date.parse(first)?v.savedAt:first,p.versions[0]?.savedAt)}),tags:state.data.localTags[id]||[],versions:p.versions.map(v=>({...v,id:record?.versions?.[v.id]?.cloudVersion?'cloud-'+record.poemId+'-'+record.versions[v.id].cloudVersion:v.id,sourceVersionId:v.id}))};});}
 function migratePoemKeys(){
@@ -168,7 +190,7 @@ function render(){
   const host=document.querySelector('#editor-host');host.hidden=state.view!=='editor';
   if(state.view!=='library')delete main.dataset.libraryUi;
   if(!host.hidden&&(!state.editorReady||!state.startupComplete)){host.hidden=true;main.innerHTML=editorLoading.html();return;}
-  if(!host.hidden){editorFrame.refreshNotes?.();const backToExport=state.returnToExport&&state.data.contests.some(c=>c.id===state.returnToExport.contestId)?`<button class="primary" data-action="return-to-export">← Volver a preparar entrega</button>`:'';main.innerHTML=`<div class="editor-workspace-heading"><h1 class="sr-only">Escandidor</h1><div class="actions">${backToExport}</div></div>`;document.querySelector('#workshop-editor').contentWindow.postMessage({type:'workshop:view',view:'editor'},location.origin);return;}
+  if(!host.hidden){editorFrame.refreshDestination?.();editorFrame.refreshNotes?.();const backToExport=state.returnToExport&&state.data.contests.some(c=>c.id===state.returnToExport.contestId)?`<button class="primary" data-action="return-to-export">← Volver a preparar entrega</button>`:'';main.innerHTML=`<div class="editor-workspace-heading"><h1 class="sr-only">Escandidor</h1><div class="actions">${backToExport}</div></div>`;document.querySelector('#workshop-editor').contentWindow.postMessage({type:'workshop:view',view:'editor'},location.origin);return;}
   if(state.view==='library')renderLibrary();else if(state.view==='contests')renderContests();else if(state.view==='reminders')renderReminders();else if(state.view==='export')renderExport();else renderDetail();
 }
 function renderLibrary(){
@@ -255,10 +277,10 @@ function editLayout(design){
     }
   });
 }
-function openEditor(poem,versionId='latest',design=null){
+function openEditor(poem,versionId='latest',design=null,destination=null){
   state.openGeneration=(state.openGeneration||0)+1;
   state.openingEditorId=crypto.randomUUID();state.formatRequest=design&&{id:state.openingEditorId,design};main.setAttribute('aria-busy','true');document.querySelector('#opening-poem-status')?.remove();main.insertAdjacentHTML('afterbegin','<div id="opening-poem-status">'+editorLoading.begin(state.openingEditorId,!state.editorReady)+'</div>');
-  state.pendingOpen={type:'workshop:open',requestId:state.openingEditorId,sourceId:poem?.id||'',poemKey:poem?.sourceKey||'',title:poem?.title||'',font:poem?.font,color:poem?.color||state.library.settings.colors?.[poem?.title]||'#205EA6',versionId:versionId==='latest'?'latest':poem?.versions.find(v=>v.id===versionId)?.sourceVersionId||versionId,text:poem?(versionId==='latest'?latestVersion(poem):poem.versions.find(v=>v.id===versionId)||latestVersion(poem)).poemText:''};
+  state.pendingOpen={type:'workshop:open',destination,requestId:state.openingEditorId,sourceId:poem?.id||'',poemKey:poem?.sourceKey||'',title:poem?.title||'',font:poem?.font,color:poem?.color||state.library.settings.colors?.[poem?.title]||'#205EA6',versionId:versionId==='latest'?'latest':poem?.versions.find(v=>v.id===versionId)?.sourceVersionId||versionId,text:poem?(versionId==='latest'?latestVersion(poem):poem.versions.find(v=>v.id===versionId)||latestVersion(poem)).poemText:''};
   if(state.editorReady){document.querySelector('#workshop-editor').contentWindow.postMessage(state.pendingOpen,location.origin);state.pendingOpen=null;}
 }
 function prepared(c){return {preparedAt:new Date().toISOString(),profile:structuredClone(c.profile),entries:selectedEntries(c).map(e=>({selection:structuredClone(e.selection),poem:{id:e.poem.id,title:e.poem.title},version:structuredClone(e.version)}))};}
@@ -339,7 +361,10 @@ document.addEventListener('click',async event=>{
   if(action==='delete-tag'||action==='confirm-delete-tag'){state.data.tagCatalog=tagCatalog(state.data,allPoems());updateTagEverywhere(state.data,button.dataset.tag);state.tags=state.tags.filter(t=>t!==button.dataset.tag);if(persist()){manageTagsDialog();render();toast('Folio eliminado. Se conservaron sus poemas.');}return;}
   if(action==='open-contest-poem'){const p=allPoems().find(p=>p.id===button.dataset.id),selection=currentContest()?.selections.find(s=>s.poemId===p?.id);openEditor(p,selection?.versionId||'latest');return;}
   if(action==='edit-poem'){openEditor(allPoems().find(p=>p.id===button.dataset.id));return;}
-  if(action==='new-poem'){openEditor();return;}
+  if(action==='new-poem'){
+    const destination=state.view==='library' ? activeLibrary().destination?.() : null;
+    openEditor(null,'latest',null,destination);return;
+  }
   if(action==='open-contest'){state.contestId=button.dataset.id;state.view='detail';render();window.scrollTo(0,0);return;}
   const c=currentContest();
   if(action==='toggle-agenda'){const target=state.data.contests.find(c=>c.id===(button.dataset.id||state.contestId));if(!target)return;target.agendaEnabled=target.agendaEnabled===false;if(persist()){render();toast(target.agendaEnabled?'Concurso agregado a la agenda. Avisos activos.':'Concurso fuera de la agenda. Sus avisos quedan pausados.');}return;}

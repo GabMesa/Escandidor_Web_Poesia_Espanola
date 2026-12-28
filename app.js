@@ -123,8 +123,8 @@ if (!DEMO_EMBED_MODE && window.parent !== window && new URLSearchParams(location
         importResult=await importPlannedPoems(command.entries,progress);
         importedCount=importResult.importedCount;
       } else if (command.action === 'save' || command.action === 'sync') {
-        if (command.action === 'save' || isCurrentDraftDirtyAgainstLoadedVersion()) {
-          saveCurrentPoemVersion({ notify: false });
+        if (command.action === 'save' || (textDraft.destination === null && isCurrentDraftDirtyAgainstLoadedVersion())) {
+          saveCurrentPoemVersion({ explicit: true });
           await poemStorage.flush();
           if (textDraft.pending) throw Error('No se pudo guardar la versión. Revisá el título y los versos.');
         }
@@ -3071,6 +3071,7 @@ function loadVersionById(poemKey, versionId, {remember=true}={}) {
     ? { ...version.lineOverrides }
     : {};
   state.loadedVersionTitle = selectedPoemKey;
+  setDestination(null);
   window.frameElement?.refreshNotes?.();
   state.loadedVersionId = selectedVersionId;
   if(remember)saveLastWorkedPoemReference(selectedPoemKey, selectedVersionId);
@@ -3326,7 +3327,7 @@ function updateVersionManagerStatus() {
 }
 
 function openVersionManagerModal() {
-  if (isCurrentDraftDirtyAgainstLoadedVersion()) saveCurrentPoemVersion({ notify: false });
+  if (textDraft.destination === null && isCurrentDraftDirtyAgainstLoadedVersion()) saveCurrentPoemVersion({ notify: false });
   if (window.parent !== window && new URLSearchParams(location.search).get('taller') === '1') {
     window.parent.postMessage({ type: 'workshop:library', poemKey: savedPoemName?.value || '' }, location.origin);
   } else location.assign('prototipo/?view=library');
@@ -3835,6 +3836,49 @@ draftStatus.setAttribute('role', 'status');
 draftStatus.className = 'text-draft-status';
 if (workshopDrafts) poemTitle.closest('.panel-header').after(draftStatus);
 
+const destinationBar = document.createElement('div');
+destinationBar.id = 'draft-folio';
+destinationBar.hidden = true;
+destinationBar.innerHTML = '<label>Guardar en <select></select></label><button type="button" class="secondary">Descartar borrador</button>';
+const destinationSelect = destinationBar.querySelector('select');
+
+function setDestination(tag) {
+  textDraft.destination = tag;
+  destinationBar.hidden = tag === null;
+  if (tag === null) return true;
+  const folders = window.frameElement?.draftFolios?.list() || [];
+  const missing = tag && !folders.some(folder => folder.tag === tag);
+  destinationSelect.replaceChildren(new Option('Sin folio', ''), ...folders.map(folder => new Option(folder.name, folder.tag)));
+  if (missing) {
+    const unavailable = new Option('Folio eliminado · Elegí otro', tag);
+    unavailable.disabled = true;
+    destinationSelect.prepend(unavailable);
+  }
+  destinationSelect.value = tag;
+  return !missing;
+}
+
+if (workshopDrafts && window.frameElement) {
+  draftStatus.before(destinationBar);
+  window.frameElement.beginDestination = tag => {
+    setDestination(tag);
+    checkpointText();
+  };
+  window.frameElement.refreshDestination = () => setDestination(textDraft.destination);
+  destinationSelect.onchange = () => {
+    setDestination(destinationSelect.value);
+    checkpointText();
+  };
+  destinationBar.querySelector('button').onclick = async () => {
+    if (!confirm('¿Descartar este borrador y su nota privada?')) return;
+    try { textDraft.store.clear(); } catch { reportDraft('No se pudo descartar el borrador.', true); return; }
+    textDraft.pending = textDraft.durable = false;
+    textDraft.revision++;
+    await createNewPoem();
+    window.frameElement.draftFolios.discard();
+  };
+}
+
 function reportDraft(message = '', error = false) {
   draftStatus.textContent = message;
   draftStatus.hidden = !message;
@@ -3848,7 +3892,7 @@ function checkpointText({assignIdentity = false} = {}) {
   textDraft.durable = false;
   try {
     textDraft.store.write({poemKey:state.loadedVersionTitle || '', versionId:state.loadedVersionId || '',
-      title:poemTitle.value, text:poemInput.value});
+      title:poemTitle.value, text:poemInput.value, destination:textDraft.destination});
     textDraft.durable = true;
     reportDraft('Borrador guardado en este navegador');
   } catch {
@@ -3872,6 +3916,7 @@ async function confirmTextVersion() {
 
 function activateTextDraft(owner) {
   cancelPendingAutoSave();
+  setDestination(null);
   textDraft.owner = owner;
   textDraft.store = textDrafts(owner);
   textDraft.revision++;
@@ -3898,6 +3943,7 @@ function activateTextDraft(owner) {
       }
       poemInput.value = saved.text;
       poemTitle.value = saved.title;
+      if (!saved.poemKey && typeof saved.destination === 'string') setDestination(saved.destination);
       textDraft.pending = textDraft.durable = true;
       reportDraft('Borrador recuperado de este navegador');
     }
@@ -3909,6 +3955,10 @@ function activateTextDraft(owner) {
 }
 
 async function prepareTextChange() {
+  if (textDraft.destination !== null) {
+    showToast('Guardá o descartá el borrador en el editor antes de abrir otro poema.', 'warning');
+    return false;
+  }
   if (!textDraft.pending && !isCurrentDraftDirtyAgainstLoadedVersion() &&
       (state.loadedVersionId || !poemInput.value.trim())) return true;
   if (!poemInput.value.trim()) {
@@ -3946,6 +3996,7 @@ async function createNewPoem() {
   if (workshopDrafts && textDraft.pending && !await prepareTextChange()) return;
   reportDraft();
   cancelPendingAutoSave();
+  setDestination(null);
   const title = generateNewPoemTitle();
 
   if (poemTitle) {
@@ -4004,7 +4055,7 @@ async function createNewPoem() {
   updateAnalysis();
   applyPoemScreenTheme(title);
   poemInput.focus();
-  showToast('Nuevo poema creado.', 'success');
+  if (!workshopDrafts) showToast('Nuevo poema creado.', 'success');
 }
 
 function dispatchVersionsCompressed(poemKey, title, result, force = false) {
@@ -4081,6 +4132,8 @@ function compressStoredPoemVersions(poemKeys, { notify = true } = {}) {
 }
 
 function saveCurrentPoemVersion(options = {}) {
+  // Library commands and timers must never publish a pending destination.
+  if (textDraft.destination !== null && !options.explicit) return false;
   cancelPendingAutoSave();
   const {
     notify = false,
@@ -4112,6 +4165,11 @@ function saveCurrentPoemVersion(options = {}) {
   }
   setPoemTitleDisplay(title);
 
+  if (textDraft.destination !== null && !setDestination(textDraft.destination)) {
+    reportDraft('El folio ya no existe. Elegí otro destino antes de guardar.', true);
+    destinationSelect.focus();
+    return false;
+  }
   const loadedPoemKey = String(state.loadedVersionTitle ?? '').trim();
   if (workshopDrafts && !loadedPoemKey && existingPoemTitles(loadPoemMemoryStore()).has(importTitleKey(title))) {
     reportDraft('Ya existe ese título. Elegí otro para guardar el nuevo poema.', true);
@@ -4216,6 +4274,13 @@ function saveCurrentPoemVersion(options = {}) {
   if (textDraft.pending && !loadedPoemKey) checkpointText({assignIdentity:true});
   confirmTextVersion();
   saveLastWorkedPoemReference(poemKey, state.loadedVersionId);
+  if (isNewPoem && textDraft.destination !== null) {
+    const tag = textDraft.destination;
+    setDestination(null);
+    if (tag && !window.frameElement.draftFolios.attach(poemKey, tag)) {
+      showToast('Poema guardado. Revisá el folio porque no se pudo guardar la asignación.', 'warning');
+    }
+  }
   if (isNewPoem) window.frameElement?.poemNotes?.attach(poemKey);
   window.frameElement?.refreshNotes?.();
   updateVersionManagerStatus();
@@ -4606,7 +4671,7 @@ function cancelPendingAutoSave() {
 }
 
 function scheduleAutoSave() {
-  if (DEMO_EMBED_MODE) return;
+  if (DEMO_EMBED_MODE || textDraft.destination !== null) return;
   cancelPendingAutoSave();
   autoSaveTimer = setTimeout(() => {
     autoSaveTimer = null;
@@ -7713,7 +7778,7 @@ versionSearchInput?.addEventListener('input', () => {
   renderSavedVersionList(savedPoemName?.value ?? '', savedPoemVersion?.value ?? '');
 });
 savePoem?.addEventListener('click', () => {
-  saveCurrentPoemVersion({ notify: true, notifyWhenUnchanged: true });
+  saveCurrentPoemVersion({ explicit: true, notify: true, notifyWhenUnchanged: true });
 });
 newPoemTop?.addEventListener('click', () => {
   createNewPoem();
@@ -8144,7 +8209,7 @@ document.addEventListener('keydown', (event) => {
   if (key === 's') {
     event.preventDefault();
     if (event.target.closest?.('.private-note')) return;
-    saveCurrentPoemVersion({ notify: true, notifyWhenUnchanged: true });
+    saveCurrentPoemVersion({ explicit: true, notify: true, notifyWhenUnchanged: true });
     return;
   }
 

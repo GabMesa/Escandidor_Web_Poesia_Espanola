@@ -23,6 +23,10 @@ for(const width of [1280,390]){
   });
   await page.goto(origin+'/inicio');
   await page.evaluate(()=>{
+    localStorage.setItem('escandador.workshop.v1:guest',JSON.stringify({
+      schemaVersion:1,poems:[],contests:[],tagCatalog:['mar','viento'],preferences:{},tagColors:{},
+      localTags:{'local:Marea baja':['mar','viento']}
+    }));
     const poems={};
     for(const [i,title] of ['Marea baja','Viento del sur','La rambla'].entries()){
       poems[title]=[1,2].map(n=>({id:'v'+i+n,poemTitle:title,versionNumber:n,label:'Versión '+n,
@@ -40,7 +44,31 @@ for(const width of [1280,390]){
   await page.goto(initial);
   await wait('#folio-picker');
   await page.waitForTimeout(800);
+  await shot('cabecera');
+  await page.selectOption('#folio-picker','tag:mar');
+  await page.locator('[data-lib=folio-choose][data-value="tag:mar"]').first().press('Enter');
+  await wait('.index-title');
+  await page.evaluate(()=>Promise.all(document.getAnimations().filter(a=>a.effect.getTiming().iterations!==Infinity).map(a=>a.finished.catch(()=>{}))));
+  if(width<760)await click('[data-lib=folio-tools]');
+  const removeFolio=page.locator('.delete-folio');
+  await shot('folio');
+  await removeFolio.click();
+  await click('#modal .form-foot [data-action=close]');
+  assert.equal(await page.inputValue('#reading-folio'),'tag:mar');
+  if(width<760&&!await removeFolio.isVisible())await click('[data-lib=folio-tools]');
+  await removeFolio.click();
+  await click('[data-action=confirm-delete-tag]');
+  await wait('#folio-picker');
+  await page.goBack();
+  await page.goForward();
+  await page.reload();
+  await wait('#folio-picker');
+  const library=await page.evaluate(()=>JSON.parse(localStorage.getItem('escandador.workshop.v1:guest')));
+  assert.deepEqual(library.tagCatalog,['viento']);
+  assert.deepEqual(Object.values(library.localTags).filter(tags=>tags.length),[['viento']]);
+  assert.equal(await page.locator('#folio-picker option[value="tag:mar"]').count(),0);
   await click('[data-tab=poems]');
+  assert.equal(await page.locator('.library-row-main').count(),3);
   await page.fill('#poem-search','Marea');
   await click('[data-tab=format]');
   await page.fill('#poem-search','Viento');

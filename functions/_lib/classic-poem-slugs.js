@@ -1,4 +1,26 @@
 export const CLASSIC_POEM_LASTMOD = '2026-11-27';
+export const SITEMAP_CLASSIC_POEM_SLUGS = [
+  "cancion-del-pirata",
+  "versos-sencillos-v-marti",
+  "versos-sencillos-i-marti",
+  "versos-sencillos-xxxix-marti",
+  "intima-agustini",
+  "la-estatua-agustini",
+  "nocturno-agustini",
+  "la-sombra-dolorosa-reissig",
+  "a-cervantes-dario",
+  "al-oido-storni",
+  "detente-sombra-cruz",
+  "esta-tarde-mi-bien-cruz",
+  "el-renacuajo-paseador-pombo",
+  "la-pobre-viejecita-pombo",
+  "en-tanto-que-de-rosa-y-azucena-vega",
+  "la-dulce-boca-que-a-gustar-convida-gongora",
+  "amor-constante-mas-alla-de-la-muerte-quevedo",
+  "anoche-cuando-dormia-machado",
+  "caminos-machado",
+  "al-salir-de-la-carcel-leon",
+];
 export const CLASSIC_POEM_SLUGS = [
   "cancion-del-pirata",
   "el-anillo-agustini",

@@ -1,10 +1,15 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
 import { onRequest } from '../functions/_middleware.js';
+import { onRequestGet as getSitemap } from '../functions/sitemap.xml.js';
+import { buildIndexNowPayload } from '../functions/_lib/indexnow.js';
+import { CLASSIC_POEM_SLUGS, SITEMAP_CLASSIC_POEM_SLUGS } from '../functions/_lib/classic-poem-slugs.js';
 
-function makeContext(url, nextResponse = new Response('ok', { status: 200 })) {
+function makeContext(url, nextResponse = new Response('ok', { status: 200 }), env = {}) {
   return {
     request: new Request(url),
+    env,
     next: async () => nextResponse,
   };
 }
@@ -51,4 +56,64 @@ test('redirects legacy mesa-de-poesia.pages.dev apex permanently to poesia.mimes
   const customDomain = await onRequest(makeContext('https://poesia.mimesa.dev/taller/'));
   assert.equal(customDomain.status, 200);
   assert.equal(customDomain.headers.get('x-robots-tag'), null);
+});
+
+test('serves IndexNow verification key file on poesia.mimesa.dev only when configured', async () => {
+  const configured = await onRequest(
+    makeContext(
+      'https://poesia.mimesa.dev/poesiakey12345.txt',
+      new Response('fallback', { status: 404 }),
+      { INDEXNOW_KEY: 'poesiakey12345' }
+    )
+  );
+  assert.equal(configured.status, 200);
+  assert.equal(await configured.text(), 'poesiakey12345');
+
+  const unconfigured = await onRequest(
+    makeContext('https://poesia.mimesa.dev/poesiakey12345.txt', new Response('fallback', { status: 404 }), {})
+  );
+  assert.equal(unconfigured.status, 404);
+
+  const payload = buildIndexNowPayload('https://poesia.mimesa.dev', 'poesiakey12345', [
+    'https://poesia.mimesa.dev/',
+    'https://poesia.mimesa.dev/taller/',
+    'https://poesia.mimesa.dev/taller/?view=editor',
+    'https://poesia.mimesa.dev/api/poems',
+    'https://evil.example/',
+  ]);
+  assert.deepEqual(payload, {
+    host: 'poesia.mimesa.dev',
+    key: 'poesiakey12345',
+    keyLocation: 'https://poesia.mimesa.dev/poesiakey12345.txt',
+    urlList: ['https://poesia.mimesa.dev/', 'https://poesia.mimesa.dev/taller/'],
+  });
+});
+
+test('curated sitemap stays focused on core URLs and flagship classic poems', async () => {
+  assert.ok(SITEMAP_CLASSIC_POEM_SLUGS.length >= 15 && SITEMAP_CLASSIC_POEM_SLUGS.length <= 30);
+  for (const slug of SITEMAP_CLASSIC_POEM_SLUGS) {
+    assert.ok(CLASSIC_POEM_SLUGS.includes(slug), `Unknown featured slug: ${slug}`);
+  }
+
+  const res = await getSitemap({ env: {} });
+  assert.equal(res.status, 200);
+  const dynamicXml = await res.text();
+  const dynamicLocs = [...dynamicXml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
+  assert.equal(dynamicLocs.length, 10 + SITEMAP_CLASSIC_POEM_SLUGS.length);
+  for (const required of [
+    'https://poesia.mimesa.dev/',
+    'https://poesia.mimesa.dev/taller/',
+    'https://poesia.mimesa.dev/separar-en-silabas-metricas',
+    'https://poesia.mimesa.dev/separar-en-silabas',
+    'https://poesia.mimesa.dev/metrica/',
+    'https://poesia.mimesa.dev/recursos',
+    'https://poesia.mimesa.dev/formas-poeticas',
+    'https://poesia.mimesa.dev/metrica/cancion-del-pirata',
+  ]) {
+    assert.ok(dynamicLocs.includes(required), `Missing ${required} in dynamic sitemap`);
+  }
+
+  const staticXml = await readFile(new URL('../sitemap.xml', import.meta.url), 'utf8');
+  const staticLocs = [...staticXml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
+  assert.deepEqual(staticLocs, dynamicLocs);
 });

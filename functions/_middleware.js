@@ -1,3 +1,5 @@
+import { isValidIndexNowKey } from './_lib/indexnow.js';
+
 const CANONICAL_ORIGIN = 'https://poesia.mimesa.dev';
 const LEGACY_PAGES_HOST = 'mesa-de-poesia.pages.dev';
 const LEGACY_EDITOR_PATHS = new Set(['/escandidor', '/escandidor/', '/escandidor.html']);
@@ -43,6 +45,17 @@ export async function onRequest(context) {
     return new Response(null, {
       status: 301,
       headers: { Location: destination.toString() },
+    });
+  }
+
+  const indexNowKey = context.env?.INDEXNOW_KEY?.trim();
+  if (isRead && !isPagesDevHost(hostname) && isValidIndexNowKey(indexNowKey) && pathname === `/${indexNowKey}.txt`) {
+    return new Response(method === 'HEAD' ? null : indexNowKey, {
+      status: 200,
+      headers: {
+        'Content-Type': 'text/plain; charset=utf-8',
+        'Cache-Control': 'public, max-age=3600',
+      },
     });
   }
 

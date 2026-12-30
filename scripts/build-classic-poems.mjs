@@ -309,8 +309,8 @@ function renderIndexPage(built) {
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>${total} poemas clásicos escandidos y verificados | Mesa de Poesía</title>
-  <meta name="description" content="Explora ${total} poemas clásicos en español de dominio público escandidos y verificados verso a verso con Escandidor: Canción del pirata, ${uyCount} poemas uruguayos, ${latamTotal} latinoamericanos y ${esCount} españoles.">
+  <title>${total} poemas clásicos con análisis métrico, sílabas y rima | Mesa de Poesía</title>
+  <meta name="description" content="Explorá ${total} poemas clásicos en español con análisis métrico verificado verso a verso (sílabas, sinalefas y rima): Canción del pirata, ${uyCount} poemas uruguayos, ${latamTotal} latinoamericanos y ${esCount} españoles.">
   <meta name="robots" content="index, follow, max-image-preview:large">
   <link rel="canonical" href="${url}">
   <link rel="icon" href="/favicon.ico" sizes="64x64">
@@ -318,7 +318,7 @@ function renderIndexPage(built) {
   <meta property="og:type" content="website">
   <meta property="og:locale" content="es_ES">
   <meta property="og:site_name" content="Mesa de Poesía">
-  <meta property="og:title" content="${total} poemas clásicos escandidos y verificados | Mesa de Poesía">
+  <meta property="og:title" content="${total} poemas clásicos con análisis métrico, sílabas y rima | Mesa de Poesía">
   <meta property="og:description" content="Canción del pirata y ${total - 1} poemas famosos de Uruguay, Latinoamérica y España verificados verso a verso en el Escandidor.">
   <meta property="og:url" content="${url}">
   <meta property="og:image" content="https://poesia.mimesa.dev/assets/social-preview.png">
@@ -427,21 +427,48 @@ for (const { poem, rows, exactSinalefaOverrides } of built) {
 
 await writeFile(resolve(outDir, 'index.html'), renderIndexPage(built), 'utf8');
 
-// Export slugs for dynamic sitemap.xml.js and update static sitemap.xml
+// Export slugs for dynamic sitemap.xml.js and update static sitemap.xml.
+// Keep sitemap.xml curated to flagship poems while all generated pages remain live and linked from /metrica/.
 const slugs = poems.map((p) => p.slug);
+const preferredSitemapSlugs = [
+  'cancion-del-pirata',
+  'versos-sencillos-v-marti',
+  'versos-sencillos-i-marti',
+  'versos-sencillos-xxxix-marti',
+  'intima-agustini',
+  'la-estatua-agustini',
+  'nocturno-agustini',
+  'la-sombra-dolorosa-reissig',
+  'a-cervantes-dario',
+  'al-oido-storni',
+  'detente-sombra-cruz',
+  'esta-tarde-mi-bien-cruz',
+  'el-renacuajo-paseador-pombo',
+  'la-pobre-viejecita-pombo',
+  'en-tanto-que-de-rosa-y-azucena-vega',
+  'la-dulce-boca-que-a-gustar-convida-gongora',
+  'amor-constante-mas-alla-de-la-muerte-quevedo',
+  'anoche-cuando-dormia-machado',
+  'caminos-machado',
+  'al-salir-de-la-carcel-leon',
+];
+const slugSet = new Set(slugs);
+const sitemapSlugs = preferredSitemapSlugs.filter((s) => slugSet.has(s));
+
 await writeFile(
   resolve(process.cwd(), 'functions/_lib/classic-poem-slugs.js'),
-  `export const CLASSIC_POEM_LASTMOD = '${publishedDate}';\nexport const CLASSIC_POEM_SLUGS = ${JSON.stringify(slugs, null, 2)};\n`,
+  `export const CLASSIC_POEM_LASTMOD = '${publishedDate}';\nexport const SITEMAP_CLASSIC_POEM_SLUGS = ${JSON.stringify(sitemapSlugs, null, 2)};\nexport const CLASSIC_POEM_SLUGS = ${JSON.stringify(slugs, null, 2)};\n`,
   'utf8'
 );
 
+const coreLastmod = '2026-12-30';
 const staticUrls = [
-  { loc: 'https://poesia.mimesa.dev/', lastmod: publishedDate },
-  { loc: 'https://poesia.mimesa.dev/taller/', lastmod: publishedDate },
-  { loc: 'https://poesia.mimesa.dev/separar-en-silabas-metricas', lastmod: publishedDate },
-  { loc: 'https://poesia.mimesa.dev/separar-en-silabas', lastmod: publishedDate },
+  { loc: 'https://poesia.mimesa.dev/', lastmod: coreLastmod },
+  { loc: 'https://poesia.mimesa.dev/taller/', lastmod: coreLastmod },
+  { loc: 'https://poesia.mimesa.dev/separar-en-silabas-metricas', lastmod: coreLastmod },
+  { loc: 'https://poesia.mimesa.dev/separar-en-silabas', lastmod: coreLastmod },
   { loc: 'https://poesia.mimesa.dev/metrica/', lastmod: publishedDate },
-  ...slugs.map((s) => ({ loc: `https://poesia.mimesa.dev/metrica/${s}`, lastmod: publishedDate })),
+  ...sitemapSlugs.map((s) => ({ loc: `https://poesia.mimesa.dev/metrica/${s}`, lastmod: publishedDate })),
   { loc: 'https://poesia.mimesa.dev/recursos', lastmod: '2026-11-22' },
   { loc: 'https://poesia.mimesa.dev/formas-poeticas', lastmod: '2026-11-22' },
   { loc: 'https://poesia.mimesa.dev/apoyar', lastmod: '2026-11-22' },
